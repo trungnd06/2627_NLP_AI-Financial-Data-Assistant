@@ -1,0 +1,47 @@
+# Local datasets: retain directory placeholders only.
+/data/**
+!/data/**/
+!/data/**/.gitkeep
+
+# Trained models and generated evaluation results.
+/artifacts/models/**
+!/artifacts/models/**/
+!/artifacts/models/**/.gitkeep
+
+/evaluation/results/**
+!/evaluation/results/**/
+!/evaluation/results/**/.gitkeep
+
+# Credentials and local environment settings.
+.env
+.env.*
+!.env.example
+
+# Python environments and generated files.
+.venv/
+venv/
+/env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+/build/
+/dist/
+
+# Notebook checkpoints; the notebooks themselves remain tracked.
+.ipynb_checkpoints/
+
+# Tool caches, coverage and logs.
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+/htmlcov/
+/logs/
+*.log
+
+# Operating system files.
+.DS_Store
+Thumbs.db
+agent.md
+de_bai.md
