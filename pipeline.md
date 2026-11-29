@@ -1,6 +1,6 @@
 # Pipeline phát triển theo module và notebook
 
-> Bản thiết kế cập nhật ngày 28/11/2026. Mỗi notebook là một bước có đầu vào, đầu ra và điều kiện hoàn thành rõ ràng. Các tên hàm, cấu hình và tệp kết quả dưới đây là đề xuất để triển khai; hiện dự án mới có tài liệu và khung thư mục.
+> Bản thiết kế cập nhật ngày 29/11/2026 sau khi rà soát hợp đồng dữ liệu, thời điểm dự báo và thiết kế đối chứng. Mỗi notebook là một bước có đầu vào, đầu ra và điều kiện hoàn thành rõ ràng. Các tên hàm, cấu hình và tệp kết quả dưới đây là đề xuất để triển khai; hiện dự án mới có tài liệu và khung thư mục.
 
 ## 1. Mục tiêu và phạm vi
 
@@ -9,7 +9,7 @@
 Hai mục tiêu cần đánh giá:
 
 1. **NLP:** chuyển câu hỏi tiếng Việt thành mã Pandas, thực thi và trả kết quả đúng. Đánh giá tác động của từ điển tài chính, công thức và ví dụ truy vấn.
-2. **Cảnh báo:** khai phá các mẫu tuần tự phân biệt nhóm kết quả theo ngành, dùng mẫu làm đặc trưng để dự báo trạng thái suy giảm ở quý tiếp theo.
+2. **Cảnh báo:** khai phá các mẫu tuần tự theo ngành để dự báo trạng thái tài chính bất lợi của quý đích. MVP chọn cảnh báo trước khi quý đích kết thúc; điều kiện thời gian và trường hợp chỉ ước lượng trước công bố được tách rõ ở bước `06`.
 
 Phạm vi ban đầu đề xuất: 60–120 doanh nghiệp thuộc 2–3 ngành phi tài chính, khoảng 20–24 quý nếu thu thập được. Chốt quy mô sau khảo sát độ phủ và nhãn. Bản đầu dùng LLM có sẵn và Logistic Regression; chưa cần fine-tune LLM, OCR toàn bộ PDF hoặc cập nhật thời gian thực.
 
@@ -91,7 +91,7 @@ display(normalized.head())
 | 10 | `10_assistant_demo.ipynb` | Chạy thử trợ lý hoàn chỉnh | Kịch bản hỏi đáp và căn cứ |
 | 11 | `11_export_report.ipynb` | Xuất hình, bảng và tài nguyên | Tài nguyên báo cáo và demo |
 
-Lần đầu triển khai có thể đi theo số thứ tự. Về dữ liệu, nhánh NLP và nhánh dự báo tách ra sau bước `03`:
+Số notebook thể hiện trách nhiệm của từng bước. Thứ tự phát triển ưu tiên một luồng nhỏ chạy xuyên suốt: **`00–03 → 04–05 → 10` bản chỉ hỏi số liệu**, rồi mở rộng `06–08` và bản demo có dự báo. Sau khi chốt các cấu hình đối chứng, chạy `09` và xuất tài nguyên ở `11`. Về dữ liệu, hai nhánh tách ra sau bước `03`:
 
 ```mermaid
 flowchart TD
@@ -111,7 +111,7 @@ flowchart TD
     N10 --> N11
 ```
 
-Bước `10` có thể chạy sớm bằng các tình huống demo riêng để kiểm tra tích hợp. Chọn cấu hình bằng dev/validation rồi mới đánh giá test ở bước `09`.
+Bước `10` có hai mốc: bản `analytics_only` sau `05` để hỏi số liệu, và bản có dự báo sau `08`. Bản đầu chưa cần artifact rủi ro. Chọn cấu hình bằng dev/validation rồi mới đánh giá test ở `09`; `11` chỉ đọc các kết quả đã lưu để xuất tài nguyên.
 
 ## 4. Chi tiết từng notebook
 
@@ -161,7 +161,20 @@ Có thể khảo sát Vnstock làm adapter hoặc đọc CSV/Excel đã đối c
 - `data/metadata/<dataset_version>/sources.parquet`: nguồn và ngày công bố.
 - `data/metadata/<dataset_version>/collection_log.csv`: tình trạng thu thập.
 
-**Điều kiện chuyển bước:** có snapshot đọc lại được; biết phạm vi còn thiếu, đơn vị và loại báo cáo. Demo sử dụng snapshot để giảm phụ thuộc API trực tiếp.
+**Quyết định tính khả thi trước khi mở rộng thu thập:**
+
+| Nội dung phải kiểm tra trên mẫu 5–10 mã | Quyết định |
+| --- | --- |
+| Có đủ chỉ tiêu, đơn vị, loại báo cáo và quý liên tiếp | Chốt nguồn và phạm vi dữ liệu số |
+| Xác minh được ngày công bố và bản gốc hoặc các phiên bản báo cáo đã dùng | Cho phép thiết kế đánh giá point-in-time ở `06` |
+| Chỉ có số mới nhất, không truy được thời điểm/bản đã biết trong quá khứ | Tiếp tục NLP; nhánh rủi ro chỉ là nghiên cứu hồi cứu, chưa xác nhận cảnh báo sớm |
+| Ngành quá ít doanh nghiệp hoặc dữ liệu thiếu nhiều | Điều chỉnh phạm vi trước khi tải đại trà |
+
+Không dùng ngày tải dữ liệu hôm nay làm ngày dữ liệu đã có trong quá khứ. Nếu nguồn chỉ có độ chính xác đến ngày, mặc định cho phép sử dụng từ ngày tiếp theo theo múi giờ đã khai báo để tránh giả định biết số liệu trước giờ công bố.
+
+**Đầu ra bổ sung:** `artifacts/manifests/<dataset_version>/source_feasibility.json` lưu quyết định, bằng chứng và các giới hạn. Nguồn, checksum và hướng dẫn tái tạo cần có bản được Git theo dõi vì `data/` bị ignore.
+
+**Điều kiện chuyển bước:** có snapshot, biết độ đầy đủ và chế độ nghiên cứu khả thi. Demo sử dụng snapshot; việc có snapshot không tự chứng minh dữ liệu đã tồn tại tại thời điểm dự báo lịch sử.
 
 ### 02 — Làm sạch và chuẩn hóa
 
@@ -186,6 +199,14 @@ Có thể khảo sát Vnstock làm adapter hoặc đọc CSV/Excel đã đối c
 | `companies` | Mã, tên, ngành, hệ phân ngành, thời điểm hiệu lực |
 | `financials` | Mã, kỳ, năm/quý tài chính, loại báo cáo, doanh thu, LNST, tài sản, nợ, dòng tiền kinh doanh |
 | `provenance` | ID bản ghi/nguồn, ngày công bố, ngày thu thập, phiên bản và cờ điều chỉnh |
+
+**Khóa bản ghi và lưu nhiều phiên bản:**
+
+- Khóa logic một chỉ tiêu: `(ticker, fiscal_period_id, report_type, statement_type, metric_id)`. `report_type` phân biệt hợp nhất/riêng lẻ; `statement_type` phân biệt các bảng báo cáo.
+- Khóa bất biến của một quan sát: `observation_id`, gắn khóa logic với `source_id` và `revision_id`/checksum của tài liệu. Mỗi bản sửa tạo quan sát mới, giữ bản cũ.
+- Mỗi quan sát lưu `published_at`, `available_at`, `collected_at`, `source_document_id` và đơn vị. `available_at` là thời điểm được phép sử dụng trong nghiên cứu, dựa trên bằng chứng công bố, khác ngày thu thập.
+- Khi có nhiều nguồn, chốt thứ tự ưu tiên trong cấu hình và ghi nguồn được chọn. Không chọn bản công bố muộn hơn mốc truy vấn dù nó có chất lượng tốt hơn.
+- Truy vấn `as_of=T` chọn bản có `available_at <= T` theo chính sách cố định. Bảng “mới nhất” phục vụ phân tích hiện tại cần được phân biệt với bảng lịch sử dùng đánh giá.
 
 **Đầu ra:** `data/processed/<dataset_version>/` gồm `companies.parquet`, `financials.parquet`, `provenance.parquet` và `quality_report.json`.
 
@@ -212,10 +233,26 @@ Bước này chỉ tính công thức đã định nghĩa và khảo sát chất
 **Đầu ra:**
 
 - `data/features/<dataset_version>/financial_features.parquet`.
+- `data/features/<dataset_version>/feature_lineage.parquet`: các quan sát nguồn tạo ra từng phiên bản đặc trưng.
 - `data/metadata/<dataset_version>/data_dictionary.json`.
 - `evaluation/results/<run_id>/data_coverage.csv` và các hình khảo sát.
 
-**Điều kiện chuyển bước:** biết dữ liệu nào sử dụng được; công thức và cách xử lý các trường hợp không hợp lệ đã rõ. Từ đây có thể phát triển cả nhánh NLP và nhánh dự báo.
+**Hợp đồng dữ liệu `03 → 06`:**
+
+| Trường | Ý nghĩa |
+| --- | --- |
+| `feature_record_id` | ID bất biến của một phiên bản đặc trưng |
+| `ticker`, `fiscal_period_id`, `report_type` | Doanh nghiệp, kỳ và loại báo cáo |
+| `feature_name`, `value`, `unit`, `formula_version` | Giá trị và định nghĩa phép tính |
+| `source_observation_ids` | Toàn bộ quan sát nguồn đã dùng, có thể tách thành bảng lineage |
+| `available_at` | Thời điểm sớm nhất được dùng phiên bản đặc trưng này |
+| `quality_flags` | Thiếu đầu vào, mẫu số bằng 0 hoặc tình trạng chưa đối chiếu |
+
+`available_at` của đặc trưng phải ít nhất bằng thời điểm lớn nhất của tất cả đầu vào. Giữ nhiều phiên bản theo thời gian: bước `06` chọn bộ đầu vào `as_of=decision_at` rồi lấy/tính đặc trưng từ đúng bộ đó. Không tính từ bảng mới nhất rồi chỉ gắn lại ngày công bố cũ.
+
+Ví dụ: CFO Q2 = CFO lũy kế 6 tháng − CFO Q1. Bản CFO Q1 điều chỉnh sau `decision_at` không được dùng trong phép trừ ở thời điểm đó. Tương tự, tăng trưởng cùng kỳ cần lineage của cả hai kỳ. Khi một nguồn thay đổi, tạo phiên bản đặc trưng mới có thời điểm sử dụng mới.
+
+**Điều kiện chuyển bước:** biết công thức, chất lượng và lineage của từng phiên bản đặc trưng; bước `06` đọc được cả `financial_features.parquet`, `feature_lineage.parquet` và provenance của `02`. Nếu không dựng được lịch sử đáng tin cậy, chế độ hồi cứu phải được ghi rõ.
 
 ### 04 — Xây dựng bộ câu hỏi NLP
 
@@ -229,14 +266,25 @@ Bước này chỉ tính công thức đã định nghĩa và khảo sát chất
 
 1. Xác định nhóm câu: lọc, tổng hợp, xếp hạng, so sánh cùng kỳ, chuỗi thời gian và câu thiếu thông tin.
 2. Tạo khoảng 150–200 câu tiếng Việt, mã Pandas và kết quả chuẩn có người kiểm tra.
-3. Lưu `question_id`, nhóm truy vấn, nhóm diễn đạt, phiên bản dữ liệu và kết quả/hành động mong đợi.
-4. Chia bộ ví dụ đưa vào prompt, dev để cải tiến và test cuối. Các câu diễn đạt lại từ cùng một mẫu phải thuộc cùng tập.
+3. Lưu `question_id`, `query_type`, `template_family_id`, phiên bản dữ liệu và kết quả/hành động mong đợi.
+4. Chia bộ few-shot examples, dev và test theo `template_family_id`: gom cả paraphrase và câu chỉ thay mã doanh nghiệp/năm từ cùng mẫu vào cùng split. Tạo đủ nhiều họ mẫu để có độ phủ các dạng truy vấn, lưu split cố định.
 5. Chạy mã chuẩn trên snapshot cố định; kiểm tra đơn vị, phép tổng hợp và dung sai số học.
 6. Với câu mơ hồ hoặc thiếu dữ liệu, ghi rõ cần hỏi lại hoặc trả thông báo nào.
 
 **Đầu ra:** `evaluation/questions/<benchmark_version>/` chứa `examples.jsonl`, `dev.jsonl`, `test.jsonl`; đáp án ở `evaluation/ground_truth/<benchmark_version>/`; manifest tham chiếu snapshot dữ liệu.
 
-**Điều kiện chuyển bước:** examples/dev dùng được, test được tách riêng. Bộ này phục vụ prompt và đánh giá, chưa cần fine-tune LLM. Tình huống hỏi điểm rủi ro được kiểm tra tích hợp với mô hình ở bước `10`.
+**Hợp đồng chấm đáp án, lưu trong `configs/evaluation.yaml` trước khi so sánh:**
+
+- Chấm kết quả và hành động; không yêu cầu mã Pandas giống hệt mã chuẩn.
+- Mỗi câu xác định đơn vị, quy tắc làm tròn, `atol`/`rtol` theo loại chỉ tiêu và cách so sánh giá trị thiếu.
+- Ghi rõ hàng có cần đúng thứ tự không. Top-k mặc định dùng khóa phụ như mã doanh nghiệp tăng dần để xử lý đồng hạng; câu yêu cầu lấy tất cả đồng hạng có chính sách riêng.
+- Phân biệt kết quả bảng rỗng hợp lệ với thiếu dữ liệu nguồn. Ghi `expected_action` như `execute`, `clarify`, `no_data` hoặc `out_of_scope` và schema đầu ra mong đợi.
+- Ví dụ “lợi nhuận năm X” cần định nghĩa chỉ tiêu và cách tổng hợp; câu thiếu kỳ cần có tiêu chí hỏi lại cụ thể.
+- Bộ examples dùng làm few-shot, không phải train trọng số LLM. Dùng chung snapshot tài chính giữa các split là được; câu hỏi–đáp án test không được đưa vào prompt, kho ví dụ hoặc quá trình cải tiến.
+
+**Đầu ra bổ sung:** `benchmark_manifest.json` lưu split theo họ mẫu, chính sách chấm và snapshot. Người viết bộ benchmark có thể tạo gold test ở bước này; quá trình phát triển `05` chỉ được dùng examples/dev.
+
+**Điều kiện chuyển bước:** examples/dev dùng được, test và quy tắc chấm được chốt. Tình huống hỏi điểm rủi ro được kiểm tra tích hợp với mô hình ở bước `10`.
 
 ### 05 — Phát triển Text-to-Pandas
 
@@ -254,12 +302,14 @@ Bước này chỉ tính công thức đã định nghĩa và khảo sát chất
 4. Thử thêm từ điển, công thức và ví dụ đã kiểm chứng.
 5. Sinh Pandas; kiểm tra AST/tập phép toán và thực thi trong container giới hạn thời gian, bộ nhớ, mạng và quyền ghi.
 6. Cho sửa lỗi thực thi tối đa 1–2 lần; không thay đổi dữ liệu để làm câu trả lời hợp lệ.
-7. Đánh giá trên dev, xem lỗi, lưu cấu hình được chọn.
+7. Đánh giá trên dev, xem lỗi; chốt và lưu từng cấu hình ablation sẽ so sánh, cùng một LLM và điều kiện chạy.
 8. Trả cấu trúc kết quả gồm mã, bảng/biểu đồ, nguồn, câu hỏi đã hiểu và lỗi nếu có.
 
 Khóa LLM không được chuyển vào môi trường chạy mã sinh ra. Kiểm tra AST là lớp lọc bổ sung, cần đi cùng môi trường thực thi cô lập.
 
 **Đầu ra:** `artifacts/dictionaries/<nlp_version>/financial_terms.json`, `artifacts/nlp/<nlp_version>/` và `evaluation/results/<run_id>/nlp_dev/`.
+
+`artifacts/nlp/<nlp_version>/methods/<method_id>/` lưu prompt, ví dụ đã chọn, từ điển, giới hạn sửa lỗi, schema đầu ra và cấu hình LLM cho từng phương pháp. `comparison_registry.json` liệt kê các phương pháp báo cáo; `selected_method.json` chỉ ra cấu hình dùng trong sản phẩm. Hai danh sách này có thể khác nhau.
 
 **Điều kiện chuyển bước:** các dạng câu đã đăng ký chạy được, có kết quả dev và căn cứ kiểm tra. Bước này chỉ dùng examples/dev; test dùng ở `09`.
 
@@ -269,143 +319,230 @@ PandasAI là repo tham khảo/đối chứng. Prompt v3 hiện hướng tổng h
 
 **File:** `06_build_risk_dataset.ipynb`.
 
-**Đầu vào:** chỉ tiêu, phiên bản báo cáo và ngày công bố từ bước `03`. Bước này không phụ thuộc biến hoặc kết quả NLP của bước `05`.
+**Đầu vào bắt buộc:** các phiên bản đặc trưng và `feature_lineage` của `03`, provenance của `02`, quyết định tính khả thi của `01`. Bước này không phụ thuộc biến hoặc kết quả NLP của `05`.
 
-**Module cần viết:** `risk/dataset.py`, `risk/splits.py`.
+**Module cần viết:** `risk/dataset.py`, `risk/splits.py` và hàm chọn dữ liệu point-in-time trong `data/`.
 
-| Thành phần | Định nghĩa MVP |
+#### 06.1. Đặc tả một mẫu
+
+| Trường | Định nghĩa |
 | --- | --- |
-| Một mẫu | Một doanh nghiệp tại một thời điểm ra quyết định |
-| Đầu vào | 4 quý liên tiếp đã công bố |
-| Kỳ đích | Quý tiếp theo sau cửa sổ |
-| Nhãn dương | LNST và dòng tiền kinh doanh phát sinh của quý đích đều âm |
-| Nhãn âm | Có đủ hai chỉ tiêu đích và không đồng thời thỏa điều kiện trên |
-| Thiếu kỳ đích | Bỏ khỏi tập có nhãn; có thể giữ riêng để suy luận |
+| `sample_id` | ID ổn định theo doanh nghiệp, `decision_at`, kỳ đích và phiên bản định nghĩa mẫu |
+| `decision_at` | Thời điểm dữ liệu được phép dùng để đưa ra dự báo |
+| `window_period_ids` | 4 quý tài chính liên tiếp kết thúc tại quý `t` |
+| `input_feature_record_ids` | Các phiên bản đặc trưng và lineage thực sự dùng |
+| `target_period_start`, `target_period_end` | Đầu và cuối quý tài chính `t+1` |
+| `label_available_at` | Thời điểm có đủ số liệu theo chính sách nhãn đã chốt |
+| `label_source_ids` | Quan sát nguồn tạo nhãn, dùng cho chấm điểm; không đưa vào X |
+| `protocol` | `before_period_end` hoặc chế độ nghiên cứu khác được ghi riêng |
+| `eligible_for_comparison`, `exclusion_reason` | Cờ vào tập so sánh chung và lý do loại |
 
-Đây là nhãn đại diện cho suy giảm tài chính; chưa đủ căn cứ diễn giải thành xác suất phá sản.
+MVP tạo một mẫu cho mỗi doanh nghiệp/quý `t`: `decision_at` là thời điểm sớm nhất tất cả chỉ tiêu bắt buộc của cửa sổ đã có theo chính sách dữ liệu. Tại mốc đó, chọn đúng các phiên bản `available_at <= decision_at` và tính lại đặc trưng nếu cần. Các bản điều chỉnh sau mốc không được quay ngược vào cửa sổ.
 
-**Thứ tự thực hiện:**
+Chốt chính sách ra quyết định này trước thí nghiệm; không tùy chọn ngày tốt nhất cho từng doanh nghiệp. Các mốc thời gian dùng cùng múi giờ và độ chính xác.
 
-1. Tạo cửa sổ, lưu `sample_id`, ngành, các quý đầu vào, thời điểm quyết định, kỳ đích và ngày nhãn được biết.
-2. Chỉ chọn dữ liệu đã công bố ở thời điểm đầu vào; kỳ đích phải chưa được biết khi ra quyết định.
-3. Chốt train → validation → test theo thời gian, khởi đầu gần 60/20/20 nếu dữ liệu phù hợp.
-4. Tại mốc fit, chỉ dùng mẫu có nhãn đã công bố; loại mẫu có kỳ đích vượt ranh giới huấn luyện tương ứng.
-5. Lưu split manifest; kiểm tra số mẫu và số doanh nghiệp mỗi lớp trên train/validation.
-6. Kiểm tra thiếu quý, sai thời điểm và trường hợp một tập chỉ có một lớp.
+#### 06.2. Chọn rõ ý nghĩa của “cảnh báo sớm”
 
-**Đầu ra:** `data/features/<dataset_version>/risk/<split_version>/` chứa `train.parquet`, `validation.parquet`, `test.parquet` và `inference.parquet`; `artifacts/manifests/<split_version>/split.json`.
+| Tuyên bố | Điều kiện cần |
+| --- | --- |
+| Dự báo trước khi quý bắt đầu | `decision_at < target_period_start` |
+| Cảnh báo trước khi quý kết thúc | `decision_at < target_period_end` |
+| Ước lượng trước công bố (nowcast) | `decision_at < label_available_at`; quý đích có thể đã kết thúc |
 
-**Điều kiện chuyển bước:** mọi mô hình dùng cùng split; kiểm tra được nhãn và thời điểm thông tin được biết. Nếu train thiếu một lớp hoặc validation quá ít, mở rộng dữ liệu/điều chỉnh phạm vi trước khi chốt thí nghiệm.
+**MVP chọn `protocol=before_period_end`:** kỳ đích cố định là quý tài chính `t+1`; yêu cầu cả `decision_at < target_period_end` và `decision_at < label_available_at`. Báo số ngày từ quyết định đến cuối quý và đến khi nhãn được công bố. Không tuyên bố dự báo trước khi quý bắt đầu nếu mẫu không thỏa điều kiện đó.
 
-Ngày kết thúc quý khác ngày công bố. Nếu chỉ có bản điều chỉnh mới nhất hoặc thiếu ngày công bố lịch sử đáng tin cậy, cần ghi rõ giới hạn của đánh giá hồi cứu. Phân ngành hiện tại cũng có thể không phản ánh ngành ở quá khứ.
+Ví dụ giả lập: cửa sổ kết thúc Q4/2022, đủ thông tin ngày 20/04/2023, kỳ đích Q1/2023 đã kết thúc 31/03/2023. Mẫu này bị loại khỏi tập cảnh báo trước cuối quý. Có thể giữ trong tập nowcast riêng nếu còn trước công bố nhãn; không trộn hai chế độ trong bảng kết quả chính và không tự đổi kỳ đích thành Q2 để giữ mẫu.
+
+Nếu không có đủ mẫu thỏa điều kiện, điều chỉnh phạm vi hoặc ghi nhận chỉ làm nghiên cứu hồi cứu. Có số liệu mới nhất nhưng thiếu lịch sử công bố/điều chỉnh không đủ để chứng minh cảnh báo sớm point-in-time.
+
+#### 06.3. Nhãn và tập so sánh chung
+
+`y=1` nếu **LNST và CFO phát sinh của quý đích đều âm**; `y=0` nếu có đủ hai chỉ tiêu và không đồng thời thỏa điều kiện. Thiếu kỳ đích thì không gán 0.
+
+Chính sách nhãn MVP dùng bộ số liệu tương thích có thể xác định lần đầu cho quý đích; `label_available_at` là thời điểm muộn nhất trong các nguồn tạo bộ số liệu đó, kể cả nguồn cần để tách CFO lũy kế. Giữ `label_version`, không tự cập nhật nhãn bằng bản sửa mới nhất. Nếu đánh giá thêm theo số liệu điều chỉnh cuối cùng, tạo phiên bản nhãn và thí nghiệm riêng.
+
+Nhãn này đo **trạng thái tài chính bất lợi**, bao gồm cả trạng thái âm kéo dài; chưa xác định thời điểm bắt đầu suy giảm và chưa phải nhãn phá sản. Muốn nghiên cứu sự khởi phát cần định nghĩa nhãn khác và thí nghiệm riêng.
+
+MVP chọn **complete-case cho ba tín hiệu khai phá**: đủ dữ liệu hợp lệ để tính dấu CFO, nợ/tài sản và biên lợi nhuận ở cả 4 quý; đồng thời đủ chỉ tiêu cho persistence baseline. Không có NaN hoặc tỷ số không xác định trong các tín hiệu này. Lưu số mẫu bị loại theo ngành, kỳ và lý do trước/sau lọc.
+
+Mọi phương pháp trong bảng đối chứng chính dùng đúng cùng `sample_id` đã lọc. Mẫu có nhãn còn thiếu tách vào suy luận. Dữ liệu thiếu ở một chỉ tiêu phụ có thể được impute trên train, nhưng không dùng imputer ở `08` để sửa ngược chuỗi ở `07`.
+
+#### 06.4. Mốc thời gian để fit, chọn cấu hình và test
+
+Tỷ lệ 60/20/20 chỉ là tham khảo. `configs/risk.yaml` và split manifest phải ghi các mốc cụ thể:
+
+| Thành phần | Điều kiện kiểm tra |
+| --- | --- |
+| Mọi đầu vào | Toàn bộ quan sát nguồn có `available_at <= decision_at` |
+| Train tại mốc `F=train_fit_cutoff` | Mẫu có quyết định trước F và nhãn đã biết trước F |
+| Validation | Quyết định từ F trở đi; dự báo bằng thành phần fit từ train; chỉ dùng nhãn có `label_available_at < S` khi chọn cấu hình |
+| `S=selection_cutoff` | Thời điểm thông tin mô phỏng để chốt phương pháp và ngưỡng, sau khi các nhãn validation được dùng đã biết |
+| Test | `decision_at > S`; mô hình/ngưỡng giữ cố định, không dùng nhãn test khi chọn |
+| Chấm test | Nhãn đã trưởng thành ở `evaluation_as_of`; mẫu chưa có nhãn báo riêng |
+
+Các cutoff được áp dụng theo timestamp, không cắt tỷ lệ theo vị trí hàng của bảng nhiều doanh nghiệp. Kiểm tra ngày nhãn riêng vì bộ chia chuỗi theo thứ tự thông thường không thay thế hợp đồng thông tin công bố của thí nghiệm.
+
+Giữa validation và test có thể có khoảng chờ để nhãn validation được công bố. Ví dụ validation gồm kỳ kết thúc tháng 9 nhưng nhãn đến giữa tháng 11 mới biết, thì không dùng toàn bộ validation đó để chọn mô hình cho test bắt đầu 01/11. Chọn S muộn hơn hoặc chỉ dùng phần validation đã đủ nhãn.
+
+Đây là các cutoff thông tin của backtest. Manifest lưu riêng `executed_at` và `artifact_created_at` thực tế để tránh diễn giải rằng dự báo đã được phát hành trong quá khứ.
+
+**Cùng doanh nghiệp có thể xuất hiện ở train và test**, vì mục tiêu là dự báo các kỳ tương lai của doanh nghiệp đã biết. Các cửa sổ dùng chung một phần lịch sử cũng được phép; điều cần kiểm tra là dữ liệu, nhãn và các bước fit không vượt cutoff. Đánh giá doanh nghiệp chưa từng thấy là thí nghiệm phụ với split riêng.
+
+**Thứ tự thực hiện:** chọn chế độ khả thi → tạo cửa sổ point-in-time → áp dụng định nghĩa kỳ đích/nhãn → lọc cohort chung → chốt cutoff → kiểm tra điều kiện thời gian → lưu split và thống kê train/validation. Không dùng kết quả dự báo test để điều chỉnh các quyết định này.
+
+**Đầu ra:**
+
+- `data/features/<dataset_version>/risk/<split_version>/`: `train.parquet`, `validation.parquet`, `test.parquet`, `inference.parquet` và `excluded_samples.parquet`.
+- `artifacts/manifests/<split_version>/split.json`: cutoff, chính sách nhãn, danh sách ID hoặc tham chiếu checksum.
+- `splits/<split_version>/`: danh sách ID đã chốt nếu có quyền chia sẻ; không lưu số liệu tài chính trong Git. Nếu không chia sẻ được ID, lưu manifest và checksum cùng hướng dẫn lấy split qua nguồn có quyền.
+
+**Điều kiện chuyển bước:** kiểm tra được lineage, thời điểm và cohort chung; train/validation đủ lớp để triển khai. Nếu không đủ, điều chỉnh dữ liệu trước khi đóng băng thiết kế; không gán lại nhãn hoặc chia ngẫu nhiên để làm đẹp kết quả.
 
 ### 07 — Khai phá mẫu tuần tự theo ngành
 
 **File:** `07_mine_sequential_patterns.ipynb`.
 
-**Đầu vào:** train bước `06` và cấu hình khai phá. Validation chỉ được biến đổi bằng thành phần fit trên train; test được xử lý ở `09`.
+**Đầu vào:** train và các ID eligible đã chốt ở `06`. Validation chỉ được biến đổi; test xử lý ở `09`.
 
-**Module cần viết:** `mining/encode.py`, `mining/miner.py`, `mining/features.py`.
+**Module cần viết:** `mining/encode.py`, `mining/miner.py`, `mining/matching.py` và `mining/features.py`.
 
-**Thứ tự thực hiện:**
+#### 07.1. Mã hóa và dữ liệu thiếu
 
-1. Fit ngưỡng trên train cho ba tín hiệu: dòng tiền âm, nợ/tài sản cao và biên lợi nhuận thấp. Ngưỡng cao/thấp ước lượng theo ngành; quy định cách dự phòng khi ngành ít dữ liệu.
-2. Mỗi quý tạo một token ba bit: `"110"` là dòng tiền âm, đòn bẩy cao, biên lợi nhuận chưa thuộc nhóm thấp.
-3. Tạo chuỗi theo quý, ví dụ `["000", "100", "110", "111"]`. Các tín hiệu cùng quý được giữ trong một trạng thái.
-4. Chia train theo ngành và nhãn tương lai, dùng Seq2Pat khai phá ứng viên dài 2–3 trạng thái; giới hạn gap theo chỉ số quý.
-5. Tính support là tỷ lệ cửa sổ chứa mẫu trong mỗi nhóm; dùng cùng quy tắc khớp khi khai phá, tạo đặc trưng và suy luận.
-6. Tính `GR_g(p) = support_g,risk(p) / support_g,normal(p)`. Khi mẫu số bằng 0, lưu cờ riêng, không ghi số vô hạn như một số JSON thông thường.
-7. Lọc bằng số cửa sổ, số doanh nghiệp hỗ trợ và growth rate. Có thể khảo sát mốc ít nhất 5 cửa sổ, 3 doanh nghiệp trước; ghi rõ mọi cấu hình thử.
-8. Tạo đặc trưng nhị phân có/không chứa từng mẫu cho train và validation. Các cấu hình ứng viên được so sánh bằng validation ở `08`.
+1. Kiểm tra lại đủ ba tín hiệu của 4 quý. Nếu còn thiếu, dừng và trả lỗi hợp đồng dữ liệu; không so sánh NaN với ngưỡng để ra `"000"`.
+2. Fit phân vị cao/thấp trên train, với hai encoder đối chứng: ngưỡng chung và ngưỡng theo ngành. Khử trùng lặp các `feature_record_id` khi fit phân vị để cửa sổ chồng nhau không nhân trọng số một quan sát.
+3. Chốt định nghĩa từng bit: CFO < 0; nợ/tài sản > ngưỡng cao; biên lợi nhuận < ngưỡng thấp. Điểm đúng bằng ngưỡng không bật bit; lưu mức phân vị, số mẫu và fallback cho ngành ít dữ liệu.
+4. Mỗi quý là một token string `"000"`–`"111"`, giữ số 0 ở đầu. Các tín hiệu đồng thời không bị tạo thứ tự giả.
+5. Với suy luận thiếu tín hiệu: không mã hóa hoặc khớp mẫu; service trả `insufficient_data` hoặc gọi mô hình số dự phòng đã kiểm chứng và đánh dấu rõ. Những mẫu này không được ghép vào chỉ số của cohort chính.
+
+#### 07.2. Quy tắc mẫu, matching, support và growth rate
+
+**MVP chốt mẫu liền quý**, dài 2 hoặc 3 trạng thái trong cửa sổ 4 quý. Gap là chênh lệch chỉ số quý và bằng 1; số quý bỏ qua bằng 0. Nếu sau này cho phép bỏ qua quý, tạo phiên bản quy tắc/thí nghiệm khác.
+
+Adapter Seq2Pat gắn thuộc tính chỉ số quý và ràng buộc gap tương ứng; giới hạn độ dài mẫu riêng. Hàm `matches_pattern` của dự án phải tái hiện đúng ràng buộc này ở bước khai phá, tạo đặc trưng, đánh giá và demo. Không mặc định hàm matching không ràng buộc của thư viện sẽ giữ các điều kiện đã khai phá.
+
+Ví dụ cần kiểm tra trước khi chạy dữ liệu thật, với mẫu `["100", "110"]`:
+
+| Chuỗi | Kết quả MVP |
+| --- | --- |
+| `["000", "100", "110", "111"]` | Khớp |
+| `["100", "000", "110", "111"]` | Không khớp vì có quý chen giữa |
+| `["100", "110", "100", "110"]` | Khớp, đóng góp support đúng một cửa sổ |
+| Chuỗi có token thiếu/unknown | Không đưa vào khai phá MVP |
+
+Với một tập cửa sổ D, `count_D(p)` là số `sample_id` có ít nhất một lần khớp; `support_D(p)=count_D(p)/len(D)`. Ba chuỗi đầy đủ trong bảng trên cho count=2, support=2/3. Số lần khớp lặp lại trong một cửa sổ không làm tăng support.
+
+- Bộ mẫu phổ biến chung lấy ứng viên từ train gộp bằng ngưỡng số cửa sổ và số doanh nghiệp.
+- Bộ emerging chung lọc ứng viên theo nhãn train, dùng `GR(p)=support_risk(p)/support_normal(p)`.
+- Bộ emerging theo ngành dùng train của ngành g, tính cả tử và mẫu trong đúng ngành: `GR_g(p)=support_g,risk(p)/support_g,normal(p)`. Chỉ khớp đặc trưng ngành cho mẫu của ngành đó.
+- Nếu một nhóm không có cửa sổ, không tính GR cho nhóm đó; dùng phương án dự phòng. Nếu support_normal=0 và support_risk>0, lưu `zero_normal_support=true`, `growth_rate=null` và chỉ xét khi đủ số cửa sổ/doanh nghiệp rủi ro tối thiểu.
+- Ngưỡng khởi đầu có thể là 5 cửa sổ, 3 doanh nghiệp, GR≥2; với emerging, số hỗ trợ tối thiểu xét trong nhóm rủi ro. Chọn cấu hình cuối trên validation ở `08`, giữ cùng tập cấu hình ứng viên cho các đối chứng tương ứng.
+
+Quy tắc adapter cần lưu và kiểm tra: Seq2Pat trả hàng `[event_1, ..., event_n, frequency]`; tách `tokens=row[:-1]` và `count=row[-1]`. `min_frequency=5` kiểu int là 5 chuỗi; `0.2` kiểu float là tỷ lệ 20%; `1` và `1.0` có ý nghĩa khác nhau. MVP truyền `min_count` kiểu int sau khi xác định cohort; nếu nhận tỷ lệ, quy đổi sang số lượng với quy tắc làm tròn đã chốt. [Seq2Pat API](https://fidelity.github.io/seq2pat/api.html), [mã nguồn get_patterns](https://github.com/fidelity/seq2pat/blob/master/sequential/seq2pat.py).
+
+**Thứ tự thực hiện:** kiểm tra cohort → fit encoder train → mã hóa → khai phá ứng viên → đếm lại bằng matching chung → tính support/GR và lọc → tạo đặc trưng train/validation → lưu cả bộ đối chứng cần dùng.
 
 **Đầu ra:**
 
-- `artifacts/patterns/<pattern_version>/encoder.json`: ngưỡng ngành và mã hóa.
-- `artifacts/patterns/<pattern_version>/patterns.json`: mẫu, ngành, support, số doanh nghiệp và growth rate.
-- `data/features/<dataset_version>/patterns/<pattern_version>/`: đặc trưng có `sample_id`.
-- Manifest chứa split train và quy tắc khớp mẫu.
+- `artifacts/patterns/<pattern_version>/<method_id>/encoder.json`, `patterns.json` và `matching_config.json`.
+- `data/features/<dataset_version>/patterns/<pattern_version>/<method_id>/`: đặc trưng có `sample_id`.
+- Manifest chỉ ra split, cohort, encoder, nguồn ứng viên và cấu hình matching.
 
-**Điều kiện chuyển bước:** đối chiếu được mẫu với chuỗi gốc; encoder và mẫu chỉ học từ train. Nếu không có mẫu đạt điều kiện, ghi nhận và giữ mô hình chỉ tiêu làm phương án dự phòng.
-
-“Emerging” được định nghĩa là mẫu có support lớn hơn rõ rệt trong nhóm rủi ro. Seq2Pat cung cấp khai phá chuỗi và đối chiếu hai nhóm; cơ chế ngành, growth rate và bộ lọc là phần phát triển của nhóm. [Tài liệu Seq2Pat](https://fidelity.github.io/seq2pat/).
+**Điều kiện chuyển bước:** các ví dụ nhỏ đúng; tần suất thư viện và count do matcher tính thống nhất; không có thiếu dữ liệu bị mã hóa thành trạng thái bình thường. Không có mẫu đạt điều kiện là kết quả hợp lệ, cần ghi nhận và dùng dự phòng.
 
 ### 08 — Huấn luyện và chọn mô hình rủi ro
 
 **File:** `08_train_risk_model.ipynb`.
 
-**Đầu vào:** train/validation và các bộ mẫu từ `07`.
+**Đầu vào:** train/validation cùng cohort từ `06`, các encoder và bộ mẫu đối chứng từ `07`.
 
-**Module cần viết:** `risk/train.py`, `risk/predict.py`.
+**Module cần viết:** `risk/train.py`, `risk/predict.py` và `risk/baselines.py`.
 
-**Thứ tự thực hiện:**
+#### 08.1. Các đối chứng bắt buộc
 
-1. Join bảng bằng `sample_id`, kiểm tra khóa và nhãn; loại nhãn, kỳ đích, thông tin tương lai khỏi đặc trưng.
-2. Fit bộ xử lý thiếu, scaler và Logistic Regression trên train; biến đổi validation bằng các thành phần đã fit.
-3. So sánh cấu hình dưới đây trên cùng nhãn, split và đặc trưng cơ bản.
-4. Chọn regularization, cách xử lý lệch lớp, bộ mẫu và ngưỡng cảnh báo bằng validation.
-5. Lưu mô hình được chọn và baseline chỉ tiêu để dự phòng.
-6. Tải lại trong kernel mới và kiểm tra suy luận không cần train lại.
+Gọi H là cùng một vector chỉ tiêu số của 4 quý, cùng thứ tự lag và công thức. Mô hình có mẫu đều được dùng H.
 
-| Cấu hình | Mục đích |
-| --- | --- |
-| B0: chỉ tiêu tài chính hiện tại | Baseline |
-| B1: B0 + mẫu tuần tự chung | Đo tác động của chuỗi |
-| B2: B0 + mẫu lọc emerging | Đo tác động của chênh lệch hai nhóm |
-| B3: B0 + mẫu emerging theo ngành | Đo tác động của ngành |
+| ID | Cấu hình | Câu hỏi kiểm chứng |
+| --- | --- | --- |
+| P0 | Persistence: lấy trạng thái LNST và CFO cùng âm của quý gần nhất đã biết | Mô hình có vượt được dự đoán trạng thái cũ tiếp tục? |
+| B0 | Logistic Regression với chỉ tiêu quý mới nhất | Mức nền đơn giản |
+| B1 | Logistic Regression với H, không có mẫu | Lợi ích của lịch sử 4 quý |
+| B2 | H + mẫu phổ biến chung, encoder chung | Giá trị bổ sung của mẫu |
+| B3 | H + mẫu emerging chung, encoder chung | Tác động của cơ chế emerging |
+| C1 | H + encoder theo ngành, emerging vẫn khai phá gộp | Tách tác động của ngưỡng theo ngành |
+| B4 | H + emerging khai phá riêng theo ngành, encoder theo ngành | Tác động của khai phá riêng theo ngành so với C1 |
 
-Nếu có thời gian, thêm baseline chỉ tiêu trễ qua 4 quý để đối chiếu với thông tin lịch sử đơn giản. Nếu thay cả ngưỡng ngành và cách khai phá, bổ sung đối chứng tách hai tác động khi dữ liệu cho phép.
+C1 và B4 dùng cùng encoder theo ngành; B2 và B3 dùng cùng encoder chung. So B3→C1 đánh giá phần ngưỡng ngành, C1→B4 đánh giá phần khai phá theo ngành. Không chỉ thay hai thành phần cùng lúc rồi quy toàn bộ cải thiện cho một thành phần.
 
-**Đầu ra:** `artifacts/models/<model_version>/` chứa mô hình, tiền xử lý, thứ tự đặc trưng, tham chiếu encoder/mẫu, ngưỡng và manifest; `evaluation/results/<run_id>/risk_validation.csv`.
+Tất cả dùng cùng `sample_id`, nhãn và quy trình lựa chọn cấu hình. Nếu dùng mã ngành như đặc trưng số/one-hot, áp dụng nhất quán cho các mô hình số. Báo riêng số cửa sổ và số doanh nghiệp để không nhầm số cửa sổ chồng nhau với số mẫu độc lập.
 
-**Điều kiện chuyển bước:** mô hình dự báo được từ artifact đã lưu; cấu hình được đóng băng trước `09`. MVP giữ nguyên mô hình fit trên train cho đánh giá cuối.
+Persistence dùng đúng số liệu quý gần nhất biết ở `decision_at`; không dùng số liệu quý đích. P0 trả điểm 0/1, ngưỡng cố định; các chỉ số theo xếp hạng từ điểm nhị phân phải được diễn giải theo giới hạn đó.
 
-Điểm chỉ trình bày như xác suất sau khi kiểm tra hiệu chỉnh. Ngành thiếu dữ liệu hoặc không có mẫu phù hợp dùng phương án dự phòng và ghi rõ chế độ dự báo.
+#### 08.2. Fit và đóng băng các phương pháp
+
+1. Join bằng `sample_id`; loại nhãn, kỳ đích và thông tin tương lai khỏi X.
+2. Fit tiền xử lý và Logistic Regression trên train có nhãn trưởng thành trước F. Imputer chỉ áp dụng cho chỉ tiêu phụ còn thiếu; ba tín hiệu tạo chuỗi đã hợp lệ từ `06–07`.
+3. Áp dụng cùng ngân sách chọn tham số, seed và tiêu chí validation cho các phương pháp tương ứng.
+4. Dùng validation có nhãn trước S để chọn regularization, cân bằng lớp, ngưỡng GR và ngưỡng cảnh báo. Chốt tiêu chí, ví dụ PR-AUC chọn mô hình và F1 chọn ngưỡng; quy tắc xử lý đồng điểm cũng lưu trong cấu hình.
+5. Lưu mô hình đã fit và ngưỡng cho **mọi phương pháp sẽ báo cáo**, kể cả baseline/persistence. MVP giữ fit train, không refit train+validation trước test.
+6. Tải lại từng bundle bằng kernel mới; kiểm tra thứ tự đặc trưng, phiên bản và kết quả dự báo.
+
+**Đầu ra:**
+
+- `artifacts/models/<experiment_id>/methods/<method_id>/`: mô hình hoặc quy tắc P0, tiền xử lý, tên/thứ tự feature, encoder, mẫu, matching, ngưỡng, fallback và manifest.
+- `artifacts/manifests/<experiment_id>/comparison_registry.json`: toàn bộ phương pháp để `09` chấm.
+- `artifacts/manifests/<experiment_id>/selected_model.json`: phương pháp phục vụ sản phẩm; có thể chỉ là một phần của registry.
+- `evaluation/results/<run_id>/risk_validation.csv`: chỉ số và cấu hình đã thử.
+
+**Điều kiện chuyển bước:** mọi phương pháp trong registry đều có bundle tải được, truy ngược train/validation và cutoff; S sớm hơn quyết định test đầu tiên. Cùng yêu cầu lưu cấu hình ablation áp dụng cho NLP từ `05`.
+
+Điểm mô hình chỉ gọi là xác suất nếu đã kiểm tra hiệu chỉnh. Dữ liệu thiếu hoặc ngành không đủ điều kiện dùng phương án dự phòng đã kiểm chứng, hoặc trả chưa đủ dữ liệu; ghi rõ phương án trong kết quả.
 
 ### 09 — Đánh giá cuối và phân tích lỗi
 
 **File:** `09_evaluate.ipynb`.
 
-**Đầu vào:** cấu hình NLP đóng băng từ `05`, mẫu/mô hình đã chọn từ `08`, test NLP và test rủi ro.
+**Đầu vào:** registry và bundle NLP từ `05`; registry rủi ro và mọi bundle từ `08`; test và chính sách chấm đã đóng băng.
 
 **Module cần viết:** `evaluation/nlp.py`, `evaluation/risk.py`.
 
+**Bước này chỉ tải → biến đổi bằng thành phần đã fit → dự đoán → chấm.** Không fit/refit, khai phá lại, chọn ngưỡng hoặc sửa prompt. Thiếu bundle thì dừng, quay lại chuẩn bị ở `05`/`08` trước khi đọc kết quả test.
+
 **Thứ tự thực hiện:**
 
-1. Kiểm tra manifest; ghi danh sách cấu hình đối chứng trước khi xem kết quả test.
-2. Chạy NLP test trên đúng snapshot và so với đáp án chuẩn.
-3. Biến đổi risk test bằng encoder/mẫu/tiền xử lý đã lưu rồi dự báo.
-4. Tổng hợp kết quả chung, theo dạng câu và theo ngành.
-5. Phân tích các trường hợp sai: chỉ tiêu, kỳ, đơn vị, thực thi, mẫu hiếm, cảnh báo nhầm/bỏ sót.
-6. Xuất dự đoán theo mẫu, metrics, bảng đối chứng và biểu đồ.
+1. Kiểm tra registry, manifest, cutoff và checksum cohort; test của mọi phương pháp phải có cùng ID.
+2. Chạy từng cấu hình NLP trên đúng snapshot, chấm theo hợp đồng ở `04`.
+3. Biến đổi test rủi ro bằng encoder/mẫu/tiền xử lý đã lưu; dự báo mọi baseline và mô hình.
+4. Chấm tập cảnh báo trước cuối quý riêng; nếu có nowcast/hồi cứu, lưu bảng khác và diễn giải theo chế độ đó.
+5. Tổng hợp theo dạng câu, ngành, số mẫu/lớp và thời gian dẫn trước. Báo cả tỷ lệ bị loại vì thiếu dữ liệu hoặc không đáp ứng điều kiện thời gian.
+6. Phân tích sai và xuất bảng/hình; việc sửa phương pháp từ những lỗi test này thuộc vòng nghiên cứu tiếp theo, không còn là đánh giá độc lập trên cùng test.
 
 | Phần | Chỉ số |
 | --- | --- |
-| NLP | Execution Accuracy, tỷ lệ thực thi được, độ trễ, chi phí, hành vi hỏi lại |
-| Rủi ro | PR-AUC, precision, recall, F1 tại ngưỡng đã chọn, số mẫu từng lớp/ngành |
+| NLP | Execution Accuracy, accuracy hành động, tỷ lệ thực thi, độ trễ và chi phí; ghi rõ mẫu số |
+| Rủi ro | PR-AUC theo định nghĩa metric đã chốt, precision, recall, F1 tại ngưỡng lưu sẵn; theo ngành và số mẫu từng lớp |
+| Thời gian/phạm vi | Ngày từ quyết định đến cuối kỳ/công bố; tỷ lệ bao phủ sau lọc và số mẫu không đủ dữ liệu |
 
-Execution Accuracy đo kết quả đúng với dung sai số học và quy tắc thứ tự phù hợp; mã chạy được chưa đồng nghĩa câu trả lời đúng. Câu mơ hồ chấm theo hành động mong đợi. Nếu tập thiếu một lớp, ghi rõ chỉ số không tính được thay vì gán 0.
+Execution Accuracy chấm câu yêu cầu thực thi theo kết quả, đơn vị, dung sai và thứ tự quy định, không so chuỗi code. Báo accuracy hành động trên các câu hỏi lại/thiếu dữ liệu; nếu báo điểm tổng hợp phải công bố công thức. Nếu một tập thiếu lớp, ghi rõ chỉ số không xác định thay vì gán 0. Có thể lấy mẫu lại theo doanh nghiệp để ước lượng độ bất định vì các cửa sổ cùng doanh nghiệp phụ thuộc nhau.
 
-Có thể lấy mẫu lại theo doanh nghiệp để ước lượng khoảng tin cậy vì các cửa sổ cùng doanh nghiệp phụ thuộc nhau. Test dùng cho kết luận cuối; không điều chỉnh ngưỡng hoặc chọn prompt từ kết quả test.
+**Đầu ra:** `evaluation/results/<run_id>/final/` có dự đoán từng phương pháp, ID cohort, metrics, phạm vi thời gian và phân tích lỗi; manifest ghi đúng registry đã dùng.
 
-**Đầu ra:** `evaluation/results/<run_id>/final/` gồm dự đoán, metrics và phân tích lỗi.
-
-**Điều kiện chuyển bước:** kết quả truy ngược được về dữ liệu/cấu hình; báo cáo trung thực cả trường hợp phương pháp mới không cải thiện baseline.
+**Điều kiện chuyển bước:** tái tạo chấm điểm được từ các bundle có sẵn; kết luận trung thực cả khi mẫu tuần tự không vượt persistence hoặc baseline lịch sử.
 
 ### 10 — Chạy thử trợ lý hoàn chỉnh
 
 **File:** `10_assistant_demo.ipynb`.
 
-**Đầu vào:** snapshot, cấu hình NLP, mẫu và mô hình đã lưu. Dùng tình huống demo riêng, có thể chạy bước này sớm để kiểm tra tích hợp.
+**Đầu vào:** bản `analytics_only` dùng snapshot và bundle NLP sau `05`; bản đầy đủ dùng thêm mẫu/mô hình đã chọn ở `08`. Dùng tình huống demo riêng, không dùng test để chỉnh service.
 
 **Module cần viết:** `assistant/service.py`, `explanation/formatter.py`; tái sử dụng các module NLP, thực thi và dự báo.
 
 **Thứ tự thực hiện:**
 
-1. Tải trợ lý theo các phiên bản cụ thể.
+1. Tải trợ lý theo các phiên bản cụ thể và chế độ hoạt động. Bản chỉ hỏi số liệu trả rõ chức năng dự báo chưa được cấu hình nếu người dùng hỏi rủi ro.
 2. Thử câu hỏi số liệu, xếp hạng, so sánh và chuỗi dấu hiệu.
 3. Thử hỏi cảnh báo tại một thời điểm có đủ dữ liệu.
 4. Kiểm tra phân tuyến: hỏi số liệu gọi Pandas; hỏi rủi ro gọi mô hình, rồi lọc/xếp hạng kết quả bằng Pandas khi cần.
-5. Hiển thị điểm, kỳ đích, ngưỡng, mẫu khớp, chỉ tiêu và nguồn.
+5. Hiển thị điểm, `decision_at`, khoảng thời gian đích, protocol, ngưỡng, mẫu khớp, chỉ tiêu và nguồn. Kiểm tra các mốc thời gian của `06` trước khi gọi một kết quả là cảnh báo trước cuối quý.
 6. Thử thiếu dữ liệu, câu mơ hồ và mô hình dự phòng; lưu tình huống demo.
 
 Ví dụ API dự kiến, chưa được triển khai:
@@ -422,7 +559,7 @@ display(answer.table)
 print(answer.explanation)
 ```
 
-`demo_cutoff` là mốc dữ liệu cụ thể từ cấu hình demo. LLM diễn đạt từ căn cứ; điểm rủi ro lấy từ mô hình đã lưu.
+`demo_cutoff` là mốc dữ liệu cụ thể từ cấu hình demo. Service chọn dữ liệu point-in-time và bundle có cutoff phù hợp; nếu chỉ có snapshot mới nhất, trả rõ chế độ hồi cứu. LLM diễn đạt từ căn cứ; điểm rủi ro lấy từ mô hình đã lưu.
 
 **Đầu ra:** `reports/demo/<run_id>/scenarios.jsonl` và kết quả minh họa.
 
@@ -435,6 +572,8 @@ print(answer.explanation)
 **Đầu vào:** kết quả cuối `09`, demo `10` và các manifest liên quan.
 
 **Module cần viết:** `evaluation/reporting.py`.
+
+Notebook này chỉ tổng hợp tệp kết quả, không gọi lại LLM, mô hình hoặc khai phá để tạo số liệu mới. Thiếu kết quả thì báo cần chạy bước nào trước.
 
 **Thứ tự thực hiện:**
 
@@ -516,6 +655,9 @@ Cây này bổ sung notebooks và gom module vào package để import thống n
 │   ├── ground_truth/
 │   └── results/
 │
+├── splits/                          # ID cohort/split đã chốt, nếu được chia sẻ
+│   └── <split_version>/
+│
 ├── tests/                           # Kiểm tra module
 │   ├── data/
 │   ├── nlp/
@@ -549,7 +691,7 @@ Các thư mục module cần khai báo package phù hợp, chẳng hạn thêm `
 | Nguồn, dữ liệu thô, cách chuẩn hóa | `02 → 03` rồi các bước phụ thuộc; đáp án NLP cần tái tạo trên snapshot mới |
 | Công thức chỉ tiêu | `03` trở đi ở cả hai nhánh; tăng phiên bản dữ liệu |
 | Prompt hoặc từ điển NLP | `05` trên dev và kiểm tra `10`; đánh giá cuối theo quy trình test |
-| Nhãn, cửa sổ, split | `06 → 07 → 08` rồi đánh giá/tích hợp |
+| Lineage, nhãn, kỳ đích, decision protocol hoặc cutoff | `06 → 07 → 08` rồi đánh giá/tích hợp; tăng phiên bản split/thí nghiệm |
 | Encoder, ngưỡng ngành, khớp mẫu | `07 → 08` rồi đánh giá/tích hợp |
 | Tham số mô hình | `08` trên train/validation; sau khi khóa mới đánh giá cuối |
 | Giao diện | Kiểm tra `10` và ứng dụng, dùng lại artifact |
@@ -565,10 +707,10 @@ Lịch đề xuất giả định khoảng 8 tuần làm việc; điều chỉnh
 | --- | --- | --- |
 | 1 | `00–01` | Import package, thử khai phá, có dữ liệu mẫu |
 | 2 | `02–03` | Chuẩn hóa đúng, có chỉ tiêu và độ phủ |
-| 3 | `04–05` | Hỏi tiếng Việt → Pandas → kết quả, có baseline |
-| 4 | `06` và cải tiến `05` | Chốt nhãn/split, có dữ liệu dự báo |
-| 5 | `07–08` | Có mẫu, baseline tài chính và mô hình có mẫu |
-| 6 | `08` và `10` | Chọn cấu hình validation, trợ lý chạy xuyên suốt |
+| 3 | `04–05` và bản đầu `10` | Hỏi tiếng Việt → Pandas → service, có baseline |
+| 4 | `06` và cải tiến `05` | Chốt hợp đồng point-in-time, cohort, nhãn và cutoff |
+| 5 | `07–08` | Có mẫu, persistence và baseline lịch sử bắt buộc |
+| 6 | `08` và bản đầy đủ `10` | Lưu mọi đối chứng, chốt cấu hình validation, tích hợp |
 | 7 | `09` và `11` | Đánh giá cuối, xuất bảng/hình, viết báo cáo |
 | 8 | `10–11` và giao diện | Hoàn thiện slide, video và khả năng chạy lại |
 
@@ -583,7 +725,9 @@ Dự án hoàn tất khi:
 - Từng notebook chạy được bằng kernel mới với đầu vào đã khai báo.
 - Dữ liệu, prompt, mẫu và mô hình có phiên bản để truy ngược.
 - Text-to-Pandas được đánh giá bằng đáp án chuẩn.
-- Cảnh báo dùng nhãn tương lai, split thời gian và thông tin công bố phù hợp.
+- Cảnh báo đáp ứng protocol đã chọn, lineage và cutoff; nowcast hoặc đánh giá hồi cứu được tách rõ.
+- Dữ liệu thiếu không trở thành trạng thái bình thường; mọi đối chứng dùng chung cohort.
+- Có persistence, baseline lịch sử 4 quý và bundle cho mọi phương pháp cần so sánh.
 - Có đối chứng cho đóng góp của từ điển, chuỗi, emerging và ngành.
 - Giao diện gọi package, dùng artifact đã lưu và trả căn cứ kiểm tra được.
 - Có đủ sản phẩm theo `de_bai.md`.
@@ -601,3 +745,36 @@ Yêu cầu nộp:
 Xác nhận cách tính tài liệu tham khảo/phụ lục trong giới hạn trang với giảng viên; bản đầu giữ tổng PDF trong 10 trang.
 
 PandasAI hỗ trợ tham khảo luồng hỏi đáp dữ liệu, Seq2Pat hỗ trợ khai phá chuỗi. Phần nhóm phát triển gồm dữ liệu Việt Nam, ánh xạ tiếng Việt, thực thi Pandas, cơ chế ngành, growth rate và bộ đánh giá. Khi tái sử dụng mã, ghi nguồn và giữ giấy phép. [PandasAI LICENSE](https://github.com/sinaptik-ai/pandas-ai/blob/main/LICENSE), [Seq2Pat LICENSE](https://github.com/fidelity/seq2pat/blob/master/LICENSE.md).
+
+## 9. Kết quả rà soát các nhận xét
+
+Các nhận xét chính đều có cơ sở và đã được tiếp thu. Một số góp ý là đặc tả thêm cho ý đã có; các điểm về lineage, thời gian kỳ đích, xử lý thiếu và đối chứng lịch sử là thay đổi cần thiết trước khi viết code.
+
+| Nhận xét | Kết luận và cách xử lý |
+| --- | --- |
+| Hợp đồng `03 → 06` thiếu nguồn/thời điểm | Đồng ý; thêm khóa phiên bản, lineage mọi đầu vào và lựa chọn as-of |
+| Quý tiếp theo có thể đã kết thúc | Đồng ý; MVP chọn trước cuối quý, giữ target t+1 cố định và loại mẫu muộn; nowcast tách riêng |
+| Split cần mốc fit và nhãn trưởng thành | Đồng ý; chốt F, S, evaluation cutoff và điều kiện thông tin cho từng tập |
+| NaN có thể bị mã hóa thành `"000"` | Đồng ý; complete-case trước mining, có thống kê loại và fallback khi suy luận |
+| Baseline lịch sử 4 quý phải bắt buộc | Đồng ý; B1 là đối chứng chính trước khi đánh giá giá trị mẫu |
+| Nhãn hiện tại chưa đo khởi phát suy giảm | Đồng ý; giữ proxy trạng thái bất lợi cho MVP và thêm P0 persistence |
+| Chấm benchmark cần hợp đồng cụ thể | Đồng ý; split họ mẫu, chốt đơn vị/dung sai/thứ tự/đồng hạng và chấm hành động |
+| Bước `09` cần đủ đối chứng đã fit | Đồng ý; `05/08` lưu registry mọi phương pháp, tách cấu hình sản phẩm |
+| Gap/support/GR và adapter cần rõ | Đồng ý; chốt mẫu liền quý, support một lần mỗi cửa sổ và kiểm tra định dạng Seq2Pat |
+
+Hai điểm không cần áp dụng máy móc: cùng doanh nghiệp/cửa sổ lịch sử giao nhau giữa các tập không tự gây leakage; dùng chung snapshot cho benchmark NLP không tự làm lộ test. Kiểm tra nằm ở cutoff thông tin, thao tác fit/chọn cấu hình và việc giữ test ngoài vòng cải tiến.
+
+### Các kiểm tra cần triển khai trước thí nghiệm đầy đủ
+
+1. Sửa CFO Q1 sau `decision_at` không làm thay đổi CFO Q2 đã tính cho mốc đó.
+2. Mẫu Q4/2022 đủ dữ liệu 20/04/2023 không lọt vào cohort trước cuối Q1/2023.
+3. Nhãn validation công bố sau S không được dùng để chọn cấu hình tại S.
+4. Một tín hiệu thiếu làm cửa sổ không eligible, không tạo token `"000"`.
+5. Matcher phân biệt liền quý/bỏ qua quý; nhiều lần khớp chỉ tăng count một lần.
+6. Adapter tách đúng token/tần suất; phân biệt `min_frequency=1` và `1.0`.
+7. Tập `sample_id` của persistence, baseline lịch sử và mọi phương pháp khớp nhau.
+8. Mọi bundle trong registry tải lại được; `09` không gọi `fit` hoặc khai phá.
+9. Paraphrase và câu chỉ đổi mã/năm cùng họ không rơi sang các split NLP khác nhau.
+10. `11` chỉ đọc kết quả đã lưu; chạy lại không phát sinh yêu cầu LLM hoặc huấn luyện.
+
+Các mục trên là yêu cầu kiểm chứng khi triển khai, chưa phải các kiểm tra đã chạy trên mã nguồn dự án.

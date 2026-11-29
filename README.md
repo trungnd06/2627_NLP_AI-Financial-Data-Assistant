@@ -2,7 +2,7 @@
 
 Bài tập lớn môn **Xử lý ngôn ngữ tự nhiên (NLP)**, hướng đến xây dựng trợ lý truy vấn và phân tích báo cáo tài chính của doanh nghiệp niêm yết Việt Nam bằng tiếng Việt.
 
-Hệ thống dự kiến chuyển câu hỏi thành mã **Pandas** để tính toán trên dữ liệu tài chính, đồng thời kết hợp **khai phá mẫu tuần tự theo ngành** nhằm hỗ trợ cảnh báo sớm dấu hiệu suy giảm tài chính.
+Hệ thống dự kiến chuyển câu hỏi thành mã **Pandas** để tính toán trên dữ liệu tài chính, đồng thời kết hợp **khai phá mẫu tuần tự theo ngành** để nghiên cứu dự báo trạng thái tài chính bất lợi.
 
 ## Chức năng dự kiến
 
@@ -10,7 +10,7 @@ Hệ thống dự kiến chuyển câu hỏi thành mã **Pandas** để tính t
 - Lọc, xếp hạng và so sánh doanh nghiệp theo ngành hoặc kỳ báo cáo.
 - Hiển thị bảng kết quả, biểu đồ và mã Pandas dùng để phân tích.
 - Phát hiện các chuỗi dấu hiệu tài chính qua nhiều quý.
-- Dự báo trạng thái suy giảm ở quý tiếp theo và giải thích dựa trên số liệu, mẫu đã khớp.
+- Dự báo trạng thái tài chính bất lợi của quý đích và giải thích dựa trên số liệu, mẫu đã khớp. MVP chọn cảnh báo trước khi quý đích kết thúc; các mẫu chỉ đủ điều kiện ước lượng trước công bố được tách riêng.
 
 Ví dụ câu hỏi:
 
@@ -38,6 +38,10 @@ Phần NLP sử dụng LLM có sẵn, kết hợp từ điển tài chính và v
 
 Kế hoạch phát triển chia thành **12 notebook từ `00_setup.ipynb` đến `11_export_report.ipynb`**, mỗi file tương ứng một bước trong pipeline. Mã xử lý dùng chung dự kiến được đóng gói trong `src/financial_assistant/`; notebook gọi module, kiểm tra và lưu kết quả để bước sau đọc lại. Giao diện cũng sử dụng cùng package này.
 
+Thứ tự ưu tiên: dữ liệu `00–03` → NLP `04–05` → service tối thiểu ở `10`, rồi mở rộng dự báo `06–08`. Bước `09` chỉ chấm các phương pháp đã đóng băng, `11` chỉ xuất kết quả đã lưu.
+
+Nhánh dự báo giữ phiên bản dữ liệu và thời điểm công bố để chọn đầu vào đúng tại mốc dự báo. Các đối chứng dùng chung tập mẫu, gồm persistence và baseline lịch sử bốn quý. Khả năng kết luận về cảnh báo sớm phụ thuộc dữ liệu point-in-time thực tế thu thập được.
+
 ## Công nghệ dự kiến
 
 Python, Pandas, scikit-learn, Seq2Pat, Streamlit và Docker. Tham khảo [PandasAI](https://github.com/sinaptik-ai/pandas-ai) cho luồng hỏi đáp dữ liệu và [Seq2Pat](https://github.com/fidelity/seq2pat) cho khai phá chuỗi.
@@ -53,6 +57,7 @@ Python, Pandas, scikit-learn, Seq2Pat, Streamlit và Docker. Tham khảo [Pandas
 ├── configs/      # Cấu hình dữ liệu, LLM và mô hình
 ├── artifacts/    # Mô hình, mẫu tuần tự và từ điển đã lưu
 ├── evaluation/   # Bộ câu hỏi chuẩn và kết quả đánh giá
+├── splits/       # ID cohort/split cố định dự kiến, nếu được chia sẻ
 ├── tests/        # Kiểm tra các thành phần hệ thống
 ├── reports/      # Báo cáo, hình minh họa, slides và demo
 ├── de_bai.md     # Yêu cầu bài tập lớn
