@@ -1,0 +1,41 @@
+# Configuration for notebook 00 only. No credentials belong in this file.
+project:
+  python_versions: ["3.10", "3.11"]
+  timezone: "Asia/Ho_Chi_Minh"
+  seed: 42
+
+required_packages:
+  numpy: ">=1.26,<3"
+  pandas: ">=2.2,<3"
+  PyYAML: ">=6,<7"
+  packaging: ">=23,<27"
+  ipykernel: ">=6.29,<7"
+  nbformat: ">=5.10,<6"
+  nbclient: ">=0.10,<0.11"
+  tomli: ">=2,<3"
+
+optional_packages:
+  - pyarrow
+  - scikit-learn
+  - seq2pat
+  - streamlit
+  - pandasai
+
+required_directories:
+  - configs
+  - notebooks
+  - src/financial_assistant
+  - data/raw
+  - data/processed
+  - data/features
+  - data/metadata
+  - artifacts/manifests
+  - evaluation/questions
+  - evaluation/ground_truth
+  - evaluation/results
+  - reports/demo
+
+checks:
+  run_seq2pat_smoke_if_installed: true
+  probe_docker: true
+  subprocess_timeout_seconds: 15
