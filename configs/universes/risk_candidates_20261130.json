@@ -1,0 +1,1656 @@
+{
+  "version": "risk_candidates_20261130_v1",
+  "reviewed_on": "2026-11-30",
+  "purpose": "100 additional Vietnamese company candidates for retrospective financial-risk research, not fraud probabilities or training labels.",
+  "selection": {
+    "hnx_candidates": 63,
+    "hose_candidates": 31,
+    "additional_ssc_candidates": 5,
+    "additional_klf": 1,
+    "excluded_financial_tickers": [
+      "APS",
+      "HBS",
+      "NVB",
+      "VIG",
+      "APG",
+      "KLB"
+    ],
+    "excluded_reasons": [
+      "Funds/ETFs",
+      "New listing alone",
+      "Waiting period alone"
+    ],
+    "scope": "Purposive, non-exhaustive sample. All 63 non-bank/non-broker HNX rows retained; 31 HOSE rows chosen to include modified reviews, tax, losses and exchange statuses. Not a ranking of actual fraud likelihood."
+  },
+  "priority_definition": {
+    "P1": "Read first: confirmed BCTC disclosure misstatement sanctions.",
+    "P2": "Read next: disclosure sanctions/breaches or modified audit/review.",
+    "P3": "Additional signals: losses or exchange-reported tax violations.",
+    "P4": "Exploratory: exchange status only; underlying reason not established."
+  },
+  "evidence_types": {
+    "financial_reporting_penalty_confirmed": "Quyết định xử phạt về công bố sai lệch số liệu trên BCTC; không tự suy ra gian lận hình sự.",
+    "disclosure_penalty_confirmed": "Quyết định xử phạt nghĩa vụ công bố BCTC; chưa xác nhận số liệu BCTC sai.",
+    "financial_reporting_disclosure_breach": "Sở ghi nhận chậm nộp/công bố BCTC; không đồng nhất với quyết định xử phạt.",
+    "audit_or_review_modified": "Nguồn ghi ý kiến/kết luận không chấp nhận toàn phần; chưa phân biệt ngoại trừ, trái ngược hay từ chối nếu chưa đọc báo cáo gốc.",
+    "tax_violation_reported_by_exchange": "Sở ghi nhận kết luận vi phạm thuế; chưa xác nhận sai lệch BCTC.",
+    "financial_loss": "Nguồn ghi lợi nhuận/thu nhập giữ lại âm; lỗ không chứng minh sai phạm.",
+    "exchange_status_review_needed": "Cảnh báo/kiểm soát/hạn chế/đình chỉ; cần đọc quyết định riêng để biết căn nguyên."
+  },
+  "limitations": [
+    "No fraud, shell-company or violation-rate label is assigned. Sanctions quoted are historical official notices; appeal/remediation history has not been audited.",
+    "Dates document the source, not necessarily event onset or earliest public availability. Source snapshots do not establish current status on 2026-11-30.",
+    "2026 evidence must not be treated as information known in 2021–2025. Define target, horizon and true publication dates before prediction/backtesting.",
+    "Statement availability, issuer identifiers, historical names, historical industry and fiscal calendars need validation before collection. No new 100-company BCTC dataset has been downloaded.",
+    "Four HNX bank/broker tickers excluded for incompatible financial metrics. Other industry classifications have not been independently verified.",
+    "Add matched comparison companies and frozen company/time splits before supervised evaluation. A risk-enriched sample cannot estimate population prevalence.",
+    "P1–P4 indicate evidence review order, not quantified risk or severity. A modified review is not automatically a qualified annual audit or fraud finding."
+  ],
+  "sources": {
+    "hnx_margin": {
+      "url": "https://www.hnx.vn/vi-vn/co-phieu-etfs/chung-khoan-ny-khong-ky-quy.html",
+      "publisher": "HNX",
+      "retrieval": "HTML snapshot; public table POST endpoint",
+      "snapshot_path": "data/raw/risk_screen_20261130/hnx_margin_all.html",
+      "request": {
+        "method": "POST",
+        "url": "https://www.hnx.vn/ModuleReportStockETFs/Report_Stock_ETFs_ListStocks/SearchForChungKhoanKhongKyQuy_Listed",
+        "form": {
+          "p_keysearch": "0||",
+          "pColOrder": "",
+          "pOrderType": "",
+          "pCurrentPage": "1",
+          "pRecordOnPage": "100",
+          "pIsSearch": "1"
+        }
+      },
+      "reviewed_on": "2026-11-30",
+      "sha256": "1d0a3372266b776915e01268aab64e87f938f98e7cadacd6aab130bfb6f684c4"
+    },
+    "hose_margin": {
+      "url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2503178/20261008%20-%20Danh%20sach%20bo%20sung%20khong%20duoc%20giao%20dich%20ky%20quy-FUCTVGF4-FUCTVGF5.pdf",
+      "publisher": "HOSE",
+      "retrieval": "PDF downloaded; all seven scanned pages visually inspected",
+      "snapshot_path": "data/raw/risk_screen_20261130/hose_margin.pdf",
+      "document_date": "2026-10-08",
+      "reviewed_on": "2026-11-30",
+      "sha256": "17b64fd2385841cf59632fb2f43fe22e2063e8dab9bfb20d59c016d92d0eb649"
+    },
+    "sda_delist": {
+      "url": "https://owa.hnx.vn/ftp/cims/2026/4_W5/000000016268388_Sda_tb_huy.pdf",
+      "publisher": "HNX",
+      "retrieval": "Primary-source text indexed by web search",
+      "document_date": "2026-04-28",
+      "reviewed_on": "2026-11-30",
+      "sha256": null,
+      "archive_status": "URL and reviewed factual summary retained; source bytes not archived"
+    },
+    "klf_status": {
+      "url": "https://owa.hnx.vn/ftp/cims/2025/10_W2/000000015463984_4386TBKLF.pdf",
+      "publisher": "HNX",
+      "retrieval": "Primary-source text indexed by web search",
+      "document_date": "2025-10-03",
+      "reviewed_on": "2026-11-30",
+      "sha256": null,
+      "archive_status": "URL and reviewed factual summary retained; source bytes not archived"
+    },
+    "dqc_penalty": {
+      "url": "https://ssc.gov.vn/webcenter/portal/ubck/pages_r/l/chitit?dDocName=APPSSCGOVVN1620171224",
+      "publisher": "UBCKNN",
+      "retrieval": "Primary-source text indexed by web search; live page may require JavaScript",
+      "publication_date": "2026-09-09",
+      "reviewed_on": "2026-11-30",
+      "sha256": null,
+      "archive_status": "URL and reviewed factual summary retained; source bytes not archived"
+    },
+    "asp_penalty": {
+      "url": "https://ssc.gov.vn/webcenter/portal/ubck/pages_r/l/chitit?dDocName=APPSSCGOVVN1620175384",
+      "publisher": "UBCKNN",
+      "retrieval": "Primary-source text indexed by web search; live page may require JavaScript",
+      "publication_date": "2026-11-10",
+      "reviewed_on": "2026-11-30",
+      "sha256": null,
+      "archive_status": "URL and reviewed factual summary retained; source bytes not archived"
+    },
+    "pdr_penalty": {
+      "url": "https://ssc.gov.vn/webcenter/portal/ubck/pages_r/l/chitit?dDocName=APPSSCGOVVN1620154440",
+      "publisher": "UBCKNN",
+      "retrieval": "Primary-source text indexed by web search; live page may require JavaScript",
+      "publication_date": "2025-04-29",
+      "reviewed_on": "2026-11-30",
+      "sha256": null,
+      "archive_status": "URL and reviewed factual summary retained; source bytes not archived"
+    },
+    "sda_penalty": {
+      "url": "https://ssc.gov.vn/webcenter/portal/ubck/pages_r/l/chitit?dDocName=APPSSCGOVVN1620157772",
+      "publisher": "UBCKNN",
+      "retrieval": "Primary-source text indexed by web search; live page may require JavaScript",
+      "publication_date": "2025-08-15",
+      "reviewed_on": "2026-11-30",
+      "sha256": null,
+      "archive_status": "URL and reviewed factual summary retained; source bytes not archived"
+    },
+    "hu1_penalty": {
+      "url": "https://ssc.gov.vn/webcenter/portal/ubck/pages_r/l/chitit?dDocName=APPSSCGOVVN1620158742",
+      "publisher": "UBCKNN",
+      "retrieval": "Primary-source text indexed by web search; live page may require JavaScript",
+      "publication_date": "2025-09-11",
+      "reviewed_on": "2026-11-30",
+      "sha256": null,
+      "archive_status": "URL and reviewed factual summary retained; source bytes not archived"
+    },
+    "gkm_penalty": {
+      "url": "https://ssc.gov.vn/webcenter/portal/ubck/pages_r/l/chitit?dDocName=APPSSCGOVVN1620174791",
+      "publisher": "UBCKNN",
+      "retrieval": "Primary-source text indexed by web search; live page may require JavaScript",
+      "publication_date": "2026-11-04",
+      "reviewed_on": "2026-11-30",
+      "sha256": null,
+      "archive_status": "URL and reviewed factual summary retained; source bytes not archived"
+    }
+  },
+  "companies": [
+    {
+      "ticker": "ASP",
+      "company_name": "Công ty cổ phần Tập đoàn Dầu khí An Pha",
+      "primary_evidence": "financial_reporting_penalty_confirmed",
+      "priority": "P1",
+      "reason_summary": "Xử phạt CBTT sai lệch LNST 2025 ở BCTC Q4 riêng và hợp nhất so với bản kiểm toán; QĐ 684 ngày 09/11/2026.",
+      "document_date": "2026-11-10",
+      "date_meaning": "Ngày UBCKNN đăng thông báo; có thể khác ngày quyết định.",
+      "reference_period": "Năm 2025",
+      "source_ids": [
+        "asp_penalty"
+      ],
+      "source_location": "Thông báo xử phạt UBCKNN",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "DQC",
+      "company_name": "Công ty cổ phần Tập đoàn Điện Quang",
+      "primary_evidence": "financial_reporting_penalty_confirmed",
+      "priority": "P1",
+      "reason_summary": "Xử phạt CBTT sai lệch LNST 2025 trong BCTC hợp nhất Q4 so với bản năm kiểm toán; QĐ 498.",
+      "document_date": "2026-09-09",
+      "date_meaning": "Ngày UBCKNN đăng thông báo; có thể khác ngày quyết định.",
+      "reference_period": "Năm 2025",
+      "source_ids": [
+        "dqc_penalty"
+      ],
+      "source_location": "Thông báo xử phạt UBCKNN",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "HU1",
+      "company_name": "Công ty cổ phần Đầu tư và Xây dựng HUD1",
+      "primary_evidence": "financial_reporting_penalty_confirmed",
+      "priority": "P1",
+      "reason_summary": "Xử phạt CBTT sai lệch LNST năm 2024 ở BCTC hợp nhất Q4 so với bản kiểm toán.",
+      "document_date": "2025-09-11",
+      "date_meaning": "Ngày UBCKNN đăng thông báo; có thể khác ngày quyết định.",
+      "reference_period": "Năm 2024",
+      "source_ids": [
+        "hu1_penalty"
+      ],
+      "source_location": "Thông báo xử phạt UBCKNN",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "PDR",
+      "company_name": "Công ty cổ phần Phát triển Bất động sản Phát Đạt",
+      "primary_evidence": "financial_reporting_penalty_confirmed",
+      "priority": "P1",
+      "reason_summary": "Xử phạt CBTT sai lệch LNST năm 2024 trên BCTC riêng/hợp nhất Q4 so với bản kiểm toán.",
+      "document_date": "2025-04-29",
+      "date_meaning": "Ngày UBCKNN đăng thông báo; có thể khác ngày quyết định.",
+      "reference_period": "Năm 2024",
+      "source_ids": [
+        "pdr_penalty"
+      ],
+      "source_location": "Thông báo xử phạt UBCKNN",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "SDA",
+      "company_name": "Công ty cổ phần Simco Sông Đà",
+      "primary_evidence": "financial_reporting_penalty_confirmed",
+      "priority": "P1",
+      "reason_summary": "Xử phạt CBTT sai lệch LNST; số tự lập dương nhưng bản kiểm toán/soát xét âm; QĐ 192 ngày 12/08/2025. Hủy niêm yết 22/05/2026 do ngoại trừ ba năm 2023–2025.",
+      "document_date": "2025-08-15",
+      "date_meaning": "Ngày UBCKNN đăng thông báo; có thể khác ngày quyết định.",
+      "reference_period": "Năm 2023 và bán niên 2024",
+      "source_ids": [
+        "sda_penalty",
+        "sda_delist"
+      ],
+      "source_location": "Thông báo xử phạt UBCKNN",
+      "delisting_evidence": "confirmed_compulsory_delisting_2026-05-22"
+    },
+    {
+      "ticker": "AAT",
+      "company_name": "Công ty cổ phần Tập đoàn Tiên Sơn Thanh Hóa",
+      "primary_evidence": "audit_or_review_modified",
+      "priority": "P2",
+      "reason_summary": "Kết luận soát xét BCTC bán niên 2026 không chấp nhận toàn phần; cần đọc ý kiến gốc.",
+      "document_date": "2026-10-08",
+      "date_meaning": "Ngày danh sách HOSE; không phải ngày khởi phát sự kiện.",
+      "reference_period": "Bán niên 2026",
+      "source_ids": [
+        "hose_margin"
+      ],
+      "source_location": "PDF trang vật lý 2/7, phụ lục STT 2",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "GIL",
+      "company_name": "Công ty cổ phần Sản xuất Kinh doanh Xuất nhập khẩu Bình Thạnh",
+      "primary_evidence": "audit_or_review_modified",
+      "priority": "P2",
+      "reason_summary": "Kết luận soát xét BCTC bán niên 2026 không chấp nhận toàn phần; cần đọc ý kiến gốc.",
+      "document_date": "2026-10-08",
+      "date_meaning": "Ngày danh sách HOSE; không phải ngày khởi phát sự kiện.",
+      "reference_period": "Bán niên 2026",
+      "source_ids": [
+        "hose_margin"
+      ],
+      "source_location": "PDF trang vật lý 4/7, phụ lục STT 26",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "SHN",
+      "company_name": "CTCP Đầu tư Tổng hợp Hà Nội",
+      "primary_evidence": "audit_or_review_modified",
+      "priority": "P2",
+      "reason_summary": "Kết luận soát xét BCTC bán niên 2026 không chấp nhận toàn phần.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 46",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "VTB",
+      "company_name": "Công ty cổ phần Viettronics Tân Bình",
+      "primary_evidence": "audit_or_review_modified",
+      "priority": "P2",
+      "reason_summary": "Kết luận soát xét BCTC bán niên 2026 không chấp nhận toàn phần; cần đọc ý kiến gốc.",
+      "document_date": "2026-10-08",
+      "date_meaning": "Ngày danh sách HOSE; không phải ngày khởi phát sự kiện.",
+      "reference_period": "Bán niên 2026",
+      "source_ids": [
+        "hose_margin"
+      ],
+      "source_location": "PDF trang vật lý 7/7, phụ lục STT 66",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "GKM",
+      "company_name": "Công ty cổ phần GKM Holdings",
+      "primary_evidence": "disclosure_penalty_confirmed",
+      "priority": "P2",
+      "reason_summary": "UBCKNN xử phạt nghĩa vụ CBTT, gồm BCTC và thông tin trái phiếu; chưa xác nhận sai lệch số liệu BCTC.",
+      "document_date": "2026-11-04",
+      "date_meaning": "Ngày đăng thông báo xử phạt UBCKNN.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "gkm_penalty",
+        "hnx_margin"
+      ],
+      "source_location": "Thông báo xử phạt UBCKNN; bảng HNX STT 19",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "AME",
+      "company_name": "Công ty cổ phần Alphanam E&C",
+      "primary_evidence": "financial_reporting_disclosure_breach",
+      "priority": "P2",
+      "reason_summary": "HNX ghi nhận công bố BCTC quá hạn; có thêm trạng thái giám sát.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 1",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "BNA",
+      "company_name": "Công ty cổ phần Tập đoàn Đầu tư Bảo Ngọc",
+      "primary_evidence": "financial_reporting_disclosure_breach",
+      "priority": "P2",
+      "reason_summary": "HNX ghi nhận công bố BCTC quá hạn; có thêm trạng thái giám sát.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 6",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "CDN",
+      "company_name": "Công ty cổ phần Cảng Đà Nẵng",
+      "primary_evidence": "financial_reporting_disclosure_breach",
+      "priority": "P2",
+      "reason_summary": "HNX ghi nhận công bố BCTC quá hạn; có thêm trạng thái giám sát.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 10",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "KLF",
+      "company_name": "Công ty cổ phần Đầu tư Thương mại và Xuất nhập khẩu CFS",
+      "primary_evidence": "financial_reporting_disclosure_breach",
+      "priority": "P2",
+      "reason_summary": "Chậm BCTC kiểm toán 2023–2024 và soát xét 2024–2025; HNX xác nhận từng bị hủy niêm yết bắt buộc vì vi phạm nghiêm trọng CBTT.",
+      "document_date": "2025-10-03",
+      "date_meaning": "Ngày thông báo trạng thái HNX; không phải ngày hủy niêm yết.",
+      "reference_period": "2023–2025",
+      "source_ids": [
+        "klf_status"
+      ],
+      "source_location": "Thông báo 4386/TB-SGDHN",
+      "delisting_evidence": "confirmed_historical_compulsory_delisting"
+    },
+    {
+      "ticker": "API",
+      "company_name": "Công ty cổ phần Đầu tư Châu á - Thái Bình Dương",
+      "primary_evidence": "financial_loss",
+      "priority": "P3",
+      "reason_summary": "Có chỉ tiêu lợi nhuận hoặc lợi nhuận giữ lại âm theo lý do HNX công bố.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 3",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "BCE",
+      "company_name": "Công ty cổ phần Xây dựng và Giao thông Bình Dương",
+      "primary_evidence": "financial_loss",
+      "priority": "P3",
+      "reason_summary": "LNST cổ đông công ty mẹ âm trên BCTC hợp nhất soát xét bán niên 2026.",
+      "document_date": "2026-10-08",
+      "date_meaning": "Ngày danh sách HOSE; không phải ngày khởi phát sự kiện.",
+      "reference_period": "Bán niên 2026",
+      "source_ids": [
+        "hose_margin"
+      ],
+      "source_location": "PDF trang vật lý 2/7, phụ lục STT 5",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "CAN",
+      "company_name": "Công ty cổ phần Đồ hộp Hạ Long",
+      "primary_evidence": "financial_loss",
+      "priority": "P3",
+      "reason_summary": "Có chỉ tiêu lợi nhuận hoặc lợi nhuận giữ lại âm theo lý do HNX công bố.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 8",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "CET",
+      "company_name": "Công ty cổ phần HTC Holding",
+      "primary_evidence": "financial_loss",
+      "priority": "P3",
+      "reason_summary": "Có chỉ tiêu lợi nhuận hoặc lợi nhuận giữ lại âm theo lý do HNX công bố.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 11",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "CMC",
+      "company_name": "Công ty cổ phần Đầu tư CMC",
+      "primary_evidence": "financial_loss",
+      "priority": "P3",
+      "reason_summary": "Có chỉ tiêu lợi nhuận hoặc lợi nhuận giữ lại âm theo lý do HNX công bố.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 12",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "FID",
+      "company_name": "Công ty cổ phần Đầu tư và Phát triển Doanh nghiệp Việt Nam",
+      "primary_evidence": "financial_loss",
+      "priority": "P3",
+      "reason_summary": "Có chỉ tiêu lợi nhuận hoặc lợi nhuận giữ lại âm theo lý do HNX công bố.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 18",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "GMA",
+      "company_name": "Công ty cổ phần G-Automobile",
+      "primary_evidence": "financial_loss",
+      "priority": "P3",
+      "reason_summary": "Có chỉ tiêu lợi nhuận hoặc lợi nhuận giữ lại âm theo lý do HNX công bố.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 20",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "HEV",
+      "company_name": "Công ty cổ phần Sách Đại học - Dạy nghề",
+      "primary_evidence": "financial_loss",
+      "priority": "P3",
+      "reason_summary": "Có chỉ tiêu lợi nhuận hoặc lợi nhuận giữ lại âm theo lý do HNX công bố.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 23",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "IDJ",
+      "company_name": "Công ty cổ phần Đầu tư IDJ Việt Nam",
+      "primary_evidence": "financial_loss",
+      "priority": "P3",
+      "reason_summary": "Có chỉ tiêu lợi nhuận hoặc lợi nhuận giữ lại âm theo lý do HNX công bố.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 25",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "KDM",
+      "company_name": "CTCP Tập đoàn GCL",
+      "primary_evidence": "financial_loss",
+      "priority": "P3",
+      "reason_summary": "Có chỉ tiêu lợi nhuận hoặc lợi nhuận giữ lại âm theo lý do HNX công bố.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 26",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "KSD",
+      "company_name": "CTCP Đầu tư DNA",
+      "primary_evidence": "financial_loss",
+      "priority": "P3",
+      "reason_summary": "Có chỉ tiêu lợi nhuận hoặc lợi nhuận giữ lại âm theo lý do HNX công bố.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 27",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "LCD",
+      "company_name": "CTCP Lắp máy - Thí nghiệm cơ điện",
+      "primary_evidence": "financial_loss",
+      "priority": "P3",
+      "reason_summary": "Có chỉ tiêu lợi nhuận hoặc lợi nhuận giữ lại âm theo lý do HNX công bố.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 28",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "LIG",
+      "company_name": "CTCP Licogi 13",
+      "primary_evidence": "financial_loss",
+      "priority": "P3",
+      "reason_summary": "Có chỉ tiêu lợi nhuận hoặc lợi nhuận giữ lại âm theo lý do HNX công bố.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 30",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "MIC",
+      "company_name": "CTCP Kỹ Nghệ Khoáng sản Quảng Nam",
+      "primary_evidence": "financial_loss",
+      "priority": "P3",
+      "reason_summary": "Có chỉ tiêu lợi nhuận hoặc lợi nhuận giữ lại âm theo lý do HNX công bố.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 32",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "OCH",
+      "company_name": "CTCP One Capital Hospitality",
+      "primary_evidence": "financial_loss",
+      "priority": "P3",
+      "reason_summary": "Có chỉ tiêu lợi nhuận hoặc lợi nhuận giữ lại âm theo lý do HNX công bố.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 36",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "PEN",
+      "company_name": "CTCP Xây lắp III Petrolimex",
+      "primary_evidence": "financial_loss",
+      "priority": "P3",
+      "reason_summary": "Có chỉ tiêu lợi nhuận hoặc lợi nhuận giữ lại âm theo lý do HNX công bố.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 37",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "PGT",
+      "company_name": "CTCP PGT Holdings",
+      "primary_evidence": "financial_loss",
+      "priority": "P3",
+      "reason_summary": "Có chỉ tiêu lợi nhuận hoặc lợi nhuận giữ lại âm theo lý do HNX công bố.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 39",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "PV2",
+      "company_name": "Công ty cổ phần GENEA CAPITAL",
+      "primary_evidence": "financial_loss",
+      "priority": "P3",
+      "reason_summary": "Có chỉ tiêu lợi nhuận hoặc lợi nhuận giữ lại âm theo lý do HNX công bố.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 41",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "SRA",
+      "company_name": "CTCP SARA Việt Nam",
+      "primary_evidence": "financial_loss",
+      "priority": "P3",
+      "reason_summary": "Có chỉ tiêu lợi nhuận hoặc lợi nhuận giữ lại âm theo lý do HNX công bố.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 48",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "SSM",
+      "company_name": "CTCP Chế tạo Kết cấu thép VNECO.SSM",
+      "primary_evidence": "financial_loss",
+      "priority": "P3",
+      "reason_summary": "Có chỉ tiêu lợi nhuận hoặc lợi nhuận giữ lại âm theo lý do HNX công bố.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 49",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "SVN",
+      "company_name": "CTCP Tập đoàn VEXILLA Việt Nam",
+      "primary_evidence": "financial_loss",
+      "priority": "P3",
+      "reason_summary": "Có chỉ tiêu lợi nhuận hoặc lợi nhuận giữ lại âm theo lý do HNX công bố.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 50",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "TSB",
+      "company_name": "Công ty cổ phần Ắc quy Tia Sáng",
+      "primary_evidence": "financial_loss",
+      "priority": "P3",
+      "reason_summary": "Có chỉ tiêu lợi nhuận hoặc lợi nhuận giữ lại âm theo lý do HNX công bố.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 51",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "TVC",
+      "company_name": "Công ty cổ phần Tập đoàn Quản lý tài sản T-Corp",
+      "primary_evidence": "financial_loss",
+      "priority": "P3",
+      "reason_summary": "Có chỉ tiêu lợi nhuận hoặc lợi nhuận giữ lại âm theo lý do HNX công bố.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 53",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "UNI",
+      "company_name": "CTCP ĐẦU TƯ VÀ PHÁT TRIỂN SAO MAI VIỆT",
+      "primary_evidence": "financial_loss",
+      "priority": "P3",
+      "reason_summary": "Có chỉ tiêu lợi nhuận hoặc lợi nhuận giữ lại âm theo lý do HNX công bố.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 55",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "VE1",
+      "company_name": "CTCP Xây dựng điện VNECO 1",
+      "primary_evidence": "financial_loss",
+      "priority": "P3",
+      "reason_summary": "Có chỉ tiêu lợi nhuận hoặc lợi nhuận giữ lại âm theo lý do HNX công bố.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 58",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "VE3",
+      "company_name": "CTCP Xây dựng điện VNECO3",
+      "primary_evidence": "financial_loss",
+      "priority": "P3",
+      "reason_summary": "Có chỉ tiêu lợi nhuận hoặc lợi nhuận giữ lại âm theo lý do HNX công bố.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 59",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "VE4",
+      "company_name": "CTCP Xây dựng Điện Vneco 4",
+      "primary_evidence": "financial_loss",
+      "priority": "P3",
+      "reason_summary": "Có chỉ tiêu lợi nhuận hoặc lợi nhuận giữ lại âm theo lý do HNX công bố.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 60",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "VMC",
+      "company_name": "Công ty cổ phần VIMECO",
+      "primary_evidence": "financial_loss",
+      "priority": "P3",
+      "reason_summary": "Có chỉ tiêu lợi nhuận hoặc lợi nhuận giữ lại âm theo lý do HNX công bố.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 64",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "VTC",
+      "company_name": "CTCP Viễn thông VTC",
+      "primary_evidence": "financial_loss",
+      "priority": "P3",
+      "reason_summary": "Có chỉ tiêu lợi nhuận hoặc lợi nhuận giữ lại âm theo lý do HNX công bố.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 65",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "CAR",
+      "company_name": "Công ty cổ phần Tập đoàn Giáo dục Trí Việt",
+      "primary_evidence": "tax_violation_reported_by_exchange",
+      "priority": "P3",
+      "reason_summary": "HNX ghi nhận kết luận của cơ quan thuế về vi phạm thuế.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 9",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "ITD",
+      "company_name": "Công ty cổ phần Công nghệ ITD",
+      "primary_evidence": "tax_violation_reported_by_exchange",
+      "priority": "P3",
+      "reason_summary": "HOSE ghi nhận kết luận của cơ quan thuế về vi phạm thuế.",
+      "document_date": "2026-10-08",
+      "date_meaning": "Ngày danh sách HOSE; không phải ngày khởi phát sự kiện.",
+      "reference_period": "Trạng thái tại ngày danh sách",
+      "source_ids": [
+        "hose_margin"
+      ],
+      "source_location": "PDF trang vật lý 4/7, phụ lục STT 30",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "NRC",
+      "company_name": "Công ty Cổ phần Tập đoàn NRC",
+      "primary_evidence": "tax_violation_reported_by_exchange",
+      "priority": "P3",
+      "reason_summary": "HNX ghi nhận kết luận của cơ quan thuế về vi phạm thuế.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 34",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "ABS",
+      "company_name": "Công ty cổ phần Dịch vụ Nông nghiệp Bình Thuận",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "HOSE ghi nhận cổ phiếu trong diện kiểm soát.",
+      "document_date": "2026-10-08",
+      "date_meaning": "Ngày danh sách HOSE; không phải ngày khởi phát sự kiện.",
+      "reference_period": "Trạng thái tại ngày danh sách",
+      "source_ids": [
+        "hose_margin"
+      ],
+      "source_location": "PDF trang vật lý 2/7, phụ lục STT 3",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "AMV",
+      "company_name": "Công ty cổ phần SXKD Dược và trang thiết bị y tế Việt Mỹ",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "Có trạng thái cảnh báo/kiểm soát hoặc hạn chế giao dịch; căn nguyên cần đọc quyết định riêng.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 2",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "BCC",
+      "company_name": "Công ty cổ phần Xi măng Bỉm Sơn",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "Có trạng thái cảnh báo/kiểm soát hoặc hạn chế giao dịch; căn nguyên cần đọc quyết định riêng.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 5",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "BTS",
+      "company_name": "Công ty cổ phần Xi măng Vicem Bút Sơn",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "Có trạng thái cảnh báo/kiểm soát hoặc hạn chế giao dịch; căn nguyên cần đọc quyết định riêng.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 7",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "CIG",
+      "company_name": "Công ty cổ phần COMA18",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "HOSE ghi nhận cổ phiếu trong diện cảnh báo.",
+      "document_date": "2026-10-08",
+      "date_meaning": "Ngày danh sách HOSE; không phải ngày khởi phát sự kiện.",
+      "reference_period": "Trạng thái tại ngày danh sách",
+      "source_ids": [
+        "hose_margin"
+      ],
+      "source_location": "PDF trang vật lý 2/7, phụ lục STT 8",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "CX8",
+      "company_name": "Công ty cổ phần Đầu tư và Xây lắp Constrexim số 8",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "Có trạng thái cảnh báo/kiểm soát hoặc hạn chế giao dịch; căn nguyên cần đọc quyết định riêng.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 13",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "DAE",
+      "company_name": "Công ty cổ phần Sách giáo dục tại Tp. Đà Nẵng",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "Có trạng thái cảnh báo/kiểm soát hoặc hạn chế giao dịch; căn nguyên cần đọc quyết định riêng.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 14",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "DGC",
+      "company_name": "Công ty cổ phần Tập đoàn Hóa chất Đức Giang",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "HOSE ghi nhận cổ phiếu trong diện hạn chế giao dịch.",
+      "document_date": "2026-10-08",
+      "date_meaning": "Ngày danh sách HOSE; không phải ngày khởi phát sự kiện.",
+      "reference_period": "Trạng thái tại ngày danh sách",
+      "source_ids": [
+        "hose_margin"
+      ],
+      "source_location": "PDF trang vật lý 2/7, phụ lục STT 9",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "DLG",
+      "company_name": "Công ty cổ phần Tập đoàn Đức Long Gia Lai",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "HOSE ghi nhận cổ phiếu trong diện cảnh báo.",
+      "document_date": "2026-10-08",
+      "date_meaning": "Ngày danh sách HOSE; không phải ngày khởi phát sự kiện.",
+      "reference_period": "Trạng thái tại ngày danh sách",
+      "source_ids": [
+        "hose_margin"
+      ],
+      "source_location": "PDF trang vật lý 2/7, phụ lục STT 10",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "DRH",
+      "company_name": "Công ty cổ phần DRH Holdings",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "HOSE ghi nhận cổ phiếu trong diện hạn chế giao dịch.",
+      "document_date": "2026-10-08",
+      "date_meaning": "Ngày danh sách HOSE; không phải ngày khởi phát sự kiện.",
+      "reference_period": "Trạng thái tại ngày danh sách",
+      "source_ids": [
+        "hose_margin"
+      ],
+      "source_location": "PDF trang vật lý 3/7, phụ lục STT 13",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "DS3",
+      "company_name": "Công ty cổ phần DS3",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "Có trạng thái cảnh báo/kiểm soát hoặc hạn chế giao dịch; căn nguyên cần đọc quyết định riêng.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 15",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "DTL",
+      "company_name": "Công ty cổ phần Đại Thiên Lộc",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "HOSE ghi nhận cổ phiếu trong diện cảnh báo.",
+      "document_date": "2026-10-08",
+      "date_meaning": "Ngày danh sách HOSE; không phải ngày khởi phát sự kiện.",
+      "reference_period": "Trạng thái tại ngày danh sách",
+      "source_ids": [
+        "hose_margin"
+      ],
+      "source_location": "PDF trang vật lý 3/7, phụ lục STT 15",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "DVM",
+      "company_name": "Công ty cổ phần Dược liệu Việt Nam",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "Có trạng thái cảnh báo/kiểm soát hoặc hạn chế giao dịch; căn nguyên cần đọc quyết định riêng.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 16",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "DXV",
+      "company_name": "Công ty cổ phần Vicem Vật liệu Xây dựng Đà Nẵng",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "HOSE ghi nhận cổ phiếu trong diện cảnh báo.",
+      "document_date": "2026-10-08",
+      "date_meaning": "Ngày danh sách HOSE; không phải ngày khởi phát sự kiện.",
+      "reference_period": "Trạng thái tại ngày danh sách",
+      "source_ids": [
+        "hose_margin"
+      ],
+      "source_location": "PDF trang vật lý 3/7, phụ lục STT 16",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "ECI",
+      "company_name": "Công ty cổ phần Tập đoàn ECI",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "Có trạng thái cảnh báo/kiểm soát hoặc hạn chế giao dịch; căn nguyên cần đọc quyết định riêng.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 17",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "HAS",
+      "company_name": "Công ty cổ phần Hacisco",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "HOSE ghi nhận cổ phiếu trong diện kiểm soát.",
+      "document_date": "2026-10-08",
+      "date_meaning": "Ngày danh sách HOSE; không phải ngày khởi phát sự kiện.",
+      "reference_period": "Trạng thái tại ngày danh sách",
+      "source_ids": [
+        "hose_margin"
+      ],
+      "source_location": "PDF trang vật lý 4/7, phụ lục STT 27",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "HCT",
+      "company_name": "Công ty cổ phần Thương mại-Dịch vụ-Vận tải Xi măng Hải Phòng",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "Có trạng thái cảnh báo/kiểm soát hoặc hạn chế giao dịch; căn nguyên cần đọc quyết định riêng.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 22",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "HID",
+      "company_name": "Công ty cổ phần Halcom Việt Nam",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "HOSE ghi nhận cổ phiếu trong diện cảnh báo.",
+      "document_date": "2026-10-08",
+      "date_meaning": "Ngày danh sách HOSE; không phải ngày khởi phát sự kiện.",
+      "reference_period": "Trạng thái tại ngày danh sách",
+      "source_ids": [
+        "hose_margin"
+      ],
+      "source_location": "PDF trang vật lý 4/7, phụ lục STT 28",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "HOM",
+      "company_name": "Công ty cổ phần Xi măng VICEM Hoàng Mai",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "Có trạng thái cảnh báo/kiểm soát hoặc hạn chế giao dịch; căn nguyên cần đọc quyết định riêng.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 24",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "HVN",
+      "company_name": "Tổng Công ty Hàng không Việt Nam - CTCP",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "HOSE ghi nhận cổ phiếu trong diện cảnh báo.",
+      "document_date": "2026-10-08",
+      "date_meaning": "Ngày danh sách HOSE; không phải ngày khởi phát sự kiện.",
+      "reference_period": "Trạng thái tại ngày danh sách",
+      "source_ids": [
+        "hose_margin"
+      ],
+      "source_location": "PDF trang vật lý 4/7, phụ lục STT 29",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "JVC",
+      "company_name": "Công ty cổ phần Đầu tư và Phát triển Y tế Việt Nhật",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "HOSE ghi nhận cổ phiếu trong diện cảnh báo.",
+      "document_date": "2026-10-08",
+      "date_meaning": "Ngày danh sách HOSE; không phải ngày khởi phát sự kiện.",
+      "reference_period": "Trạng thái tại ngày danh sách",
+      "source_ids": [
+        "hose_margin"
+      ],
+      "source_location": "PDF trang vật lý 4/7, phụ lục STT 31",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "LDG",
+      "company_name": "Công ty cổ phần Đầu tư LDG",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "HOSE ghi nhận cổ phiếu trong diện cảnh báo.",
+      "document_date": "2026-10-08",
+      "date_meaning": "Ngày danh sách HOSE; không phải ngày khởi phát sự kiện.",
+      "reference_period": "Trạng thái tại ngày danh sách",
+      "source_ids": [
+        "hose_margin"
+      ],
+      "source_location": "PDF trang vật lý 5/7, phụ lục STT 33",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "LDP",
+      "company_name": "CTCP Dược Lâm Đồng - Ladophar",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "Có trạng thái cảnh báo/kiểm soát hoặc hạn chế giao dịch; căn nguyên cần đọc quyết định riêng.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 29",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "MED",
+      "company_name": "Công ty cổ phần Dược Trung Ương Mediplantex",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "Có trạng thái cảnh báo/kiểm soát hoặc hạn chế giao dịch; căn nguyên cần đọc quyết định riêng.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 31",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "NBP",
+      "company_name": "Công ty cổ phần Nhiệt điện Ninh Bình",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "Có trạng thái cảnh báo/kiểm soát hoặc hạn chế giao dịch; căn nguyên cần đọc quyết định riêng.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 33",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "NVT",
+      "company_name": "Công ty cổ phần Bất Động sản Du lịch Ninh Vân Bay",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "HOSE ghi nhận cổ phiếu trong diện cảnh báo.",
+      "document_date": "2026-10-08",
+      "date_meaning": "Ngày danh sách HOSE; không phải ngày khởi phát sự kiện.",
+      "reference_period": "Trạng thái tại ngày danh sách",
+      "source_ids": [
+        "hose_margin"
+      ],
+      "source_location": "PDF trang vật lý 5/7, phụ lục STT 39",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "OGC",
+      "company_name": "Công ty cổ phần Tập đoàn Đại Dương",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "HOSE ghi nhận cổ phiếu trong diện cảnh báo.",
+      "document_date": "2026-10-08",
+      "date_meaning": "Ngày danh sách HOSE; không phải ngày khởi phát sự kiện.",
+      "reference_period": "Trạng thái tại ngày danh sách",
+      "source_ids": [
+        "hose_margin"
+      ],
+      "source_location": "PDF trang vật lý 5/7, phụ lục STT 40",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "PGN",
+      "company_name": "CTCP Phụ Gia Nhựa",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "Có trạng thái cảnh báo/kiểm soát hoặc hạn chế giao dịch; căn nguyên cần đọc quyết định riêng.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 38",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "PIT",
+      "company_name": "Công ty cổ phần Xuất nhập khẩu PETROLIMEX",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "HOSE ghi nhận cổ phiếu trong diện cảnh báo.",
+      "document_date": "2026-10-08",
+      "date_meaning": "Ngày danh sách HOSE; không phải ngày khởi phát sự kiện.",
+      "reference_period": "Trạng thái tại ngày danh sách",
+      "source_ids": [
+        "hose_margin"
+      ],
+      "source_location": "PDF trang vật lý 5/7, phụ lục STT 41",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "PLP",
+      "company_name": "Công ty cổ phần Sản xuất và Công nghệ Nhựa Pha Lê",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "HOSE ghi nhận cổ phiếu trong diện cảnh báo.",
+      "document_date": "2026-10-08",
+      "date_meaning": "Ngày danh sách HOSE; không phải ngày khởi phát sự kiện.",
+      "reference_period": "Trạng thái tại ngày danh sách",
+      "source_ids": [
+        "hose_margin"
+      ],
+      "source_location": "PDF trang vật lý 5/7, phụ lục STT 42",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "PPE",
+      "company_name": "Công Ty Cổ Phần Tư Vấn Đầu Tư PP ENTERPRISE",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "Có trạng thái cảnh báo/kiểm soát hoặc hạn chế giao dịch; căn nguyên cần đọc quyết định riêng.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 40",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "PTL",
+      "company_name": "Công ty cổ phần Victory Group",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "HOSE ghi nhận cổ phiếu trong diện cảnh báo.",
+      "document_date": "2026-10-08",
+      "date_meaning": "Ngày danh sách HOSE; không phải ngày khởi phát sự kiện.",
+      "reference_period": "Trạng thái tại ngày danh sách",
+      "source_ids": [
+        "hose_margin"
+      ],
+      "source_location": "PDF trang vật lý 5/7, phụ lục STT 44",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "QTC",
+      "company_name": "Công ty Cổ phần Công trình Giao thông Vận tải Quảng Nam",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "Có trạng thái cảnh báo/kiểm soát hoặc hạn chế giao dịch; căn nguyên cần đọc quyết định riêng.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 42",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "SBV",
+      "company_name": "Công ty cổ phần Siam Brothers Việt Nam",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "HOSE ghi nhận cổ phiếu trong diện kiểm soát.",
+      "document_date": "2026-10-08",
+      "date_meaning": "Ngày danh sách HOSE; không phải ngày khởi phát sự kiện.",
+      "reference_period": "Trạng thái tại ngày danh sách",
+      "source_ids": [
+        "hose_margin"
+      ],
+      "source_location": "PDF trang vật lý 5/7, phụ lục STT 45",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "SDC",
+      "company_name": "CTCP Tư vấn Sông Đà",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "Có trạng thái cảnh báo/kiểm soát hoặc hạn chế giao dịch; căn nguyên cần đọc quyết định riêng.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 43",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "SDG",
+      "company_name": "CTCP Sadico Cần Thơ",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "Có trạng thái cảnh báo/kiểm soát hoặc hạn chế giao dịch; căn nguyên cần đọc quyết định riêng.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 44",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "SDU",
+      "company_name": "CTCP Đầu tư xây dựng và Phát triển đô thị Sông Đà",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "Có trạng thái cảnh báo/kiểm soát hoặc hạn chế giao dịch; căn nguyên cần đọc quyết định riêng.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 45",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "SPC",
+      "company_name": "CTCP Bảo vệ Thực vật Sài Gòn",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "Có trạng thái cảnh báo/kiểm soát hoặc hạn chế giao dịch; căn nguyên cần đọc quyết định riêng.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 47",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "SVD",
+      "company_name": "Công ty cổ phần Đầu tư & Thương mại Vũ Đăng",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "HOSE ghi nhận cổ phiếu trong diện cảnh báo.",
+      "document_date": "2026-10-08",
+      "date_meaning": "Ngày danh sách HOSE; không phải ngày khởi phát sự kiện.",
+      "reference_period": "Trạng thái tại ngày danh sách",
+      "source_ids": [
+        "hose_margin"
+      ],
+      "source_location": "PDF trang vật lý 6/7, phụ lục STT 49",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "TCR",
+      "company_name": "Công ty cổ phần Công nghiệp Gốm sứ TAICERA",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "HOSE ghi nhận cổ phiếu trong diện cảnh báo.",
+      "document_date": "2026-10-08",
+      "date_meaning": "Ngày danh sách HOSE; không phải ngày khởi phát sự kiện.",
+      "reference_period": "Trạng thái tại ngày danh sách",
+      "source_ids": [
+        "hose_margin"
+      ],
+      "source_location": "PDF trang vật lý 6/7, phụ lục STT 50",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "TDH",
+      "company_name": "Công ty cổ phần Phát triển Nhà Thủ Đức",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "HOSE ghi nhận cổ phiếu trong diện cảnh báo.",
+      "document_date": "2026-10-08",
+      "date_meaning": "Ngày danh sách HOSE; không phải ngày khởi phát sự kiện.",
+      "reference_period": "Trạng thái tại ngày danh sách",
+      "source_ids": [
+        "hose_margin"
+      ],
+      "source_location": "PDF trang vật lý 6/7, phụ lục STT 51",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "TLH",
+      "company_name": "Công ty cổ phần Tập đoàn Thép Tiến Lên",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "HOSE ghi nhận cổ phiếu trong diện cảnh báo.",
+      "document_date": "2026-10-08",
+      "date_meaning": "Ngày danh sách HOSE; không phải ngày khởi phát sự kiện.",
+      "reference_period": "Trạng thái tại ngày danh sách",
+      "source_ids": [
+        "hose_margin"
+      ],
+      "source_location": "PDF trang vật lý 6/7, phụ lục STT 52",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "TMT",
+      "company_name": "Công ty cổ phần Ô tô TMT",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "HOSE ghi nhận cổ phiếu trong diện cảnh báo.",
+      "document_date": "2026-10-08",
+      "date_meaning": "Ngày danh sách HOSE; không phải ngày khởi phát sự kiện.",
+      "reference_period": "Trạng thái tại ngày danh sách",
+      "source_ids": [
+        "hose_margin"
+      ],
+      "source_location": "PDF trang vật lý 6/7, phụ lục STT 53",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "TTF",
+      "company_name": "Công ty cổ phần Tập đoàn Kỹ nghệ Gỗ Trường Thành",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "HOSE ghi nhận cổ phiếu trong diện kiểm soát.",
+      "document_date": "2026-10-08",
+      "date_meaning": "Ngày danh sách HOSE; không phải ngày khởi phát sự kiện.",
+      "reference_period": "Trạng thái tại ngày danh sách",
+      "source_ids": [
+        "hose_margin"
+      ],
+      "source_location": "PDF trang vật lý 6/7, phụ lục STT 57",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "TTH",
+      "company_name": "CTCP Thương mại và Dịch vụ Tiến Thành",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "Có trạng thái cảnh báo/kiểm soát hoặc hạn chế giao dịch; căn nguyên cần đọc quyết định riêng.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 52",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "TXM",
+      "company_name": "CTCP Vicem Thạch cao Xi măng",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "Có trạng thái cảnh báo/kiểm soát hoặc hạn chế giao dịch; căn nguyên cần đọc quyết định riêng.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 54",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "VC2",
+      "company_name": "Công ty cổ phần Đầu tư và Xây dựng VINA2",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "Có trạng thái cảnh báo/kiểm soát hoặc hạn chế giao dịch; căn nguyên cần đọc quyết định riêng.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 56",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "VC9",
+      "company_name": "Công ty cổ phần xây dựng số 9- VC9",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "Có trạng thái cảnh báo/kiểm soát hoặc hạn chế giao dịch; căn nguyên cần đọc quyết định riêng.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 57",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "VHL",
+      "company_name": "CTCP Viglacera Hạ Long",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "Có trạng thái cảnh báo/kiểm soát hoặc hạn chế giao dịch; căn nguyên cần đọc quyết định riêng.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 61",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "VIT",
+      "company_name": "CÔNG TY CỔ PHẦN VIGLACERA TIÊN SƠN",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "Có trạng thái cảnh báo/kiểm soát hoặc hạn chế giao dịch; căn nguyên cần đọc quyết định riêng.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 63",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "VMD",
+      "company_name": "Công ty cổ phần Y Dược phẩm Vimedimex",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "HOSE ghi nhận cổ phiếu trong diện hạn chế giao dịch.",
+      "document_date": "2026-10-08",
+      "date_meaning": "Ngày danh sách HOSE; không phải ngày khởi phát sự kiện.",
+      "reference_period": "Trạng thái tại ngày danh sách",
+      "source_ids": [
+        "hose_margin"
+      ],
+      "source_location": "PDF trang vật lý 7/7, phụ lục STT 61",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "VPG",
+      "company_name": "Công ty cổ phần Đầu tư Thương mại Xuất nhập khẩu Việt Phát",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "HOSE ghi nhận cổ phiếu trong diện cảnh báo.",
+      "document_date": "2026-10-08",
+      "date_meaning": "Ngày danh sách HOSE; không phải ngày khởi phát sự kiện.",
+      "reference_period": "Trạng thái tại ngày danh sách",
+      "source_ids": [
+        "hose_margin"
+      ],
+      "source_location": "PDF trang vật lý 7/7, phụ lục STT 64",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "VTJ",
+      "company_name": "CTCP Thương mại và Đầu tư Vi na ta ba",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "Có trạng thái cảnh báo/kiểm soát hoặc hạn chế giao dịch; căn nguyên cần đọc quyết định riêng.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 66",
+      "delisting_evidence": "not_reviewed"
+    },
+    {
+      "ticker": "VTV",
+      "company_name": "Công ty Cổ phần Năng lượng và Môi trường VICEM",
+      "primary_evidence": "exchange_status_review_needed",
+      "priority": "P4",
+      "reason_summary": "Có trạng thái cảnh báo/kiểm soát hoặc hạn chế giao dịch; căn nguyên cần đọc quyết định riêng.",
+      "document_date": "2026-09-10",
+      "date_meaning": "Ngày thông báo tại dòng bảng HNX; không phải ngày bắt đầu mọi vi phạm/trạng thái.",
+      "reference_period": "2025 hoặc bán niên 2026; đối chiếu dòng nguồn",
+      "source_ids": [
+        "hnx_margin"
+      ],
+      "source_location": "Bảng không ký quỹ HNX, STT 67",
+      "delisting_evidence": "not_reviewed"
+    }
+  ]
+}
