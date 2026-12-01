@@ -1,6 +1,6 @@
 # Pipeline phát triển theo module và notebook
 
-> Bản thiết kế cập nhật ngày 29/11/2026 sau khi rà soát hợp đồng dữ liệu, thời điểm dự báo và thiết kế đối chứng. Mỗi notebook là một bước có đầu vào, đầu ra và điều kiện hoàn thành rõ ràng. Các tên hàm, cấu hình và tệp kết quả dưới đây là đề xuất để triển khai; hiện dự án mới có tài liệu và khung thư mục.
+> Cập nhật ngày 30/11/2026. Đã triển khai notebook `00_setup`, `01_collect_data` và `02_clean_standardize`. Đã tải snapshot thật 106 mã và chuẩn hóa phục vụ khảo sát hồi cứu có cờ giả định; chưa xác minh đầy đủ đơn vị/ngành/niên độ và lịch sử công bố. Các bước `03–11` còn là thiết kế. Mỗi notebook có đầu vào, đầu ra và điều kiện hoàn thành rõ ràng. Các giao diện hàm ở bước chưa triển khai vẫn là đề xuất.
 
 ## 1. Mục tiêu và phạm vi
 
@@ -119,31 +119,35 @@ Bước `10` có hai mốc: bản `analytics_only` sau `05` để hỏi số li�
 
 **File:** `00_setup.ipynb`.
 
-**Đầu vào:** cấu hình, package và dependencies sau khi được triển khai.
+**Trạng thái:** đã có notebook, `configs/setup.yaml`, package, smoke test Pandas, ghi manifest và script kiểm tra bằng kernel mới. Xem README để cài trong môi trường Conda đang dùng.
 
-**Module cần viết:** `utils/paths.py`, `utils/config.py`, `utils/reproducibility.py`.
+**Đầu vào:** package cài editable với extra `[notebook]` và cấu hình `configs/setup.yaml`.
+
+**Module đã có:** `utils/paths.py`, `utils/config.py`, `utils/reproducibility.py`, `utils/diagnostics.py`.
 
 **Thứ tự thực hiện:**
 
 1. Hiển thị phiên bản Python, đường dẫn kernel, gốc dự án và thư viện.
 2. Import `financial_assistant`; đọc cấu hình và kiểm tra các thư mục.
 3. Thử Pandas trên bảng nhỏ và Seq2Pat trên chuỗi minh họa.
-4. Kiểm tra môi trường thực thi mã cô lập; thử LLM bằng một yêu cầu nhỏ khi đã cấu hình khóa.
+4. Kiểm tra Docker CLI/daemon và sự hiện diện biến cấu hình LLM. Chưa thực thi mã sinh bởi LLM hoặc gửi yêu cầu API; sandbox/kết nối thực tế được kiểm chứng trước `05`.
 5. Lưu thông tin môi trường và ghi rõ phần chưa được cấu hình.
 
 **Đầu ra:** `artifacts/manifests/<run_id>/environment.json`.
 
-**Điều kiện chuyển bước:** import được package, xác định đúng đường dẫn. Có thể làm dữ liệu khi chưa có LLM; phải hoàn tất LLM và môi trường thực thi trước bước `05`.
+**Điều kiện chuyển bước:** Python/dependencies nền tảng phù hợp, import được package, tìm đúng đường dẫn, Pandas smoke test đạt và manifest đọc lại được. Seq2Pat thiếu được ghi rõ và phải kiểm chứng trước `07`; LLM/sandbox phải hoàn tất trước `05`. Không gọi thành phần chưa kiểm tra là đã sẵn sàng.
 
-Stack đề xuất: Python 3.11, Pandas, Parquet, scikit-learn, Seq2Pat, Jupyter, Streamlit và Docker. Khóa phiên bản sau khi thử. Seq2Pat có yêu cầu Cython/C++; kiểm tra sớm và dùng Docker/WSL nếu cần. [Tài liệu cài đặt](https://fidelity.github.io/seq2pat/installation.html).
+Stack nền tảng hỗ trợ Python 3.10/3.11; môi trường hiện dùng là Conda `data_processing` với Python 3.10. Các bước sau dự kiến dùng Pandas, Parquet, scikit-learn, Seq2Pat, Jupyter, Streamlit và Docker. Các khoảng phiên bản cho bước `00` đã khai báo trong `pyproject.toml`; chưa có lockfile khẳng định toàn bộ stack đã kiểm chứng. Seq2Pat có Cython/C++; cần kiểm tra riêng trước khi dùng. [Tài liệu cài đặt](https://fidelity.github.io/seq2pat/installation.html).
 
 ### 01 — Thu thập dữ liệu
 
 **File:** `01_collect_data.ipynb`.
 
+**Trạng thái thực tế:** đã triển khai và chạy pilot CafeF cho HPG, HSG, NKG, FPT, CMG, ELC, nhãn năm 2021–2025. Có 8.816 dòng chỉ tiêu gốc, 116/120 doanh nghiệp–quý đủ sáu chỉ tiêu kiểm tra; 3 đối chiếu HPG quý III/2025 đạt. Notebook 11 cell code chạy lại offline bằng kernel mới trong Conda `data_processing`. Có thể chuyển `02` với phạm vi hồi cứu; chưa đủ lịch sử công bố/bản sửa để đánh giá point-in-time.
+
 **Đầu vào:** danh sách doanh nghiệp/ngành, khoảng thời gian và cấu hình nguồn.
 
-**Module cần viết:** `data/adapters/` và `data/collect.py`.
+**Module đã có:** `data/adapters/cafef.py`, `data/storage.py`, `data/collection_config.py` và `data/collect.py`. `configs/data.yaml` giữ pilot; `configs/data_expanded.yaml` là mặc định notebook, ghim manifest 100 ứng viên bằng checksum, cộng 6 mã mẫu thành 106. Phạm vi năm vẫn là 2021–2025, ngành ứng viên chưa xác minh. Snapshot mở rộng lưu phiên bản riêng; script `collect_data.py` cho phép chọn cấu hình và tải/replay rõ ràng.
 
 **Thứ tự thực hiện:**
 
@@ -155,11 +159,17 @@ Stack đề xuất: Python 3.11, Pandas, Parquet, scikit-learn, Seq2Pat, Jupyter
 
 Có thể khảo sát Vnstock làm adapter hoặc đọc CSV/Excel đã đối chiếu. Kiểm tra tài liệu, quyền truy cập và phiên bản hiện hành; kho GitHub cũ không còn là nơi phát triển mã hiện hành. [Thông báo dự án](https://github.com/thinh-vu/vnstock), [tài liệu nguồn](https://vnstocks.com/docs/vnstock).
 
+Adapter hiện triển khai dùng CafeF công khai và không phụ thuộc Vnstock. JSON/PDF/HTML gốc được lưu nguyên byte cùng URL, checksum và thời điểm thu thập. Không suy ra ngày công bố tài chính từ ngày tải hoặc `MarginDocumentDate` trong profile. Nhóm ngành là phân nhóm pilot, cần kiểm chứng riêng trước nghiên cứu industry-aware.
+
 **Đầu ra:**
 
 - `data/raw/<dataset_version>/`: tệp gốc.
 - `data/metadata/<dataset_version>/sources.parquet`: nguồn và ngày công bố.
 - `data/metadata/<dataset_version>/collection_log.csv`: tình trạng thu thập.
+- `data/metadata/<dataset_version>/source_inventory.parquet`: mã/nhãn/kỳ và giá trị nguồn dạng chuỗi, giữ độ chính xác số nguyên; chưa chuyển số quý/lũy kế.
+- `companies.parquet`, `metric_coverage.csv`, `spot_checks.csv` và `pilot_summary.csv`: kiểm tra pilot.
+- `company_collection_summary.csv`: trạng thái đủ sáu chỉ tiêu/thiếu/không có dữ liệu của mọi mã; log checkpoint sau từng mã, chạy lại dùng cache và thử các nguồn chưa lấy được.
+- `artifacts/manifests/<dataset_version>/collection_manifest.json`: cấu hình, nguồn và checksum; `source_feasibility.json`: quyết định nguồn.
 
 **Quyết định tính khả thi trước khi mở rộng thu thập:**
 
@@ -176,13 +186,19 @@ Không dùng ngày tải dữ liệu hôm nay làm ngày dữ liệu đã có tr
 
 **Điều kiện chuyển bước:** có snapshot, biết độ đầy đủ và chế độ nghiên cứu khả thi. Demo sử dụng snapshot; việc có snapshot không tự chứng minh dữ liệu đã tồn tại tại thời điểm dự báo lịch sử.
 
+**Cách chạy đã có:** chọn kernel `data_processing`, Restart Kernel → Run All trong `01_collect_data.ipynb` để thử tải cả 106 mã. Terminal tương đương: `python scripts/collect_data.py --config configs/data_expanded.yaml --allow-network`. Bỏ cờ mạng để replay; đổi `CONFIG_FILE` thành `configs/data.yaml` trong notebook nếu chỉ muốn pilot. Snapshot đã có phải khớp URL/checksum; cấu hình khác cần dataset_version mới. Mã lỗi hoặc đã hủy niêm yết có thể không đủ dữ liệu: giữ log và tiếp tục mã khác. `ready_for_step02` là ngưỡng tập con dùng được; không đồng nghĩa `all_configured_companies_complete`. Metadata thời gian thiếu giữ null; nghiên cứu vẫn chỉ hồi cứu. Bằng chứng rủi ro năm 2026 là căn cứ chọn mẫu, chưa phải nhãn huấn luyện cho dữ liệu 2021–2025.
+
 ### 02 — Làm sạch và chuẩn hóa
 
 **File:** `02_clean_standardize.ipynb`.
 
+**Trạng thái thực tế:** đã triển khai và chạy offline trên snapshot 106 mã, 147.956 dòng nguồn. Tạo 2.007 dòng doanh nghiệp–kỳ–loại báo cáo, 1.898 dòng đủ sáu chỉ tiêu và 1.865 dòng đủ chỉ tiêu/cân đối đạt để khảo sát; 3/3 đối chiếu HPG đạt. Có 7 giá trị nguồn vượt ngưỡng rà soát, 36 dòng lệch cân đối, 8 dòng thiếu đầu vào cân đối. Các số/cờ này không phải kết luận sai phạm doanh nghiệp.
+
 **Đầu vào:** dữ liệu và metadata của bước `01`.
 
-**Module cần viết:** `data/normalize.py`, `data/preprocessing/`, `data/quality.py`.
+**Module đã có:** `data/normalize.py`, `data/preprocessing/numbers.py`, `data/preprocessing/periods.py`, `data/quality.py`, `data/asof.py`; cấu hình `configs/normalization.yaml`; script chạy và script kiểm chứng notebook. Xem README để đọc trách nhiệm từng file.
+
+**Chạy:** chọn kernel `data_processing` → Restart Kernel → Run All. Terminal: `python scripts/normalize_data.py`; kiểm tra kernel mới và chặn HTTP: `python scripts/check_normalize_notebook.py`.
 
 **Thứ tự thực hiện:**
 
@@ -208,9 +224,19 @@ Không dùng ngày tải dữ liệu hôm nay làm ngày dữ liệu đã có tr
 - Khi có nhiều nguồn, chốt thứ tự ưu tiên trong cấu hình và ghi nguồn được chọn. Không chọn bản công bố muộn hơn mốc truy vấn dù nó có chất lượng tốt hơn.
 - Truy vấn `as_of=T` chọn bản có `available_at <= T` theo chính sách cố định. Bảng “mới nhất” phục vụ phân tích hiện tại cần được phân biệt với bảng lịch sử dùng đánh giá.
 
-**Đầu ra:** `data/processed/<dataset_version>/` gồm `companies.parquet`, `financials.parquet`, `provenance.parquet` và `quality_report.json`.
+**Đầu ra đã có:** `data/processed/cafef_clean_106_2021_2025_v1/` gồm `companies.parquet`, `financials.parquet`, `observations.parquet`, `provenance.parquet`, `quarantine.parquet`, `quality_report.json`, `raw_numeric_issues.csv`, `unmapped_metrics.csv`, `balance_checks.csv`, `normalization_spot_checks.csv`, `review_queue.csv`. Manifest checksum đầu vào/code/chính sách/đầu ra tại `artifacts/manifests/<version>/normalization_manifest.json`. Tệp dữ liệu vẫn bị Git ignore.
 
-**Điều kiện chuyển bước:** schema, đơn vị, lũy kế và loại báo cáo đã kiểm chứng; lưu được các phiên bản phục vụ truy vấn tại một thời điểm.
+**Quy tắc triển khai hiện tại:**
+
+- Chọn 9 chỉ tiêu nền tảng; đối chiếu cả mã và tên vì LCTT trực tiếp/gián tiếp tái sử dụng slot. Chỉ tiêu còn lại giữ ở nguồn và thống kê để mở rộng.
+- Tiền lưu Decimal/Parquet decimal128(38,6); không chuyển float, không điền 0, không xóa số âm hợp lệ. Số vượt ngưỡng kiểm tra bị cách ly, giữ số gốc.
+- H/N tạm ánh xạ hợp nhất/riêng lẻ; M/X/s chưa giải nghĩa bị cách ly. Giả định đơn vị VND hệ số 1 và cơ sở kỳ được lưu cờ; chỉ HPG Q3/2025 có review đối chiếu tại mốc cụ thể, không suy rộng xác minh này.
+- CDKT là thời điểm; KQKD theo quy ước quý công khai. CFO/CFI/CFF: Q1 giữ lũy kế; Q2–Q4 trừ kỳ liền trước cùng năm nguồn/loại báo cáo/hệ số. Thiếu đầu vào hoặc không tương thích thì null. Mỗi giá trị suy ra lưu ID tất cả đầu vào.
+- Chưa xác minh niên độ/cách gán nhãn nguồn thì giữ provider year/quarter và `fiscal_period_id=provider:YYYYQn`, không tự gán ngày. Số dòng tiền quý dựa trên kỳ nguồn giữ cờ tạm thời. Ngành giữ chưa xác minh và ngày hiệu lực null; chưa dựng lịch sử phân ngành.
+- Trùng bằng nhau chọn đại diện cố định nhưng giữ mọi provenance; các số hợp lệ cùng khóa xung đột thì cách ly. Không chọn nguồn/bản sửa theo ngày tải; chưa có lịch sử bản điều chỉnh từ CafeF.
+- `as_of` chỉ chọn quan sát có `available_at` đã biết và không muộn hơn mốc. Ngày khả dụng giá trị suy ra là mốc lớn nhất của toàn bộ đầu vào nếu đều biết. Snapshot hiện tại thiếu bằng chứng này nên chế độ point-in-time bị chặn.
+
+**Điều kiện chuyển bước:** có thể sang `03` để khảo sát hồi cứu có điều kiện khi `ready_for_step03_exploration=True`, lọc `exploration_eligible` và đọc cờ chất lượng. Hiện `strict_normalization_complete=False`, `point_in_time_eligible=False`; điều kiện xác minh đầy đủ schema/ngành/đơn vị/lũy kế/loại báo cáo và lịch sử thời điểm vẫn chưa đạt. Trước nghiên cứu rủi ro chính thức, bổ sung review có bằng chứng trong cấu hình, chọn version mới rồi chạy lại. Không coi nhãn ứng viên năm 2026 hoặc lỗi chất lượng dữ liệu là nhãn gian lận.
 
 ### 03 — Khảo sát và tính chỉ tiêu tài chính
 
