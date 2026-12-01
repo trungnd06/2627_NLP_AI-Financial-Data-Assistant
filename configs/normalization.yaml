@@ -1,0 +1,48 @@
+dataset_version: cafef_clean_106_2021_2025_v1
+input_dataset_version: cafef_expanded_106_2021_2025_v1
+schema_version: 1
+# Defaults are explicit research assumptions, NOT verified facts for 106 issuers.
+default_unit_multiplier: "1"
+default_unit_status: assumed_vnd_scale
+provider_unit_multipliers: {VND: "1", THOUSAND_VND: "1000", MILLION_VND: "1000000", BILLION_VND: "1000000000"}
+report_types: {H: consolidated, N: standalone}
+default_report_type_status: assumed_provider_mapping
+income_basis: quarter
+cashflow_basis: year_to_date
+default_basis_status: assumed_provider_convention
+maximum_absolute_vnd: "10000000000000000000"
+balance_absolute_tolerance_vnd: "1"
+balance_relative_tolerance: "0.000001"
+equal_duplicate_policy: lowest_observation_id_keep_all_lineage
+conflicting_duplicate_policy: quarantine_all
+research_mode: retrospective_provisional
+
+# Reviewed anchor only; never extrapolate this verification to other issuers/periods.
+reviews:
+  - ticker: HPG
+    provider_year: 2025
+    provider_quarter: 3
+    provider_report_type: H
+    unit_multiplier: "1"
+    unit_status: verified
+    report_type_status: verified
+    income_basis: quarter
+    cashflow_basis: year_to_date
+    basis_status: verified
+    fiscal_year_end_month: 12
+    provider_period_convention: fiscal_end_year
+    calendar_status: verified
+    evidence_url: https://file.hoaphat.com.vn/hoaphat-com-vn/2025/11/20251029-hpg-bao-cao-tai-chinh-hop-nhat-quy-iii-2025.pdf
+    evidence_scope: "HPG hợp nhất Q3/2025, VND; KQKD quý III, CDKT 30/09, LCTT 01/01–30/09. Không xác minh các kỳ còn lại."
+
+# Codes alone are insufficient: direct/indirect cash-flow templates reuse slots.
+metrics:
+  - {id: revenue, block: KQKD, codes: [KQKD_2], label: "doanh thu thuần", statement: income}
+  - {id: net_income, block: KQKD, codes: [KQKD_13], label: "lợi nhuận sau thuế", statement: income}
+  - {id: net_income_parent, block: KQKD, codes: [KQKD_14], label: "cổ đông công ty mẹ", statement: income}
+  - {id: total_assets, block: CDKT, codes: [CDKT_27], label: "tổng cộng tài sản", statement: balance}
+  - {id: total_liabilities, block: CDKT, codes: [CDKT_28], label: "nợ phải trả", statement: balance}
+  - {id: equity, block: CDKT, codes: [CDKT_31], label: "vốn chủ sở hữu", statement: balance}
+  - {id: operating_cash_flow, block: HDKD, codes: [HDKD_20, HDKD_9], label: "hoạt động kinh doanh", statement: cashflow}
+  - {id: investing_cash_flow, block: HDDT, codes: [HDDT_29, HDDT_18], label: "hoạt động đầu tư", statement: cashflow}
+  - {id: financing_cash_flow, block: HDTC, codes: [HDTC_38, HDTC_27], label: "hoạt động tài chính", statement: cashflow}
