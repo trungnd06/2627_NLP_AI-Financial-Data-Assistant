@@ -1,0 +1,2979 @@
+{
+  "schema_version": 1,
+  "dataset_version": "cafef_expanded_106_2021_2025_v1",
+  "config_sha256": "fd1376788d94f2bfadbf920b2054dbc756cf237a7bf80dde55a349fd63257d12",
+  "config_file": "configs/data_expanded.yaml",
+  "executed_at": "2026-11-30T15:42:21.839070+00:00",
+  "status": "expanded_partial",
+  "network_requests_this_run": 330,
+  "packages": {
+    "pandas": "2.3.3",
+    "pyarrow": "19.0.1",
+    "requests": "2.32.5",
+    "PyYAML": "6.0.2"
+  },
+  "requested_years": [
+    2021,
+    2025
+  ],
+  "source_files": [
+    {
+      "ticker": "HPG",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=HPG",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/HPG/profile.json",
+      "sha256": "a0e0e7690d0fbcb085819aa6a03630253de602acbf8f995ee841b8daef1ee1cc",
+      "collected_at": "2026-11-30T15:36:43.114808+00:00",
+      "byte_count": 1079
+    },
+    {
+      "ticker": "HPG",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=HPG&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/HPG/summary_page1.json",
+      "sha256": "aebad9582ae1c1858dab916d4ce932a2d9845fca7f60d430438b6153c7ad82a9",
+      "collected_at": "2026-11-30T15:36:44.475056+00:00",
+      "byte_count": 69857
+    },
+    {
+      "ticker": "HPG",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=HPG&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/HPG/cashflow_page1.json",
+      "sha256": "c133bbe5038b03a7d01b1e71c2099f48cb9cb0aaa3a0d05c34dfe7891f217341",
+      "collected_at": "2026-11-30T15:36:45.158880+00:00",
+      "byte_count": 83963
+    },
+    {
+      "ticker": "HSG",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=HSG",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/HSG/profile.json",
+      "sha256": "dc7a57ad2d98613b6460afc455a34f4e0d401d768dfb164fad96d52ce38f7a6e",
+      "collected_at": "2026-11-30T15:36:45.925186+00:00",
+      "byte_count": 1228
+    },
+    {
+      "ticker": "HSG",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=HSG&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/HSG/summary_page1.json",
+      "sha256": "111799bca6cbc5830bedfa031db47ba7ef2b5afff49e1528133e627cd0154293",
+      "collected_at": "2026-11-30T15:36:47.230196+00:00",
+      "byte_count": 68543
+    },
+    {
+      "ticker": "HSG",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=HSG&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/HSG/cashflow_page1.json",
+      "sha256": "05fe434ec87c691173fba6f090ed1e9b041d61bfd1751ddc895dfe01d19bae8c",
+      "collected_at": "2026-11-30T15:36:48.065146+00:00",
+      "byte_count": 82328
+    },
+    {
+      "ticker": "NKG",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=NKG",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/NKG/profile.json",
+      "sha256": "918d6cb3ea84a6f2219cd201d23e25a688973d1727578a534d34839d70a2ecca",
+      "collected_at": "2026-11-30T15:36:48.990561+00:00",
+      "byte_count": 1055
+    },
+    {
+      "ticker": "NKG",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=NKG&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/NKG/summary_page1.json",
+      "sha256": "fd87418d9dc3922e84f190806e3dff0b5a9d45e9efe30d8f359721690940073a",
+      "collected_at": "2026-11-30T15:36:50.186906+00:00",
+      "byte_count": 68105
+    },
+    {
+      "ticker": "NKG",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=NKG&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/NKG/cashflow_page1.json",
+      "sha256": "903cc56b9bc9c4479bc82a419449ebca7acb05ee5ffd62cb6fc4817176453dfb",
+      "collected_at": "2026-11-30T15:36:51.221405+00:00",
+      "byte_count": 82990
+    },
+    {
+      "ticker": "FPT",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=FPT",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/FPT/profile.json",
+      "sha256": "91f566e5ec1a16115ca485a7288bfd0eca07754e1a2124fa75a5fc28924758b4",
+      "collected_at": "2026-11-30T15:36:52.007994+00:00",
+      "byte_count": 945
+    },
+    {
+      "ticker": "FPT",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=FPT&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/FPT/summary_page1.json",
+      "sha256": "c779f7b5ea7bd35e8a326139ed5a6258f16c6d8f064327f8b2e73ae6675a8c8e",
+      "collected_at": "2026-11-30T15:36:53.260001+00:00",
+      "byte_count": 69653
+    },
+    {
+      "ticker": "FPT",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=FPT&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/FPT/cashflow_page1.json",
+      "sha256": "6744c1e6eecab61b4609dff3f65515c9c87686cefc3171552c090cc295d1187d",
+      "collected_at": "2026-11-30T15:36:54.271611+00:00",
+      "byte_count": 84454
+    },
+    {
+      "ticker": "CMG",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=CMG",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/CMG/profile.json",
+      "sha256": "4d1b63b96d8bcda2fd1dd2d6d6163fdde6636764001774e6ebbc743799bc4f3e",
+      "collected_at": "2026-11-30T15:36:55.017248+00:00",
+      "byte_count": 992
+    },
+    {
+      "ticker": "CMG",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=CMG&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/CMG/summary_page1.json",
+      "sha256": "01a951ea39b87040762a9db15a086c80131a97975c65686e06680aa7961e3958",
+      "collected_at": "2026-11-30T15:36:56.232816+00:00",
+      "byte_count": 68604
+    },
+    {
+      "ticker": "CMG",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=CMG&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/CMG/cashflow_page1.json",
+      "sha256": "f68179ecd8f5cb31c66ee31347c55716b20990cb5b0030e1b64ef78840070462",
+      "collected_at": "2026-11-30T15:36:57.526353+00:00",
+      "byte_count": 82560
+    },
+    {
+      "ticker": "ELC",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=ELC",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/ELC/profile.json",
+      "sha256": "d2dfa247055657c05b6492d8be0d5ab870819a536146f003dfb9d8cdd8c097ce",
+      "collected_at": "2026-11-30T15:36:58.030444+00:00",
+      "byte_count": 958
+    },
+    {
+      "ticker": "ELC",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=ELC&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/ELC/summary_page1.json",
+      "sha256": "254a8fd54e21ecb5ccff7d75f2a07419e6d74d45b4ddbf7d4413dfd09db5f902",
+      "collected_at": "2026-11-30T15:36:59.266012+00:00",
+      "byte_count": 67852
+    },
+    {
+      "ticker": "ELC",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=ELC&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/ELC/cashflow_page1.json",
+      "sha256": "0a1c8a8d29a4361a11476562536e51b95a812a32d3cb5389487fb0db6dc8e834",
+      "collected_at": "2026-11-30T15:37:00.380407+00:00",
+      "byte_count": 81789
+    },
+    {
+      "ticker": "ASP",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=ASP",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/ASP/profile.json",
+      "sha256": "c0f3d0e258f83d41b088a6cc4b914d51b37d925635dc32ce26da0c7ca8dae95a",
+      "collected_at": "2026-11-30T15:37:01.057188+00:00",
+      "byte_count": 971
+    },
+    {
+      "ticker": "ASP",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=ASP&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/ASP/summary_page1.json",
+      "sha256": "dacb7694f6225dbe9a057bd297321aef74dd37e6fb88b7dc008497f28b647deb",
+      "collected_at": "2026-11-30T15:37:02.324748+00:00",
+      "byte_count": 67880
+    },
+    {
+      "ticker": "ASP",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=ASP&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/ASP/cashflow_page1.json",
+      "sha256": "1470c298d5f6225a20ef4937a91ad0b2bbe0d88d76be4f8377159e3c4475058a",
+      "collected_at": "2026-11-30T15:37:03.349025+00:00",
+      "byte_count": 80848
+    },
+    {
+      "ticker": "DQC",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=DQC",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/DQC/profile.json",
+      "sha256": "cd02631ab6f2ed47892d545e95117bf2c1a9c979b3b17a547e81ed2dde6f4181",
+      "collected_at": "2026-11-30T15:37:04.086818+00:00",
+      "byte_count": 1064
+    },
+    {
+      "ticker": "DQC",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=DQC&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/DQC/summary_page1.json",
+      "sha256": "fc9a058f14e3000384dcc981aa1b843d680666b6a84decdcf4ad2c9a96948366",
+      "collected_at": "2026-11-30T15:37:05.321506+00:00",
+      "byte_count": 67443
+    },
+    {
+      "ticker": "DQC",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=DQC&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/DQC/cashflow_page1.json",
+      "sha256": "1a899b60d7c438fc9e627e799b83aa1ab9e622ec3be3a35fca5796a4a35e6510",
+      "collected_at": "2026-11-30T15:37:06.273097+00:00",
+      "byte_count": 80804
+    },
+    {
+      "ticker": "HU1",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=HU1",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/HU1/profile.json",
+      "sha256": "334f1ac198b28037fe75ad0acb0fbba9e262d86e90c1149f44949a8d5cef353c",
+      "collected_at": "2026-11-30T15:37:07.118966+00:00",
+      "byte_count": 944
+    },
+    {
+      "ticker": "HU1",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=HU1&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/HU1/summary_page1.json",
+      "sha256": "f3d5806e8f4782e0f775872cb3f9b7597e08ac2e2e58878ef49406c11adc2320",
+      "collected_at": "2026-11-30T15:37:08.380233+00:00",
+      "byte_count": 66587
+    },
+    {
+      "ticker": "HU1",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=HU1&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/HU1/cashflow_page1.json",
+      "sha256": "7831b58dc6bac99307f96234d99617fd15814f4473120f82e688bc12383d2c09",
+      "collected_at": "2026-11-30T15:37:09.628819+00:00",
+      "byte_count": 58531
+    },
+    {
+      "ticker": "PDR",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=PDR",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/PDR/profile.json",
+      "sha256": "ec32828f4842f181fb3be41384e715bfd7931063639cd9a114bd3c6f0b6491b7",
+      "collected_at": "2026-11-30T15:37:10.145355+00:00",
+      "byte_count": 1230
+    },
+    {
+      "ticker": "PDR",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=PDR&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/PDR/summary_page1.json",
+      "sha256": "04b073d47b5ccb3e3738aa5c0265ce0f72e47804fe8dd954e5d8400b028240c0",
+      "collected_at": "2026-11-30T15:37:11.551335+00:00",
+      "byte_count": 68675
+    },
+    {
+      "ticker": "PDR",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=PDR&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/PDR/cashflow_page1.json",
+      "sha256": "3392ed7a89ecb5870f8e11245d3dd3035ed1cb84f5b69327ef05514c3f66089a",
+      "collected_at": "2026-11-30T15:37:12.670727+00:00",
+      "byte_count": 81890
+    },
+    {
+      "ticker": "SDA",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=SDA",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/SDA/profile.json",
+      "sha256": "451b6540c44d00aa2d8e6dbbd444b63b96f9fbb906a31b5d0c4d477dcfb302b3",
+      "collected_at": "2026-11-30T15:37:13.184838+00:00",
+      "byte_count": 1016
+    },
+    {
+      "ticker": "SDA",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=SDA&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/SDA/summary_page1.json",
+      "sha256": "063b5684691ae1e7e17a83cfc03c38b041e4dc3f736d4a0b8c09804f28bacbe5",
+      "collected_at": "2026-11-30T15:37:14.575047+00:00",
+      "byte_count": 65991
+    },
+    {
+      "ticker": "SDA",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=SDA&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/SDA/cashflow_page1.json",
+      "sha256": "54e9f3f1f7e8ab848778a4d4ed4f79082356a5cd4fd61a0ab3674605ff49b4ba",
+      "collected_at": "2026-11-30T15:37:15.401350+00:00",
+      "byte_count": 58621
+    },
+    {
+      "ticker": "AAT",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=AAT",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/AAT/profile.json",
+      "sha256": "ffe8eebb5d210dcdcf0385c24cb35b24686872d2155e0406bb6bedd3c54e059d",
+      "collected_at": "2026-11-30T15:37:16.215987+00:00",
+      "byte_count": 1471
+    },
+    {
+      "ticker": "AAT",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=AAT&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/AAT/summary_page1.json",
+      "sha256": "0775f705bca22abf4a9203433ed52f44b9616a8cb6e145704d11ec3457b6a49d",
+      "collected_at": "2026-11-30T15:37:17.820558+00:00",
+      "byte_count": 49322
+    },
+    {
+      "ticker": "AAT",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=AAT&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/AAT/cashflow_page1.json",
+      "sha256": "4b57aa0627db0468fd52cf180e575bed0675b9dc3d804d772e4129779cdc1845",
+      "collected_at": "2026-11-30T15:37:18.589207+00:00",
+      "byte_count": 57089
+    },
+    {
+      "ticker": "GIL",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=GIL",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/GIL/profile.json",
+      "sha256": "635ed6dfc99f8a5a29b5e42d7396e065aad7ff98b1a99dd9a79bf2d8e45946bc",
+      "collected_at": "2026-11-30T15:37:19.230800+00:00",
+      "byte_count": 1307
+    },
+    {
+      "ticker": "GIL",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=GIL&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/GIL/summary_page1.json",
+      "sha256": "a5199b3d385bbde4fbaadb0071f6993302af6eb5288d5b793019d45856ce83ea",
+      "collected_at": "2026-11-30T15:37:20.528998+00:00",
+      "byte_count": 68084
+    },
+    {
+      "ticker": "GIL",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=GIL&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/GIL/cashflow_page1.json",
+      "sha256": "956a7299dae27003f1264ccb66ff5c08029591cf465653c6decc5f608e5d8df3",
+      "collected_at": "2026-11-30T15:37:21.535367+00:00",
+      "byte_count": 81441
+    },
+    {
+      "ticker": "SHN",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=SHN",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/SHN/profile.json",
+      "sha256": "1cbc34b84042cb77375cd36678fc6fc26a437f623c99e9372e3408a75487b779",
+      "collected_at": "2026-11-30T15:37:22.277411+00:00",
+      "byte_count": 1214
+    },
+    {
+      "ticker": "SHN",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=SHN&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/SHN/summary_page1.json",
+      "sha256": "73f20c3532fa404568a9178782058413fd19c177afa2a14ec3030d2bc12e66d9",
+      "collected_at": "2026-11-30T15:37:23.611317+00:00",
+      "byte_count": 67539
+    },
+    {
+      "ticker": "SHN",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=SHN&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/SHN/cashflow_page1.json",
+      "sha256": "53761a7ba3be82b476976356f7969edf266fc589b56176fa4a356cc79c04c33b",
+      "collected_at": "2026-11-30T15:37:24.584597+00:00",
+      "byte_count": 81645
+    },
+    {
+      "ticker": "VTB",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=VTB",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VTB/profile.json",
+      "sha256": "abae29547d9a28bea2bac6f007f102b10f4a50431645591244e386c0249abd75",
+      "collected_at": "2026-11-30T15:37:25.271042+00:00",
+      "byte_count": 1034
+    },
+    {
+      "ticker": "VTB",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=VTB&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VTB/summary_page1.json",
+      "sha256": "eec41bb30b94435c40ee55a5180f4ad5da42c99499e60bbeaddb3a048b23cfed",
+      "collected_at": "2026-11-30T15:37:26.531229+00:00",
+      "byte_count": 66793
+    },
+    {
+      "ticker": "VTB",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=VTB&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VTB/cashflow_page1.json",
+      "sha256": "784706f18e254ffadc3c11b78e6832a91089fffd44b1e17e60dc45ac0eed6404",
+      "collected_at": "2026-11-30T15:37:27.686394+00:00",
+      "byte_count": 77361
+    },
+    {
+      "ticker": "GKM",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=GKM",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/GKM/profile.json",
+      "sha256": "eef7234e64f4707f08869154d359b4391c66ec36f02c144f2020a29d6028fe50",
+      "collected_at": "2026-11-30T15:37:28.285120+00:00",
+      "byte_count": 963
+    },
+    {
+      "ticker": "GKM",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=GKM&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/GKM/summary_page1.json",
+      "sha256": "c4438dea91376e28e45e1c9c60c5f91c178f9ba50e1c2092d6cb3943d394370b",
+      "collected_at": "2026-11-30T15:37:29.505873+00:00",
+      "byte_count": 66372
+    },
+    {
+      "ticker": "GKM",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=GKM&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/GKM/cashflow_page1.json",
+      "sha256": "e59b70b2a07b957a62abca3e71e057f981b103958c4ff8db123b987dfe3d1a4e",
+      "collected_at": "2026-11-30T15:37:30.543332+00:00",
+      "byte_count": 58652
+    },
+    {
+      "ticker": "AME",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=AME",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/AME/profile.json",
+      "sha256": "9bb6f86a044d18ac35770e43687984af616af8491a1f7c2bd910e60080ae80f7",
+      "collected_at": "2026-11-30T15:37:31.297008+00:00",
+      "byte_count": 1168
+    },
+    {
+      "ticker": "AME",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=AME&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/AME/summary_page1.json",
+      "sha256": "fb49004ddd376bc6fce200fcde48bc807d509b13bc2bb5067b2ffe31e6609a3f",
+      "collected_at": "2026-11-30T15:37:32.562177+00:00",
+      "byte_count": 66119
+    },
+    {
+      "ticker": "AME",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=AME&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/AME/cashflow_page1.json",
+      "sha256": "ec8922f6f500e2f7f3be46a88468ec16af4a9855087bfd2837e7e0e97fac0c6a",
+      "collected_at": "2026-11-30T15:37:33.506039+00:00",
+      "byte_count": 77243
+    },
+    {
+      "ticker": "BNA",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=BNA",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/BNA/profile.json",
+      "sha256": "81162669f043fc2debcb5731344101c4d41432043f2aac02929eb53c881a91a4",
+      "collected_at": "2026-11-30T15:37:34.302260+00:00",
+      "byte_count": 1626
+    },
+    {
+      "ticker": "BNA",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=BNA&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/BNA/summary_page1.json",
+      "sha256": "f037138f54ed4106ae564d45cbf6e9fb13fa1b60e38b3bb5dc86c86561f4db3f",
+      "collected_at": "2026-11-30T15:37:35.560755+00:00",
+      "byte_count": 53308
+    },
+    {
+      "ticker": "BNA",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=BNA&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/BNA/cashflow_page1.json",
+      "sha256": "096b8abfd8c89cd5ede985b6f6c32d7df72ae8018bf9008d344d2fc3ae498d04",
+      "collected_at": "2026-11-30T15:37:36.421802+00:00",
+      "byte_count": 63832
+    },
+    {
+      "ticker": "CDN",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=CDN",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/CDN/profile.json",
+      "sha256": "5beb05bef336a627ea214e0d317b30213475b5758d464a1a45461e9239e62f49",
+      "collected_at": "2026-11-30T15:37:37.319115+00:00",
+      "byte_count": 1080
+    },
+    {
+      "ticker": "CDN",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=CDN&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/CDN/summary_page1.json",
+      "sha256": "88b67053f23caacc29ad52920deb98e9d87727b243a529ddbf44b68c3bcb7ec2",
+      "collected_at": "2026-11-30T15:37:38.610850+00:00",
+      "byte_count": 67536
+    },
+    {
+      "ticker": "CDN",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=CDN&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/CDN/cashflow_page1.json",
+      "sha256": "b934eb8dc39f05344fdefb653eabeee264b1f4e310b64c9fbce3d32e8b438372",
+      "collected_at": "2026-11-30T15:37:39.513013+00:00",
+      "byte_count": 82380
+    },
+    {
+      "ticker": "KLF",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=KLF",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/KLF/profile.json",
+      "sha256": "f3a1943774513a3a561f76e0da536380e08255cd5b6006bc99af399ec726916a",
+      "collected_at": "2026-11-30T15:37:40.551510+00:00",
+      "byte_count": 1048
+    },
+    {
+      "ticker": "KLF",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=KLF&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/KLF/summary_page1.json",
+      "sha256": "91b1e6808db70d5f95cc2782e8a9c066120a20d5fce26efc537eb03abb601ec3",
+      "collected_at": "2026-11-30T15:37:41.606521+00:00",
+      "byte_count": 66951
+    },
+    {
+      "ticker": "KLF",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=KLF&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/KLF/cashflow_page1.json",
+      "sha256": "8ec507a7b5b6fa8413af89bb5be3defe754b3f0acf20f50fd5b88798bc8bca6f",
+      "collected_at": "2026-11-30T15:37:42.620159+00:00",
+      "byte_count": 56597
+    },
+    {
+      "ticker": "API",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=API",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/API/profile.json",
+      "sha256": "8c8c63436cda54c08bdc4332679dc6e88a1e1411f5fc0a9cd082a3af777dcc2e",
+      "collected_at": "2026-11-30T15:37:43.441598+00:00",
+      "byte_count": 1302
+    },
+    {
+      "ticker": "API",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=API&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/API/summary_page1.json",
+      "sha256": "1ef45fd0aa30d70967591663755b08bbe6440c7d2644814cb02b622445c77d65",
+      "collected_at": "2026-11-30T15:37:44.746903+00:00",
+      "byte_count": 67698
+    },
+    {
+      "ticker": "API",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=API&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/API/cashflow_page1.json",
+      "sha256": "49261dd880eddaae0f86c401640e6a839edb944be3b00af836ab622b18ea6ae5",
+      "collected_at": "2026-11-30T15:37:45.715032+00:00",
+      "byte_count": 80959
+    },
+    {
+      "ticker": "BCE",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=BCE",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/BCE/profile.json",
+      "sha256": "00e2e24b1cee28de25718a2119e2b3a3177725528394de4b12ee74b4ce69651f",
+      "collected_at": "2026-11-30T15:37:46.451224+00:00",
+      "byte_count": 946
+    },
+    {
+      "ticker": "BCE",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=BCE&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/BCE/summary_page1.json",
+      "sha256": "58150b04d6e31f3f3e20309485795d4bfde5c1f68e10439b0f1c51dcaa8648e9",
+      "collected_at": "2026-11-30T15:37:47.685384+00:00",
+      "byte_count": 66000
+    },
+    {
+      "ticker": "BCE",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=BCE&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/BCE/cashflow_page1.json",
+      "sha256": "c8d695707764c86027a77cd4ce4c82183a71015af20883744b681d4a9411e192",
+      "collected_at": "2026-11-30T15:37:48.753240+00:00",
+      "byte_count": 80022
+    },
+    {
+      "ticker": "CAN",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=CAN",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/CAN/profile.json",
+      "sha256": "d09d61ad2caba25d3e96092e73dae24dfde8a3fbb0417856c46cc22706468b6a",
+      "collected_at": "2026-11-30T15:37:49.451725+00:00",
+      "byte_count": 1075
+    },
+    {
+      "ticker": "CAN",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=CAN&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/CAN/summary_page1.json",
+      "sha256": "3c66533a11d97f678a954c84e81d8a3a72e51e2eb9749320afa6a2a69504a810",
+      "collected_at": "2026-11-30T15:37:50.683439+00:00",
+      "byte_count": 66358
+    },
+    {
+      "ticker": "CAN",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=CAN&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/CAN/cashflow_page1.json",
+      "sha256": "ce57d0f069a4c32ef75ca56a2bff1c0f89395d2642ac3f8737622029ef7c01ca",
+      "collected_at": "2026-11-30T15:37:51.779475+00:00",
+      "byte_count": 80669
+    },
+    {
+      "ticker": "CET",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=CET",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/CET/profile.json",
+      "sha256": "ee12e97f407d69b83369297190dc80d5e5e1cd1f4903422c5f1ac9bd5812aa95",
+      "collected_at": "2026-11-30T15:37:52.481765+00:00",
+      "byte_count": 1184
+    },
+    {
+      "ticker": "CET",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=CET&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/CET/summary_page1.json",
+      "sha256": "189d1578e167aa400dca76a98e686beed0770dc643805646d511757492b6620f",
+      "collected_at": "2026-11-30T15:37:53.717692+00:00",
+      "byte_count": 64099
+    },
+    {
+      "ticker": "CET",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=CET&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/CET/cashflow_page1.json",
+      "sha256": "3c8712ad577d2a3983e4ba6844cb9deb90d17feae69a75715b3fa4808f8331d2",
+      "collected_at": "2026-11-30T15:37:54.710835+00:00",
+      "byte_count": 78184
+    },
+    {
+      "ticker": "CMC",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=CMC",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/CMC/profile.json",
+      "sha256": "93d1e53e3ba2259af66c528230f7c2d1f04e9c11927d543dbb6e2ada3ab77cfd",
+      "collected_at": "2026-11-30T15:37:55.496682+00:00",
+      "byte_count": 905
+    },
+    {
+      "ticker": "CMC",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=CMC&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/CMC/summary_page1.json",
+      "sha256": "2a7f9dd0f39df6648bab85c67aec894348d40c1abcc6c47a99fd50fe1db4e0c7",
+      "collected_at": "2026-11-30T15:37:56.738866+00:00",
+      "byte_count": 65975
+    },
+    {
+      "ticker": "CMC",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=CMC&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/CMC/cashflow_page1.json",
+      "sha256": "c4d305e8a208b9a3e0381286530918a06e92f7704cf5010775bada757e624b2a",
+      "collected_at": "2026-11-30T15:37:57.691129+00:00",
+      "byte_count": 58582
+    },
+    {
+      "ticker": "FID",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=FID",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/FID/profile.json",
+      "sha256": "2d0fcc8c35907e2cb4b701ff6d21cb24fdee80d7c6300aff224121b9b459eaa3",
+      "collected_at": "2026-11-30T15:37:58.502166+00:00",
+      "byte_count": 1178
+    },
+    {
+      "ticker": "FID",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=FID&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/FID/summary_page1.json",
+      "sha256": "d587597b431f5007030288e49bd2e1912c290b1b84a6ee6f7ac4d879d2d66dd6",
+      "collected_at": "2026-11-30T15:37:59.971324+00:00",
+      "byte_count": 64793
+    },
+    {
+      "ticker": "FID",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=FID&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/FID/cashflow_page1.json",
+      "sha256": "961443e9f95f13a3d205dcb96f8b327a5f5fd0957dfdf735b5b13e152b544968",
+      "collected_at": "2026-11-30T15:38:04.395509+00:00",
+      "byte_count": 76841
+    },
+    {
+      "ticker": "GMA",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=GMA",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/GMA/profile.json",
+      "sha256": "8463cca9715eb13d4fbdf4560406341510df25cc54fe8933dd8d9559915a79d5",
+      "collected_at": "2026-11-30T15:38:04.653722+00:00",
+      "byte_count": 979
+    },
+    {
+      "ticker": "GMA",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=GMA&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/GMA/summary_page1.json",
+      "sha256": "5fe91198ffa255eb0d6424361cb99864c1285845378a72efbd637396c170cbb7",
+      "collected_at": "2026-11-30T15:38:05.778878+00:00",
+      "byte_count": 51034
+    },
+    {
+      "ticker": "GMA",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=GMA&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/GMA/cashflow_page1.json",
+      "sha256": "50d8e2b5ceb86716ece5c39a1d2c1168484279f48a2212e15b68e248b7b7316a",
+      "collected_at": "2026-11-30T15:38:06.695302+00:00",
+      "byte_count": 61161
+    },
+    {
+      "ticker": "HEV",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=HEV",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/HEV/profile.json",
+      "sha256": "6922a567e914dd571bfaf7344d2df9e8ab19dd49940f26fa46637da450fd893a",
+      "collected_at": "2026-11-30T15:38:07.481930+00:00",
+      "byte_count": 1205
+    },
+    {
+      "ticker": "HEV",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=HEV&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/HEV/summary_page1.json",
+      "sha256": "567a7c3dfdddf618ba4d876afadd303193f3f25ff506df5d35ff3125688dfa3a",
+      "collected_at": "2026-11-30T15:38:09.004983+00:00",
+      "byte_count": 64600
+    },
+    {
+      "ticker": "HEV",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=HEV&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/HEV/cashflow_page1.json",
+      "sha256": "dacb9b490b652a96eaaaea260f8ae9edb5e4e37cc0a836868dd84a80c8ab2f7e",
+      "collected_at": "2026-11-30T15:38:11.209398+00:00",
+      "byte_count": 58144
+    },
+    {
+      "ticker": "IDJ",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=IDJ",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/IDJ/profile.json",
+      "sha256": "1085d50cb0f0d4fabe65de422ffe435e98cc5b5b998676a0d0490397841749f6",
+      "collected_at": "2026-11-30T15:38:11.481337+00:00",
+      "byte_count": 1073
+    },
+    {
+      "ticker": "IDJ",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=IDJ&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/IDJ/summary_page1.json",
+      "sha256": "d7dd2e8b4d25e954cf52bc44d3dce48d520aae294e466a2073a2b56a65216d41",
+      "collected_at": "2026-11-30T15:38:13.749794+00:00",
+      "byte_count": 67969
+    },
+    {
+      "ticker": "IDJ",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=IDJ&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/IDJ/cashflow_page1.json",
+      "sha256": "51ff672db2e36657ac3690d58a320000da5f3ebed650709bf19e1f5a711ea459",
+      "collected_at": "2026-11-30T15:38:13.972142+00:00",
+      "byte_count": 80935
+    },
+    {
+      "ticker": "KDM",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=KDM",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/KDM/profile.json",
+      "sha256": "593deabe86e9970f8fae31e619cad797157e107d008dc601078dbcf8510c32e4",
+      "collected_at": "2026-11-30T15:38:15.021282+00:00",
+      "byte_count": 1003
+    },
+    {
+      "ticker": "KDM",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=KDM&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/KDM/summary_page1.json",
+      "sha256": "2abc212dba9937c38f35ff87c0012cb04a34a3b0f24076671cb0c1077ce38ae6",
+      "collected_at": "2026-11-30T15:38:16.851438+00:00",
+      "byte_count": 64138
+    },
+    {
+      "ticker": "KDM",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=KDM&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/KDM/cashflow_page1.json",
+      "sha256": "94dd9d9150e3005323c016e64e192206dd011baf1c454c856afec752fda30895",
+      "collected_at": "2026-11-30T15:38:17.100483+00:00",
+      "byte_count": 57938
+    },
+    {
+      "ticker": "KSD",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=KSD",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/KSD/profile.json",
+      "sha256": "cf557dc1fa7e04661a63037b2f441134f9bf77ce58d497f16a4b951862390ca3",
+      "collected_at": "2026-11-30T15:38:17.916148+00:00",
+      "byte_count": 1205
+    },
+    {
+      "ticker": "KSD",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=KSD&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/KSD/summary_page1.json",
+      "sha256": "09c965e35f0721fa412a75850ac255e15c3feb7f36045fe151435169153e13f1",
+      "collected_at": "2026-11-30T15:38:19.120938+00:00",
+      "byte_count": 65225
+    },
+    {
+      "ticker": "KSD",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=KSD&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/KSD/cashflow_page1.json",
+      "sha256": "4751c4de1c16d6c1a86660267823030a8f126afc5a40cc224e47fd5c21fee6d7",
+      "collected_at": "2026-11-30T15:38:20.124898+00:00",
+      "byte_count": 58323
+    },
+    {
+      "ticker": "LCD",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=LCD",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/LCD/profile.json",
+      "sha256": "4b29094593a91b82c4dd30f953b59929929ee0a5880df73ca9ee9e6623575515",
+      "collected_at": "2026-11-30T15:38:20.929817+00:00",
+      "byte_count": 1104
+    },
+    {
+      "ticker": "LCD",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=LCD&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/LCD/summary_page1.json",
+      "sha256": "8a69f4528c9f3ced32635e165cf9d316ee96ce420b0558dfb1ae888df534a13d",
+      "collected_at": "2026-11-30T15:38:22.230410+00:00",
+      "byte_count": 64861
+    },
+    {
+      "ticker": "LCD",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=LCD&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/LCD/cashflow_page1.json",
+      "sha256": "76a505804685b1161560b7f6d15a5b94fb82904b6a69d62d6681d91d0987d5e3",
+      "collected_at": "2026-11-30T15:38:23.136359+00:00",
+      "byte_count": 58437
+    },
+    {
+      "ticker": "LIG",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=LIG",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/LIG/profile.json",
+      "sha256": "a1e4ad19210a75a58ee4ad054203c7e531cb2114c8046adef31741e436f50204",
+      "collected_at": "2026-11-30T15:38:23.968059+00:00",
+      "byte_count": 1175
+    },
+    {
+      "ticker": "LIG",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=LIG&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/LIG/summary_page1.json",
+      "sha256": "c0973d8ba970b914fa4fac38beb31528a79e38d19cccad5309104b078d8bb7d4",
+      "collected_at": "2026-11-30T15:38:25.136885+00:00",
+      "byte_count": 67907
+    },
+    {
+      "ticker": "LIG",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=LIG&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/LIG/cashflow_page1.json",
+      "sha256": "73964a2a93f3282103a15edfbdf2a91cf9dd760f1357c4d13da0c4aa09721977",
+      "collected_at": "2026-11-30T15:38:26.135383+00:00",
+      "byte_count": 59844
+    },
+    {
+      "ticker": "MIC",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=MIC",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/MIC/profile.json",
+      "sha256": "514a8ee2ed2c80d0cfe7f014cc880a87e871ff0a0c80e95b0c6a716a47e1d37b",
+      "collected_at": "2026-11-30T15:38:26.910631+00:00",
+      "byte_count": 1235
+    },
+    {
+      "ticker": "MIC",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=MIC&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/MIC/summary_page1.json",
+      "sha256": "e680fd5df1e7805dd05061b99753cfda1e929aeecc09bab2bf21c76f705dbe6e",
+      "collected_at": "2026-11-30T15:38:28.275012+00:00",
+      "byte_count": 66035
+    },
+    {
+      "ticker": "MIC",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=MIC&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/MIC/cashflow_page1.json",
+      "sha256": "e36d8dcd8f514c1cc1f26de8127ea68335fa7d7d836e1bb1e0922b77349a06f6",
+      "collected_at": "2026-11-30T15:38:29.492463+00:00",
+      "byte_count": 78655
+    },
+    {
+      "ticker": "OCH",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=OCH",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/OCH/profile.json",
+      "sha256": "8ac75ceebb8767c249217f459034daebf1d6d577717d8604e58d929efabdfbd6",
+      "collected_at": "2026-11-30T15:38:29.945975+00:00",
+      "byte_count": 1111
+    },
+    {
+      "ticker": "OCH",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=OCH&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/OCH/summary_page1.json",
+      "sha256": "206671290fae2344823626232e49f178a41fcbd02a1fc9f44956e8f18f6a060f",
+      "collected_at": "2026-11-30T15:38:31.150732+00:00",
+      "byte_count": 68021
+    },
+    {
+      "ticker": "OCH",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=OCH&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/OCH/cashflow_page1.json",
+      "sha256": "afd06fae7b3b5880a2a59d814411efb8d2c54a0899931137170c38d7c324aa81",
+      "collected_at": "2026-11-30T15:38:32.296186+00:00",
+      "byte_count": 81494
+    },
+    {
+      "ticker": "PEN",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=PEN",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/PEN/profile.json",
+      "sha256": "5f13b179be4c46fa0e1a883aa44a3f96e8ae8496bccd93cb85adab2d3d2a10e5",
+      "collected_at": "2026-11-30T15:38:32.965218+00:00",
+      "byte_count": 1160
+    },
+    {
+      "ticker": "PEN",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=PEN&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/PEN/summary_page1.json",
+      "sha256": "f77b6387da56753a206a8e5d42bba28e3e8d5fe0ea17512c00bd5ac300a40ca6",
+      "collected_at": "2026-11-30T15:38:34.154976+00:00",
+      "byte_count": 66450
+    },
+    {
+      "ticker": "PEN",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=PEN&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/PEN/cashflow_page1.json",
+      "sha256": "e5fb70cdd55f36d579fbecaf9c6fb031f46c369ca4eb8e19b560a0deb6e4d6bb",
+      "collected_at": "2026-11-30T15:38:35.304956+00:00",
+      "byte_count": 80480
+    },
+    {
+      "ticker": "PGT",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=PGT",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/PGT/profile.json",
+      "sha256": "9547bb6abb3b9479e42dd7c1b4e7b0b80b6ad326d8006a89898f4961a08365e4",
+      "collected_at": "2026-11-30T15:38:35.976660+00:00",
+      "byte_count": 1170
+    },
+    {
+      "ticker": "PGT",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=PGT&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/PGT/summary_page1.json",
+      "sha256": "8fbc1ecc52b20b5d5750a0411aad0e278cdf4f0c682b4fa1c544f678733bbf3c",
+      "collected_at": "2026-11-30T15:38:37.260382+00:00",
+      "byte_count": 65673
+    },
+    {
+      "ticker": "PGT",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=PGT&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/PGT/cashflow_page1.json",
+      "sha256": "f02c8e19eed52030962a4a75585a413fe86a9a17a94d259d4509cec80e92fd83",
+      "collected_at": "2026-11-30T15:38:38.091892+00:00",
+      "byte_count": 78814
+    },
+    {
+      "ticker": "PV2",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=PV2",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/PV2/profile.json",
+      "sha256": "d2faa46e982249047e99cb939d2b8cb46d7157ba9e861c5c15693954ee3f8295",
+      "collected_at": "2026-11-30T15:38:38.984952+00:00",
+      "byte_count": 1068
+    },
+    {
+      "ticker": "PV2",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=PV2&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/PV2/summary_page1.json",
+      "sha256": "a2e8387bc9577a9543838bbe59905ebeb219b25d2ff0c2811dc348a3cf348145",
+      "collected_at": "2026-11-30T15:38:40.300565+00:00",
+      "byte_count": 65355
+    },
+    {
+      "ticker": "PV2",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=PV2&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/PV2/cashflow_page1.json",
+      "sha256": "f4276b10a612a898eb38667ea3581eb03b8fd5386f144e49e4bf0a326cbc87fb",
+      "collected_at": "2026-11-30T15:38:41.101709+00:00",
+      "byte_count": 78744
+    },
+    {
+      "ticker": "SRA",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=SRA",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/SRA/profile.json",
+      "sha256": "5bf3f368a6ead0739db0041977610561b3e7d645d92a9f0a0e5aed07e04ab2e8",
+      "collected_at": "2026-11-30T15:38:41.971030+00:00",
+      "byte_count": 1118
+    },
+    {
+      "ticker": "SRA",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=SRA&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/SRA/summary_page1.json",
+      "sha256": "70e0a42f6f6e35a901272a78c5fc36716062d1546483cb6b868bc8cb7074a868",
+      "collected_at": "2026-11-30T15:38:44.405103+00:00",
+      "byte_count": 66359
+    },
+    {
+      "ticker": "SRA",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=SRA&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/SRA/cashflow_page1.json",
+      "sha256": "1baedf9458660241bee820d56b2788c7dc14236c69babc4e2dc5b91b03a2e4f6",
+      "collected_at": "2026-11-30T15:38:44.631143+00:00",
+      "byte_count": 59031
+    },
+    {
+      "ticker": "SSM",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=SSM",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/SSM/profile.json",
+      "sha256": "dea9fa24cb168eed27a72c98bdce74d43d14bad154db95c07eb6f72f2be9411f",
+      "collected_at": "2026-11-30T15:38:45.637892+00:00",
+      "byte_count": 1166
+    },
+    {
+      "ticker": "SSM",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=SSM&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/SSM/summary_page1.json",
+      "sha256": "0a5b21a65e63035154dc92ccc8e2e3a24aa0cf6e59a71ae6d11e0783a782b082",
+      "collected_at": "2026-11-30T15:38:46.671996+00:00",
+      "byte_count": 65697
+    },
+    {
+      "ticker": "SSM",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=SSM&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/SSM/cashflow_page1.json",
+      "sha256": "28f321c0e00ac518953edfae2d7e6d90d34a13e77a2e68dde0a660a54d318b7d",
+      "collected_at": "2026-11-30T15:38:47.620576+00:00",
+      "byte_count": 58476
+    },
+    {
+      "ticker": "SVN",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=SVN",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/SVN/profile.json",
+      "sha256": "8114ead29faa244a4b3adf14dac9d429f6b778f1a3fcda16cad508f39d0c0036",
+      "collected_at": "2026-11-30T15:38:48.454735+00:00",
+      "byte_count": 1120
+    },
+    {
+      "ticker": "SVN",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=SVN&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/SVN/summary_page1.json",
+      "sha256": "3d26483149391ae77f46ba1fa22d555d06651272b20f3537bf771a033f5f05ad",
+      "collected_at": "2026-11-30T15:38:50.046581+00:00",
+      "byte_count": 64420
+    },
+    {
+      "ticker": "SVN",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=SVN&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/SVN/cashflow_page1.json",
+      "sha256": "d5e057d436db39e0003241c17ab826c244bc2dc4bd61db34c74238c70745ba59",
+      "collected_at": "2026-11-30T15:38:50.645295+00:00",
+      "byte_count": 78228
+    },
+    {
+      "ticker": "TSB",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=TSB",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/TSB/profile.json",
+      "sha256": "6711c8e1bf697f2656d4c91bb5fe938ca012d63c0c47b4129c6b7a7aff983fc0",
+      "collected_at": "2026-11-30T15:38:51.463076+00:00",
+      "byte_count": 1021
+    },
+    {
+      "ticker": "TSB",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=TSB&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/TSB/summary_page1.json",
+      "sha256": "fc7347b0105305b345e54b61ac01aeb1cf365150f615057bbb0cd93b72733e8c",
+      "collected_at": "2026-11-30T15:38:52.664817+00:00",
+      "byte_count": 65404
+    },
+    {
+      "ticker": "TSB",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=TSB&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/TSB/cashflow_page1.json",
+      "sha256": "c0846128caca8f34e907628b855ae0982b60702a30be55794b7b421302878338",
+      "collected_at": "2026-11-30T15:38:53.697219+00:00",
+      "byte_count": 79982
+    },
+    {
+      "ticker": "TVC",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=TVC",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/TVC/profile.json",
+      "sha256": "fdbe16eacdb6383277c75d736144f2c8d74415601cf72965ecd066733adec114",
+      "collected_at": "2026-11-30T15:38:55.679197+00:00",
+      "byte_count": 1107
+    },
+    {
+      "ticker": "TVC",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=TVC&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/TVC/summary_page1.json",
+      "sha256": "a0b1d260a1ef501f2a341397bec8af3c278ee6fa4b688c174dff76737ebc3fff",
+      "collected_at": "2026-11-30T15:38:57.000922+00:00",
+      "byte_count": 66978
+    },
+    {
+      "ticker": "TVC",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=TVC&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/TVC/cashflow_page1.json",
+      "sha256": "0b0946f5827deb5b1c76323e72878001a5e6a8ac747599cf879cd390808220a7",
+      "collected_at": "2026-11-30T15:38:57.796405+00:00",
+      "byte_count": 81058
+    },
+    {
+      "ticker": "UNI",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=UNI",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/UNI/profile.json",
+      "sha256": "f7bd9d8efbf7fc33518e4dec7971a11c18f0ad008d93f22f9f2fa3402015ed84",
+      "collected_at": "2026-11-30T15:38:58.544964+00:00",
+      "byte_count": 1047
+    },
+    {
+      "ticker": "UNI",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=UNI&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/UNI/summary_page1.json",
+      "sha256": "1ce7b482d8a4e5ce49c8f134e3fc47a7517c44b832ce7f49044302b05cfa44ea",
+      "collected_at": "2026-11-30T15:38:59.988094+00:00",
+      "byte_count": 64513
+    },
+    {
+      "ticker": "UNI",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=UNI&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/UNI/cashflow_page1.json",
+      "sha256": "31b5e5aea7ec56100ac2d786e2f94f7f759c1d35854af8e7162732a3170715db",
+      "collected_at": "2026-11-30T15:39:00.869108+00:00",
+      "byte_count": 78133
+    },
+    {
+      "ticker": "VE1",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=VE1",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VE1/profile.json",
+      "sha256": "89e9f42e6e63d03b9d9f70aca263a305970270582507dff80592282529bf1335",
+      "collected_at": "2026-11-30T15:39:01.568890+00:00",
+      "byte_count": 1146
+    },
+    {
+      "ticker": "VE1",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=VE1&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VE1/summary_page1.json",
+      "sha256": "cf1e964427b2f5f66b4c0dacd7708d60db1d1ab4a7d10ffbd9509b288a98fb51",
+      "collected_at": "2026-11-30T15:39:02.821038+00:00",
+      "byte_count": 64731
+    },
+    {
+      "ticker": "VE1",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=VE1&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VE1/cashflow_page1.json",
+      "sha256": "eebaff01d4e156c8445603d4ea11225f4de155ba5b665c6da13f46bfd04ce5a3",
+      "collected_at": "2026-11-30T15:39:03.780965+00:00",
+      "byte_count": 57927
+    },
+    {
+      "ticker": "VE3",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=VE3",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VE3/profile.json",
+      "sha256": "4b8a15b8a39c72652db5855ee26857bcf949f71c354d02b0a4261718061d9de6",
+      "collected_at": "2026-11-30T15:39:04.584099+00:00",
+      "byte_count": 1154
+    },
+    {
+      "ticker": "VE3",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=VE3&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VE3/summary_page1.json",
+      "sha256": "f40e806cf2d4772aa1f9aee57a14651c52df5f234ff3d5958aa3775393c351ed",
+      "collected_at": "2026-11-30T15:39:05.792584+00:00",
+      "byte_count": 65560
+    },
+    {
+      "ticker": "VE3",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=VE3&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VE3/cashflow_page1.json",
+      "sha256": "2697387fb86d44445a8f4cacab59bc5de9cf75e80998f523c29f312b7aab22b5",
+      "collected_at": "2026-11-30T15:39:06.805724+00:00",
+      "byte_count": 58375
+    },
+    {
+      "ticker": "VE4",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=VE4",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VE4/profile.json",
+      "sha256": "c3353ece6bba1e5384d8e7ef3cd80b1ae085231755a972590ce2cb45e9295d14",
+      "collected_at": "2026-11-30T15:39:07.561337+00:00",
+      "byte_count": 1190
+    },
+    {
+      "ticker": "VE4",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=VE4&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VE4/summary_page1.json",
+      "sha256": "67725bc8455ffe3db123452f822f43729c268577a9dee63ec40d2dbc540268a3",
+      "collected_at": "2026-11-30T15:39:08.850913+00:00",
+      "byte_count": 65238
+    },
+    {
+      "ticker": "VE4",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=VE4&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VE4/cashflow_page1.json",
+      "sha256": "32a67c697e28f104cfc664d1f0d73282c00037ed5b7e1dc247b1a678dd896790",
+      "collected_at": "2026-11-30T15:39:09.848890+00:00",
+      "byte_count": 58483
+    },
+    {
+      "ticker": "VMC",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=VMC",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VMC/profile.json",
+      "sha256": "fd0cd6b73191c2d12a7e56d499566539d0657670448f79b1471e4ed47725239f",
+      "collected_at": "2026-11-30T15:39:10.575594+00:00",
+      "byte_count": 1148
+    },
+    {
+      "ticker": "VMC",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=VMC&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VMC/summary_page1.json",
+      "sha256": "9396debbd79c58f67ff6a3570d586a72f538cc3d811a844efa3b8bd5d08198cc",
+      "collected_at": "2026-11-30T15:39:11.855127+00:00",
+      "byte_count": 67094
+    },
+    {
+      "ticker": "VMC",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=VMC&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VMC/cashflow_page1.json",
+      "sha256": "0056495aed139536fc6acf65f4c3a0362a235d77532473b72be6972af958ab1b",
+      "collected_at": "2026-11-30T15:39:12.775750+00:00",
+      "byte_count": 80620
+    },
+    {
+      "ticker": "VTC",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=VTC",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VTC/profile.json",
+      "sha256": "1c233143897ac4c5e31944c0c59bc37896582bd88aa98831b6313fd7e9f6ed50",
+      "collected_at": "2026-11-30T15:39:13.618683+00:00",
+      "byte_count": 1158
+    },
+    {
+      "ticker": "VTC",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=VTC&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VTC/summary_page1.json",
+      "sha256": "d11780f147b4d3b5b1ba5b2484f7aa6a4d8b713843bbd7109d5f3f990811ab37",
+      "collected_at": "2026-11-30T15:39:14.826455+00:00",
+      "byte_count": 66533
+    },
+    {
+      "ticker": "VTC",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=VTC&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VTC/cashflow_page1.json",
+      "sha256": "819b37326784451bbe8cece353a031e2247b4cdafbd3b89a0d7f2fa9e96cadbd",
+      "collected_at": "2026-11-30T15:39:15.838778+00:00",
+      "byte_count": 81339
+    },
+    {
+      "ticker": "CAR",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=CAR",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/CAR/profile.json",
+      "sha256": "86f4f373312a7b59f7b2c2e486d9c16fb46655959269122559b5cee26c1e268f",
+      "collected_at": "2026-11-30T15:39:16.633303+00:00",
+      "byte_count": 1301
+    },
+    {
+      "ticker": "CAR",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=CAR&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/CAR/summary_page1.json",
+      "sha256": "c2733b1c46142242bc9a1bed3c164e5792a03d8b9d98ad45bca05099e5e09d9f",
+      "collected_at": "2026-11-30T15:39:17.814836+00:00",
+      "byte_count": 21064
+    },
+    {
+      "ticker": "CAR",
+      "resource": "summary_page2",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=CAR&pageIndex=2&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/CAR/summary_page2.json",
+      "sha256": "9756fa77eb4646e2a6932c70f18dac0f5bc4fb2475ebbabeef6b03ebf6d7eb44",
+      "collected_at": "2026-11-30T15:39:19.161083+00:00",
+      "byte_count": 3857
+    },
+    {
+      "ticker": "CAR",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=CAR&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/CAR/cashflow_page1.json",
+      "sha256": "8149c561aa93b8a9f1861714d9f789ba2be56e08ec4fc503c8e46ca8af28f8d0",
+      "collected_at": "2026-11-30T15:39:19.912533+00:00",
+      "byte_count": 20262
+    },
+    {
+      "ticker": "CAR",
+      "resource": "cashflow_page2",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=CAR&pageIndex=2&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/CAR/cashflow_page2.json",
+      "sha256": "0cb7c6c00c5912e8b72d85548459193186590acc1c69918615f5b5d67eb55fe0",
+      "collected_at": "2026-11-30T15:39:20.662514+00:00",
+      "byte_count": 213
+    },
+    {
+      "ticker": "ITD",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=ITD",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/ITD/profile.json",
+      "sha256": "be2fe1ce248a1519923947d994c1bf5d1721e1bafc614624793b3332ebacd1c7",
+      "collected_at": "2026-11-30T15:39:21.847743+00:00",
+      "byte_count": 1182
+    },
+    {
+      "ticker": "ITD",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=ITD&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/ITD/summary_page1.json",
+      "sha256": "3b593427e60cf52b2752c5bd53ecd44f8c2a72b4d7a6b8a111a78d2dbd0ae2de",
+      "collected_at": "2026-11-30T15:39:22.851058+00:00",
+      "byte_count": 67095
+    },
+    {
+      "ticker": "ITD",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=ITD&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/ITD/cashflow_page1.json",
+      "sha256": "6c2254e2e409c4636f480db610a2773e7bcf2231d8605f9e7f63621cd00a70e0",
+      "collected_at": "2026-11-30T15:39:23.990442+00:00",
+      "byte_count": 81586
+    },
+    {
+      "ticker": "NRC",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=NRC",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/NRC/profile.json",
+      "sha256": "99278ad00f13d65696630967bd26c7475c53b323fd5fcae182f85f98ae448773",
+      "collected_at": "2026-11-30T15:39:24.667889+00:00",
+      "byte_count": 1589
+    },
+    {
+      "ticker": "NRC",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=NRC&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/NRC/summary_page1.json",
+      "sha256": "fb6cc69aa9069fa06f378e262580d62b208a898178096f9467dd829b5ea30baf",
+      "collected_at": "2026-11-30T15:39:26.317745+00:00",
+      "byte_count": 67022
+    },
+    {
+      "ticker": "NRC",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=NRC&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/NRC/cashflow_page1.json",
+      "sha256": "b607532da119652e900b64af2c99ab7259957cd1a1676796bc93e7cfad8ef4da",
+      "collected_at": "2026-11-30T15:39:27.007739+00:00",
+      "byte_count": 79770
+    },
+    {
+      "ticker": "ABS",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=ABS",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/ABS/profile.json",
+      "sha256": "4d68577df80f737c6a59c62a0503fd2d256d76ab2877b3ea6e5a59bdeae1bee9",
+      "collected_at": "2026-11-30T15:39:27.693090+00:00",
+      "byte_count": 1355
+    },
+    {
+      "ticker": "ABS",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=ABS&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/ABS/summary_page1.json",
+      "sha256": "ef414995a6e33eb3a6675e1250b95766e62cfb8d70aa6f03b1ff71449c4e9984",
+      "collected_at": "2026-11-30T15:39:29.139292+00:00",
+      "byte_count": 66333
+    },
+    {
+      "ticker": "ABS",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=ABS&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/ABS/cashflow_page1.json",
+      "sha256": "f556ce952035fda5244538b3fa5458c9b22d485e5f00692c77be756e043915d7",
+      "collected_at": "2026-11-30T15:39:29.911166+00:00",
+      "byte_count": 57732
+    },
+    {
+      "ticker": "AMV",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=AMV",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/AMV/profile.json",
+      "sha256": "e94515d3f68e725515c17625e2f8f880064d9cbceef7b5f0a92c214ff1d71c79",
+      "collected_at": "2026-11-30T15:39:30.692123+00:00",
+      "byte_count": 1193
+    },
+    {
+      "ticker": "AMV",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=AMV&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/AMV/summary_page1.json",
+      "sha256": "b4afe1359a1c6273ea347d725e73eb4747b5e30131226459f5d7e3a601f68cfd",
+      "collected_at": "2026-11-30T15:39:31.879661+00:00",
+      "byte_count": 67089
+    },
+    {
+      "ticker": "AMV",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=AMV&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/AMV/cashflow_page1.json",
+      "sha256": "04567626495ac9b76ffde4ae91aa5745f85f4d0a7822bb8ef201a08a019cb0e3",
+      "collected_at": "2026-11-30T15:39:33.000804+00:00",
+      "byte_count": 79355
+    },
+    {
+      "ticker": "BCC",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=BCC",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/BCC/profile.json",
+      "sha256": "be1c3cf7ab174a509edfbda19640ce652949b12ddc8c025d5fe78502819345e9",
+      "collected_at": "2026-11-30T15:39:33.912447+00:00",
+      "byte_count": 934
+    },
+    {
+      "ticker": "BCC",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=BCC&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/BCC/summary_page1.json",
+      "sha256": "c5a653c0028e966aed78a84dff2f7500d3dad43ee429ba6f4dcde840617e2af0",
+      "collected_at": "2026-11-30T15:39:34.975247+00:00",
+      "byte_count": 67387
+    },
+    {
+      "ticker": "BCC",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=BCC&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/BCC/cashflow_page1.json",
+      "sha256": "16ce7b352b66e1210e67fbbfc83f994d34c43b888933205622166256be516265",
+      "collected_at": "2026-11-30T15:39:36.054959+00:00",
+      "byte_count": 81214
+    },
+    {
+      "ticker": "BTS",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=BTS",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/BTS/profile.json",
+      "sha256": "05a55788654c1ba1d496c5ea294888027d5ff0f5e8f8f83372a93bbdd2aa37e0",
+      "collected_at": "2026-11-30T15:39:36.735672+00:00",
+      "byte_count": 956
+    },
+    {
+      "ticker": "BTS",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=BTS&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/BTS/summary_page1.json",
+      "sha256": "e5b6382160093118ec33781a11e06830b1d09c4b2b89ce82512e173924d14722",
+      "collected_at": "2026-11-30T15:39:38.110175+00:00",
+      "byte_count": 66728
+    },
+    {
+      "ticker": "BTS",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=BTS&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/BTS/cashflow_page1.json",
+      "sha256": "7e95ce57e10cae80b8b6510c39468a33444048c2d4274c66c94dc0cefd4733a7",
+      "collected_at": "2026-11-30T15:39:38.990541+00:00",
+      "byte_count": 80729
+    },
+    {
+      "ticker": "CIG",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=CIG",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/CIG/profile.json",
+      "sha256": "d7df68014f767a9460e7bbce4e1b14ea4695d80d1bace097472f7dbba828161e",
+      "collected_at": "2026-11-30T15:39:39.741594+00:00",
+      "byte_count": 832
+    },
+    {
+      "ticker": "CIG",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=CIG&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/CIG/summary_page1.json",
+      "sha256": "4851a1592cdeaccecfe5e75265339c1be2e65a0898492c12eeefd6a467d6f9bb",
+      "collected_at": "2026-11-30T15:39:40.967712+00:00",
+      "byte_count": 66382
+    },
+    {
+      "ticker": "CIG",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=CIG&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/CIG/cashflow_page1.json",
+      "sha256": "21eff30a851ace6d2b0098b9842c35bd26f7ba424d13ea4db4974395baf37c94",
+      "collected_at": "2026-11-30T15:39:41.921354+00:00",
+      "byte_count": 77925
+    },
+    {
+      "ticker": "CX8",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=CX8",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/CX8/profile.json",
+      "sha256": "5386a5b5da876798cbf730a358eb8e9354eedb0b4ef364b2f4d5ec1b660285bc",
+      "collected_at": "2026-11-30T15:39:42.759326+00:00",
+      "byte_count": 1214
+    },
+    {
+      "ticker": "CX8",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=CX8&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/CX8/summary_page1.json",
+      "sha256": "e4736b5f71be75e273682fedae60a790b9620b9dec1e5e267471771f3966563f",
+      "collected_at": "2026-11-30T15:39:43.968962+00:00",
+      "byte_count": 64730
+    },
+    {
+      "ticker": "CX8",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=CX8&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/CX8/cashflow_page1.json",
+      "sha256": "53f8aa35063c398245fafae005cafde095fdc33017126e285a20fcb1b5012e09",
+      "collected_at": "2026-11-30T15:39:44.960347+00:00",
+      "byte_count": 58419
+    },
+    {
+      "ticker": "DAE",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=DAE",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/DAE/profile.json",
+      "sha256": "8fbc97febf5f1c6199368f904fae6a1692fda1ece53375920e85dfaf581f1420",
+      "collected_at": "2026-11-30T15:39:45.950600+00:00",
+      "byte_count": 1085
+    },
+    {
+      "ticker": "DAE",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=DAE&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/DAE/summary_page1.json",
+      "sha256": "a00d5499b56b2042e8acebe8e1f3e4e9334229ad4db9fcb20efeb8627fdb1dbe",
+      "collected_at": "2026-11-30T15:39:47.035267+00:00",
+      "byte_count": 65490
+    },
+    {
+      "ticker": "DAE",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=DAE&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/DAE/cashflow_page1.json",
+      "sha256": "73aca03bd51851e9e51438018485890b5e6a2ccd4e0b80273383eccf3a357c9f",
+      "collected_at": "2026-11-30T15:39:47.983537+00:00",
+      "byte_count": 58423
+    },
+    {
+      "ticker": "DGC",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=DGC",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/DGC/profile.json",
+      "sha256": "dc9a7c15e8016de87d3a8fb8d5bbc73c1310087caf0f341f97cbc9d3cacfb02b",
+      "collected_at": "2026-11-30T15:39:48.796322+00:00",
+      "byte_count": 1051
+    },
+    {
+      "ticker": "DGC",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=DGC&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/DGC/summary_page1.json",
+      "sha256": "5acae45b69d89afbc2a6e9432e1a3007eaff286af55f9127673af8878577f9c5",
+      "collected_at": "2026-11-30T15:39:50.121047+00:00",
+      "byte_count": 68179
+    },
+    {
+      "ticker": "DGC",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=DGC&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/DGC/cashflow_page1.json",
+      "sha256": "3c28c66c22d267486646376eca41242b1390ba1f78d97596fca51615bf9ee717",
+      "collected_at": "2026-11-30T15:39:51.084019+00:00",
+      "byte_count": 82051
+    },
+    {
+      "ticker": "DLG",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=DLG",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/DLG/profile.json",
+      "sha256": "a9219d3c4258442b2467ef6844eb9419fb863126a5f655d3c9301ca8c2d3bb6b",
+      "collected_at": "2026-11-30T15:39:51.810978+00:00",
+      "byte_count": 1118
+    },
+    {
+      "ticker": "DLG",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=DLG&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/DLG/summary_page1.json",
+      "sha256": "4d9de19bdbb638951e7328d3e3e101ca70aa1fcc52aa9d1c6f7e645f8da014be",
+      "collected_at": "2026-11-30T15:39:53.102725+00:00",
+      "byte_count": 68599
+    },
+    {
+      "ticker": "DLG",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=DLG&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/DLG/cashflow_page1.json",
+      "sha256": "88c3470188027e5058720cc81dcf9f711e8028db0e08d0942cae2177dc96a516",
+      "collected_at": "2026-11-30T15:39:54.221309+00:00",
+      "byte_count": 82206
+    },
+    {
+      "ticker": "DRH",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=DRH",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/DRH/profile.json",
+      "sha256": "f1fd26483bc163080c315657613b3b7d0fe735d68ceb43f277eb53bff616c236",
+      "collected_at": "2026-11-30T15:39:54.834713+00:00",
+      "byte_count": 916
+    },
+    {
+      "ticker": "DRH",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=DRH&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/DRH/summary_page1.json",
+      "sha256": "b066755776554ea75ce5a6fac25d45c896980e4887b7d7b1539b5e5bb4732fd5",
+      "collected_at": "2026-11-30T15:39:56.279958+00:00",
+      "byte_count": 67524
+    },
+    {
+      "ticker": "DRH",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=DRH&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/DRH/cashflow_page1.json",
+      "sha256": "17cdd374d81c033bc8d25412baf876e921521069bea63e6704840d9728100461",
+      "collected_at": "2026-11-30T15:39:57.150069+00:00",
+      "byte_count": 78099
+    },
+    {
+      "ticker": "DS3",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=DS3",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/DS3/profile.json",
+      "sha256": "f08c6200f5b36e8bbb0f6741b4337ba98f962d69eb571e3176728573a271cd50",
+      "collected_at": "2026-11-30T15:39:57.847470+00:00",
+      "byte_count": 869
+    },
+    {
+      "ticker": "DS3",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=DS3&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/DS3/summary_page1.json",
+      "sha256": "6b5e7b85cd2c3ebf0ffe0668a95725c195bf898df57fcd2b5c65f6fea3342c78",
+      "collected_at": "2026-11-30T15:39:59.584714+00:00",
+      "byte_count": 65270
+    },
+    {
+      "ticker": "DS3",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=DS3&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/DS3/cashflow_page1.json",
+      "sha256": "a3f14e5619eac608e265a926bb2ff787c8ed293d3df49a89ee419fb748178e6c",
+      "collected_at": "2026-11-30T15:40:00.051483+00:00",
+      "byte_count": 58374
+    },
+    {
+      "ticker": "DTL",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=DTL",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/DTL/profile.json",
+      "sha256": "c4dd7334d3e8ad4729fa4970733a1bf10b40326a61173a2dad405a9e6ae1a6da",
+      "collected_at": "2026-11-30T15:40:01.058636+00:00",
+      "byte_count": 872
+    },
+    {
+      "ticker": "DTL",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=DTL&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/DTL/summary_page1.json",
+      "sha256": "12fcd45c3cb52bcbdd9f2e2e20a1abc583f69124c5ae98bf6df0b789c01d420c",
+      "collected_at": "2026-11-30T15:40:02.117993+00:00",
+      "byte_count": 66965
+    },
+    {
+      "ticker": "DTL",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=DTL&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/DTL/cashflow_page1.json",
+      "sha256": "b29737082bb9b2e7d6bb1fc616bfc52729e2c2b3dcaaa1fb3a42d98c641b7031",
+      "collected_at": "2026-11-30T15:40:03.117643+00:00",
+      "byte_count": 80597
+    },
+    {
+      "ticker": "DVM",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=DVM",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/DVM/profile.json",
+      "sha256": "f22b6581c7a071edb0142e740ebeeba17fe559a894de557e478431f92776f282",
+      "collected_at": "2026-11-30T15:40:03.895522+00:00",
+      "byte_count": 878
+    },
+    {
+      "ticker": "DVM",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=DVM&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/DVM/summary_page1.json",
+      "sha256": "917b8c7e9cfed9c8e3d57fd94001f981fac2d070d85cc674dbf6706ce8466e42",
+      "collected_at": "2026-11-30T15:40:05.114903+00:00",
+      "byte_count": 39359
+    },
+    {
+      "ticker": "DVM",
+      "resource": "summary_page2",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=DVM&pageIndex=2&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/DVM/summary_page2.json",
+      "sha256": "f49410298b71e848d803228aa18bf05283fde4ca8193da476285f1764e53472e",
+      "collected_at": "2026-11-30T15:40:06.120961+00:00",
+      "byte_count": 3858
+    },
+    {
+      "ticker": "DVM",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=DVM&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/DVM/cashflow_page1.json",
+      "sha256": "ec3ae56b7dadee9d70eb3efaa2bdf39e44692da9a5fccd18f8b430bd9dc32c3f",
+      "collected_at": "2026-11-30T15:40:07.131542+00:00",
+      "byte_count": 35977
+    },
+    {
+      "ticker": "DVM",
+      "resource": "cashflow_page2",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=DVM&pageIndex=2&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/DVM/cashflow_page2.json",
+      "sha256": "859ce6e098867727afafe00795c92e3ee57f0d0ba4c456ffb96e49ae908e28bb",
+      "collected_at": "2026-11-30T15:40:07.922628+00:00",
+      "byte_count": 214
+    },
+    {
+      "ticker": "DXV",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=DXV",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/DXV/profile.json",
+      "sha256": "b552e2625f5625d15a35dc7d53c81a53ae950998dd7d17e32cdbb65f34b0cb8e",
+      "collected_at": "2026-11-30T15:40:09.104867+00:00",
+      "byte_count": 1004
+    },
+    {
+      "ticker": "DXV",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=DXV&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/DXV/summary_page1.json",
+      "sha256": "dd619ed164cf05a6dc55136db5908084981cc20562836e6bbaa35d7fc45364ff",
+      "collected_at": "2026-11-30T15:40:10.267243+00:00",
+      "byte_count": 65258
+    },
+    {
+      "ticker": "DXV",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=DXV&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/DXV/cashflow_page1.json",
+      "sha256": "30fcf71a87788e11aef00dace6ca09cf884091e54f2603ca77a81ac4fccd90d0",
+      "collected_at": "2026-11-30T15:40:11.158414+00:00",
+      "byte_count": 77992
+    },
+    {
+      "ticker": "ECI",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=ECI",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/ECI/profile.json",
+      "sha256": "d104dca13ab6c685b1dbab927f09dd6e9197f65d3a548081cebec11fffdc34b5",
+      "collected_at": "2026-11-30T15:40:11.926816+00:00",
+      "byte_count": 1120
+    },
+    {
+      "ticker": "ECI",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=ECI&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/ECI/summary_page1.json",
+      "sha256": "38a0acf4e9401151bf0e8c685da2f258c2a21066f2e8fda48af755619b136397",
+      "collected_at": "2026-11-30T15:40:13.268675+00:00",
+      "byte_count": 65210
+    },
+    {
+      "ticker": "ECI",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=ECI&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/ECI/cashflow_page1.json",
+      "sha256": "1b07f3aa09ecb9ea78352647b759398f7985e08ffca43d1dcc7baa538b9373d8",
+      "collected_at": "2026-11-30T15:40:14.210921+00:00",
+      "byte_count": 79194
+    },
+    {
+      "ticker": "HAS",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=HAS",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/HAS/profile.json",
+      "sha256": "3600952036b70e98361dc40bb734f5da934240ecf561600be0ba91a4e6fed441",
+      "collected_at": "2026-11-30T15:40:14.929115+00:00",
+      "byte_count": 1086
+    },
+    {
+      "ticker": "HAS",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=HAS&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/HAS/summary_page1.json",
+      "sha256": "0d9bca5a425c9112da34f6d79f87ab3418f6b007b42185d9e57608b7e43b5aa8",
+      "collected_at": "2026-11-30T15:40:16.220276+00:00",
+      "byte_count": 66267
+    },
+    {
+      "ticker": "HAS",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=HAS&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/HAS/cashflow_page1.json",
+      "sha256": "a1e7eace22e9a140996fbb111392acd421d962a2749baa76b7698f0a9ad67552",
+      "collected_at": "2026-11-30T15:40:17.097301+00:00",
+      "byte_count": 79763
+    },
+    {
+      "ticker": "HCT",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=HCT",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/HCT/profile.json",
+      "sha256": "dae65f004129473e66b913d7470b9b923ce8f9affce67aeb2c1e09bc8f7b478b",
+      "collected_at": "2026-11-30T15:40:17.915885+00:00",
+      "byte_count": 1052
+    },
+    {
+      "ticker": "HCT",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=HCT&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/HCT/summary_page1.json",
+      "sha256": "413f495cd312ea55c660a4fc763bf84987435e67d2f971ca0ff3b51d36601533",
+      "collected_at": "2026-11-30T15:40:19.161935+00:00",
+      "byte_count": 64932
+    },
+    {
+      "ticker": "HCT",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=HCT&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/HCT/cashflow_page1.json",
+      "sha256": "5bf3bc55cc47ebe77d97b8f8974f2c2dd2b4e28bf6e67c8c04921c86f8c9c0c1",
+      "collected_at": "2026-11-30T15:40:20.261894+00:00",
+      "byte_count": 78297
+    },
+    {
+      "ticker": "HID",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=HID",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/HID/profile.json",
+      "sha256": "710a4e630837d88f088bf98daa5ee0c05eb9c488ff60e49c1827097cbb33db72",
+      "collected_at": "2026-11-30T15:40:21.139121+00:00",
+      "byte_count": 862
+    },
+    {
+      "ticker": "HID",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=HID&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/HID/summary_page1.json",
+      "sha256": "b60df51b15faa19a365ef58206a55a67271700c1cf823d503c77cc16d949dcdb",
+      "collected_at": "2026-11-30T15:40:22.163343+00:00",
+      "byte_count": 67117
+    },
+    {
+      "ticker": "HID",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=HID&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/HID/cashflow_page1.json",
+      "sha256": "f39f4fcd2cf8d2659e6e9f03590461d68976f39636185e33cf4f675c8378c7c6",
+      "collected_at": "2026-11-30T15:40:23.159803+00:00",
+      "byte_count": 80631
+    },
+    {
+      "ticker": "HOM",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=HOM",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/HOM/profile.json",
+      "sha256": "52e7cff1a9661a7c4d39c5c8624adf351822882f73e24b126f9883e89e23f25a",
+      "collected_at": "2026-11-30T15:40:24.004920+00:00",
+      "byte_count": 1167
+    },
+    {
+      "ticker": "HOM",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=HOM&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/HOM/summary_page1.json",
+      "sha256": "cd32d990681154625f7fd87143bcf4f63e69afb40751af54a6340bd4ee52f265",
+      "collected_at": "2026-11-30T15:40:25.187117+00:00",
+      "byte_count": 66693
+    },
+    {
+      "ticker": "HOM",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=HOM&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/HOM/cashflow_page1.json",
+      "sha256": "f71f7f42b03b8e8d5b85b06465416cfcb775039edd7520581b7f8291b4b22688",
+      "collected_at": "2026-11-30T15:40:26.220440+00:00",
+      "byte_count": 80533
+    },
+    {
+      "ticker": "HVN",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=HVN",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/HVN/profile.json",
+      "sha256": "d4435be80d9948d485d0a37db6c167c674e64e2154b8c24e9f614f311a255785",
+      "collected_at": "2026-11-30T15:40:27.003436+00:00",
+      "byte_count": 1123
+    },
+    {
+      "ticker": "HVN",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=HVN&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/HVN/summary_page1.json",
+      "sha256": "900d9d86981e3a30c2414e4de1422dd58515f686888ff12a1eea0799333ed07a",
+      "collected_at": "2026-11-30T15:40:28.338740+00:00",
+      "byte_count": 69777
+    },
+    {
+      "ticker": "HVN",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=HVN&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/HVN/cashflow_page1.json",
+      "sha256": "f5cfe63f51f2db001223edaca47f32e89b50cd7fcb002678304184d8ff4e7ffa",
+      "collected_at": "2026-11-30T15:40:29.174896+00:00",
+      "byte_count": 83930
+    },
+    {
+      "ticker": "JVC",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=JVC",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/JVC/profile.json",
+      "sha256": "d4c35502bd7150278befea22d4afbc163830fcd57d7ca8ee4a0fd3a17af4c032",
+      "collected_at": "2026-11-30T15:40:29.995019+00:00",
+      "byte_count": 1018
+    },
+    {
+      "ticker": "JVC",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=JVC&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/JVC/summary_page1.json",
+      "sha256": "ca22d145acc729f05a4fd9a856a0b52bf56a7920509dab4379e65baffbeeca54",
+      "collected_at": "2026-11-30T15:40:31.272908+00:00",
+      "byte_count": 67042
+    },
+    {
+      "ticker": "JVC",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=JVC&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/JVC/cashflow_page1.json",
+      "sha256": "fdb72acb410be1e79dd682a495b2c4dd73608ddde7c6f02c8fe65127587c5108",
+      "collected_at": "2026-11-30T15:40:32.220178+00:00",
+      "byte_count": 80510
+    },
+    {
+      "ticker": "LDG",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=LDG",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/LDG/profile.json",
+      "sha256": "3bc6260478073baf302ca8f14ad9afd9b76f9075a03f2360d8114de45e57db54",
+      "collected_at": "2026-11-30T15:40:33.018312+00:00",
+      "byte_count": 1041
+    },
+    {
+      "ticker": "LDG",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=LDG&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/LDG/summary_page1.json",
+      "sha256": "da6bf2746c7815826ca047a8a39cf2f29780f9a9dc84e91d1387d6bf2fa2e819",
+      "collected_at": "2026-11-30T15:40:34.209093+00:00",
+      "byte_count": 67097
+    },
+    {
+      "ticker": "LDG",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=LDG&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/LDG/cashflow_page1.json",
+      "sha256": "40e3c00f677f4353a035783eba600d3e93ece89f13fcb5ef04d31f4ddf703471",
+      "collected_at": "2026-11-30T15:40:35.219005+00:00",
+      "byte_count": 80228
+    },
+    {
+      "ticker": "LDP",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=LDP",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/LDP/profile.json",
+      "sha256": "5dc2f6d63983d5f30436db846e26253eea671c7ca30b36c0114099e4b62cf6d1",
+      "collected_at": "2026-11-30T15:40:37.208818+00:00",
+      "byte_count": 964
+    },
+    {
+      "ticker": "LDP",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=LDP&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/LDP/summary_page1.json",
+      "sha256": "4d732ab697a679eb2352bb65376f4babbf5d1a8a3ef7d1ea99648b4dc754bacc",
+      "collected_at": "2026-11-30T15:40:38.289076+00:00",
+      "byte_count": 66375
+    },
+    {
+      "ticker": "LDP",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=LDP&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/LDP/cashflow_page1.json",
+      "sha256": "5bd861041392886d05342073741e37f96505788d2b0aa1b3f5608b25d8a45dea",
+      "collected_at": "2026-11-30T15:40:39.202718+00:00",
+      "byte_count": 79799
+    },
+    {
+      "ticker": "MED",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=MED",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/MED/profile.json",
+      "sha256": "58eb0291bbfbc2c11704f0ddba07566234b0a301c2688896e37cc89ff637b2ab",
+      "collected_at": "2026-11-30T15:40:40.077741+00:00",
+      "byte_count": 1095
+    },
+    {
+      "ticker": "MED",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=MED&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/MED/summary_page1.json",
+      "sha256": "7cf5e5b0d065c634e9d3c0bfea0addc9ca4990b5362b158a40b84c0741b9b40e",
+      "collected_at": "2026-11-30T15:40:41.298902+00:00",
+      "byte_count": 56560
+    },
+    {
+      "ticker": "MED",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=MED&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/MED/cashflow_page1.json",
+      "sha256": "569d9618530e4e87ffb9d16eec81dfd06864d1f1edca6b9615ab04fe229800f0",
+      "collected_at": "2026-11-30T15:40:42.329237+00:00",
+      "byte_count": 68708
+    },
+    {
+      "ticker": "NBP",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=NBP",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/NBP/profile.json",
+      "sha256": "e8b790f821c5a965da0b91efe52bf52e0458ee7127abcaffe8774fda628376a9",
+      "collected_at": "2026-11-30T15:40:43.095009+00:00",
+      "byte_count": 921
+    },
+    {
+      "ticker": "NBP",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=NBP&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/NBP/summary_page1.json",
+      "sha256": "5255afb644dc255876dcc221042699ba48a5b021e9213f7b8ccba64ffb35be5e",
+      "collected_at": "2026-11-30T15:40:44.329086+00:00",
+      "byte_count": 65454
+    },
+    {
+      "ticker": "NBP",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=NBP&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/NBP/cashflow_page1.json",
+      "sha256": "42fec0dc1fdb9ecc6b069400e56620b0429aa4ca92938afd21a087e02287a81b",
+      "collected_at": "2026-11-30T15:40:45.328563+00:00",
+      "byte_count": 79518
+    },
+    {
+      "ticker": "NVT",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=NVT",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/NVT/profile.json",
+      "sha256": "e2fb46e39acd3657fdc8994c60c6e4373af593a6beb6d193f033728c3e31b220",
+      "collected_at": "2026-11-30T15:40:46.104708+00:00",
+      "byte_count": 1087
+    },
+    {
+      "ticker": "NVT",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=NVT&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/NVT/summary_page1.json",
+      "sha256": "fd663fd441d2dba2d4673a58a7eb68e06f35ff5aaaad8d3df4b930d53f498a78",
+      "collected_at": "2026-11-30T15:40:47.484913+00:00",
+      "byte_count": 67404
+    },
+    {
+      "ticker": "NVT",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=NVT&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/NVT/cashflow_page1.json",
+      "sha256": "53fb1f8b9f187c6f4b1fdebe10c0d2604bfd7581f135880bf51c703736476fb2",
+      "collected_at": "2026-11-30T15:40:48.357674+00:00",
+      "byte_count": 80719
+    },
+    {
+      "ticker": "OGC",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=OGC",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/OGC/profile.json",
+      "sha256": "a670bdbf9d1d131823620ed488ce06af2cef7b91e27060de2fc106dd6889a1b5",
+      "collected_at": "2026-11-30T15:40:49.108988+00:00",
+      "byte_count": 896
+    },
+    {
+      "ticker": "OGC",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=OGC&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/OGC/summary_page1.json",
+      "sha256": "def5ab5d5097d0302c61e63159d2972eec8532a92de69687df99d59aa26e205b",
+      "collected_at": "2026-11-30T15:40:50.351638+00:00",
+      "byte_count": 68360
+    },
+    {
+      "ticker": "OGC",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=OGC&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/OGC/cashflow_page1.json",
+      "sha256": "411062224a28185ec6a1a2ab0eb41ae893533bfc56a52cfa3d348d19124c38ef",
+      "collected_at": "2026-11-30T15:40:51.375192+00:00",
+      "byte_count": 81322
+    },
+    {
+      "ticker": "PGN",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=PGN",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/PGN/profile.json",
+      "sha256": "88fa1ec49ec7f6206db705b4700358e03478f2ad2e000dd2ad8b518f2af9e055",
+      "collected_at": "2026-11-30T15:40:52.110774+00:00",
+      "byte_count": 873
+    },
+    {
+      "ticker": "PGN",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=PGN&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/PGN/summary_page1.json",
+      "sha256": "4b82e4d7bfded20d2361d095b687ecd46a64cc6983c14dd4b260a77e9bf555a9",
+      "collected_at": "2026-11-30T15:40:53.420128+00:00",
+      "byte_count": 62074
+    },
+    {
+      "ticker": "PGN",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=PGN&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/PGN/cashflow_page1.json",
+      "sha256": "3455115128068fd8bfdf2881887c6c93fed99ae88028e2ec0cc7339553092a3d",
+      "collected_at": "2026-11-30T15:40:54.315119+00:00",
+      "byte_count": 75472
+    },
+    {
+      "ticker": "PIT",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=PIT",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/PIT/profile.json",
+      "sha256": "d566bdf175a2ad2801f6df5b52228210537c7fc865be852ee05571c444732390",
+      "collected_at": "2026-11-30T15:40:55.120334+00:00",
+      "byte_count": 1022
+    },
+    {
+      "ticker": "PIT",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=PIT&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/PIT/summary_page1.json",
+      "sha256": "8f4bfb22eee23286bf648c1651b857d2b8c3fc23f4836cd4addadc99f91fd90e",
+      "collected_at": "2026-11-30T15:40:56.386023+00:00",
+      "byte_count": 66355
+    },
+    {
+      "ticker": "PIT",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=PIT&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/PIT/cashflow_page1.json",
+      "sha256": "efe84d3cfdc812039d6091c1293ea36f511c92e4e3a9162593cbbdf5aa306d60",
+      "collected_at": "2026-11-30T15:40:57.334794+00:00",
+      "byte_count": 79975
+    },
+    {
+      "ticker": "PLP",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=PLP",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/PLP/profile.json",
+      "sha256": "b2b1edce3002dedee1740050746f509c7864162b82eb5b430856b3555735aa70",
+      "collected_at": "2026-11-30T15:40:58.140523+00:00",
+      "byte_count": 1192
+    },
+    {
+      "ticker": "PLP",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=PLP&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/PLP/summary_page1.json",
+      "sha256": "5d6dc3b7075a0edbb4a4c07a431912ff80f4bb025a5796c6335440ffc5a1adcb",
+      "collected_at": "2026-11-30T15:40:59.894991+00:00",
+      "byte_count": 67349
+    },
+    {
+      "ticker": "PLP",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=PLP&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/PLP/cashflow_page1.json",
+      "sha256": "e9e065d7d8ca4ca9a6306e02a3c6af63682b534d1c6fc66943e0cccc24346128",
+      "collected_at": "2026-11-30T15:41:00.607975+00:00",
+      "byte_count": 79145
+    },
+    {
+      "ticker": "PPE",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=PPE",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/PPE/profile.json",
+      "sha256": "2fb20e6fd656c7bc7dc7d5d6b8eaa69538a548ec698d7596fb7da7e43e9ac679",
+      "collected_at": "2026-11-30T15:41:01.165102+00:00",
+      "byte_count": 1025
+    },
+    {
+      "ticker": "PPE",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=PPE&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/PPE/summary_page1.json",
+      "sha256": "e74c01693d0fa07bf7637540e21508fc8af5bada03df002d36276a2c403782d9",
+      "collected_at": "2026-11-30T15:41:03.020660+00:00",
+      "byte_count": 63234
+    },
+    {
+      "ticker": "PPE",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=PPE&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/PPE/cashflow_page1.json",
+      "sha256": "8b12e4cd41cd98252f9a72e813710f45b5c5a8bbc12b1754b0a75e29de464017",
+      "collected_at": "2026-11-30T15:41:03.514879+00:00",
+      "byte_count": 76654
+    },
+    {
+      "ticker": "PTL",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=PTL",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/PTL/profile.json",
+      "sha256": "dc071d8b481f44c15cf722e2a49501e0ca9f66c72bdcbecb54bb6f3a61bf00ab",
+      "collected_at": "2026-11-30T15:41:04.381711+00:00",
+      "byte_count": 1111
+    },
+    {
+      "ticker": "PTL",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=PTL&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/PTL/summary_page1.json",
+      "sha256": "8a1d9018e39405467b46153ceecf5bd612f62bb7913dc77bdeb5d869249fd922",
+      "collected_at": "2026-11-30T15:41:05.479059+00:00",
+      "byte_count": 66841
+    },
+    {
+      "ticker": "PTL",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=PTL&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/PTL/cashflow_page1.json",
+      "sha256": "8b43a9eb61174172d5f4eaca7b3ea404ad926fed9eb6e3957edd2dc4e9487828",
+      "collected_at": "2026-11-30T15:41:06.375225+00:00",
+      "byte_count": 78924
+    },
+    {
+      "ticker": "QTC",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=QTC",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/QTC/profile.json",
+      "sha256": "1fa8e1579cff8c53f97adf582320c65c020ae48e119419be334b1fb57b0119b7",
+      "collected_at": "2026-11-30T15:41:07.218025+00:00",
+      "byte_count": 1000
+    },
+    {
+      "ticker": "QTC",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=QTC&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/QTC/summary_page1.json",
+      "sha256": "69cded003161ed38662bf03b9b9012f73f0acafe7b2b69ac24da5331fdc32ff1",
+      "collected_at": "2026-11-30T15:41:08.570956+00:00",
+      "byte_count": 65175
+    },
+    {
+      "ticker": "QTC",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=QTC&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/QTC/cashflow_page1.json",
+      "sha256": "c4a9c40b572750a173cbc67595c3b5620adffe7e616188d7ac198a323513a4c7",
+      "collected_at": "2026-11-30T15:41:09.393505+00:00",
+      "byte_count": 79981
+    },
+    {
+      "ticker": "SBV",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=SBV",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/SBV/profile.json",
+      "sha256": "af2fdbfdd83fe489443ff86a8360a921debd232ab97326a2614bf739355dabe9",
+      "collected_at": "2026-11-30T15:41:11.422607+00:00",
+      "byte_count": 890
+    },
+    {
+      "ticker": "SBV",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=SBV&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/SBV/summary_page1.json",
+      "sha256": "cf3a957c4af91478afba94aec9f05f595f3629ed9cb24ab5e271318070971d0a",
+      "collected_at": "2026-11-30T15:41:12.660773+00:00",
+      "byte_count": 66907
+    },
+    {
+      "ticker": "SBV",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=SBV&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/SBV/cashflow_page1.json",
+      "sha256": "6620cd43c22099e2bf468dbc502a91869112ffde4e12e181a6577286568d7256",
+      "collected_at": "2026-11-30T15:41:13.682480+00:00",
+      "byte_count": 80856
+    },
+    {
+      "ticker": "SDC",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=SDC",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/SDC/profile.json",
+      "sha256": "808940205e52221fe741c0913548fa1611b3c1821828833d3ce26e75efa2c1eb",
+      "collected_at": "2026-11-30T15:41:14.255065+00:00",
+      "byte_count": 997
+    },
+    {
+      "ticker": "SDC",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=SDC&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/SDC/summary_page1.json",
+      "sha256": "f930ded766d768c819a414bef549fb43585c09d663d632efc502010c28dd8605",
+      "collected_at": "2026-11-30T15:41:15.468843+00:00",
+      "byte_count": 65867
+    },
+    {
+      "ticker": "SDC",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=SDC&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/SDC/cashflow_page1.json",
+      "sha256": "c321beadc9e45ec9263927dbea0b445ae17eb2a83a023165009728cad37b5bcc",
+      "collected_at": "2026-11-30T15:41:16.449793+00:00",
+      "byte_count": 80163
+    },
+    {
+      "ticker": "SDG",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=SDG",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/SDG/profile.json",
+      "sha256": "26ad94e9a38e675da1420ca79ace323056a55f3b33b0e4e312c02ef19612e26f",
+      "collected_at": "2026-11-30T15:41:17.255004+00:00",
+      "byte_count": 940
+    },
+    {
+      "ticker": "SDG",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=SDG&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/SDG/summary_page1.json",
+      "sha256": "7e2dbd6bffa11964a64e1edd1ff1cc482166b9dcf722ca608895496fcf8a285f",
+      "collected_at": "2026-11-30T15:41:18.597074+00:00",
+      "byte_count": 67488
+    },
+    {
+      "ticker": "SDG",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=SDG&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/SDG/cashflow_page1.json",
+      "sha256": "84ddf781861ce5bdd1809064d7a128e6817c2f926557c911383ae33a0580bc19",
+      "collected_at": "2026-11-30T15:41:19.464637+00:00",
+      "byte_count": 77313
+    },
+    {
+      "ticker": "SDU",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=SDU",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/SDU/profile.json",
+      "sha256": "1f17cb0a7ad606e6284c5ffb103e5c9d3ff40294030cb5b66b9700d1c1f51a9f",
+      "collected_at": "2026-11-30T15:41:20.258760+00:00",
+      "byte_count": 1207
+    },
+    {
+      "ticker": "SDU",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=SDU&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/SDU/summary_page1.json",
+      "sha256": "e7a328c66e95b1d301e78f24583b69596df1771697ef8759945a6aa03aa1c04f",
+      "collected_at": "2026-11-30T15:41:21.513776+00:00",
+      "byte_count": 66657
+    },
+    {
+      "ticker": "SDU",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=SDU&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/SDU/cashflow_page1.json",
+      "sha256": "898bab05627c0990d8166548f1c8aae9f9eec06da8b713cfa423904c80ffe199",
+      "collected_at": "2026-11-30T15:41:22.448747+00:00",
+      "byte_count": 58266
+    },
+    {
+      "ticker": "SPC",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=SPC",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/SPC/profile.json",
+      "sha256": "b695a70e99360c422f7d9bf8ed6dcb9277b6b2ed7d06b132e80457db2e672603",
+      "collected_at": "2026-11-30T15:41:23.260041+00:00",
+      "byte_count": 1014
+    },
+    {
+      "ticker": "SPC",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=SPC&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/SPC/summary_page1.json",
+      "sha256": "0f00da5bfb26104e350b6da62b023aa86ce06d8677b3dd2874bf6a52829eb211",
+      "collected_at": "2026-11-30T15:41:24.559482+00:00",
+      "byte_count": 49188
+    },
+    {
+      "ticker": "SPC",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=SPC&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/SPC/cashflow_page1.json",
+      "sha256": "5eea9925fd55227fec3e4c4164e4a11f305d2e5cba092602702a93046edfb6c1",
+      "collected_at": "2026-11-30T15:41:25.459323+00:00",
+      "byte_count": 44804
+    },
+    {
+      "ticker": "SVD",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=SVD",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/SVD/profile.json",
+      "sha256": "e9252394b49c4a02b2b338b430b6949eebd755eee43a4fb24aedab11df4f931b",
+      "collected_at": "2026-11-30T15:41:26.455070+00:00",
+      "byte_count": 1164
+    },
+    {
+      "ticker": "SVD",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=SVD&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/SVD/summary_page1.json",
+      "sha256": "532c9e99eb207da6f2be5259912b88716c803f8cc9a1bdf6f166f1c6c40327db",
+      "collected_at": "2026-11-30T15:41:27.625324+00:00",
+      "byte_count": 46417
+    },
+    {
+      "ticker": "SVD",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=SVD&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/SVD/cashflow_page1.json",
+      "sha256": "c995694efb1cc4ba31fff8dcf22b1e958d7883294075bb1d2e9bd1f29cd6368d",
+      "collected_at": "2026-11-30T15:41:28.494928+00:00",
+      "byte_count": 55844
+    },
+    {
+      "ticker": "TCR",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=TCR",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/TCR/profile.json",
+      "sha256": "e9fd093ee92b499495eae9c226352d1d9f62d9f66301555157202482e946e420",
+      "collected_at": "2026-11-30T15:41:29.310999+00:00",
+      "byte_count": 978
+    },
+    {
+      "ticker": "TCR",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=TCR&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/TCR/summary_page1.json",
+      "sha256": "a2a082153c888614cf5bc24246793d9bd0e08edcd944289c00169dc09748c67d",
+      "collected_at": "2026-11-30T15:41:30.730766+00:00",
+      "byte_count": 66934
+    },
+    {
+      "ticker": "TCR",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=TCR&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/TCR/cashflow_page1.json",
+      "sha256": "87d51790076c95613fe286270a63325db7e0e839c35fbb6d1d1ecd5f58bf757b",
+      "collected_at": "2026-11-30T15:41:31.504729+00:00",
+      "byte_count": 80300
+    },
+    {
+      "ticker": "TDH",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=TDH",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/TDH/profile.json",
+      "sha256": "23d0b0678551fbf0ba5e671c0835f51afdf85bb53da21c9ed0f9b21e5b76ccc9",
+      "collected_at": "2026-11-30T15:41:32.300385+00:00",
+      "byte_count": 1009
+    },
+    {
+      "ticker": "TDH",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=TDH&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/TDH/summary_page1.json",
+      "sha256": "94f84ce960c45886ac0fa19e6f38372e9edf1a5b52f472529e5cc5e308653b96",
+      "collected_at": "2026-11-30T15:41:33.672219+00:00",
+      "byte_count": 67834
+    },
+    {
+      "ticker": "TDH",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=TDH&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/TDH/cashflow_page1.json",
+      "sha256": "fdd04151a5c5dfe8e3926f7242f963f7a9ec9c4b1e650a8894592082bbdf86bf",
+      "collected_at": "2026-11-30T15:41:34.465029+00:00",
+      "byte_count": 80621
+    },
+    {
+      "ticker": "TLH",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=TLH",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/TLH/profile.json",
+      "sha256": "bd5a42c65cedcfd9170e07622efa4d83f5d580047fa6475d73b0ba3316cfecaf",
+      "collected_at": "2026-11-30T15:41:35.302936+00:00",
+      "byte_count": 1120
+    },
+    {
+      "ticker": "TLH",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=TLH&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/TLH/summary_page1.json",
+      "sha256": "f38811cb1cadf0d0225ac94ca23ca385f335be50f0e6df13913fcd82c036a00a",
+      "collected_at": "2026-11-30T15:41:37.260968+00:00",
+      "byte_count": 68414
+    },
+    {
+      "ticker": "TLH",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=TLH&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/TLH/cashflow_page1.json",
+      "sha256": "4655cd0efa91c6bc1c8b9ba595849ca20e2c2db555dfb5c4609918d12e7f16d7",
+      "collected_at": "2026-11-30T15:41:37.550520+00:00",
+      "byte_count": 81844
+    },
+    {
+      "ticker": "TMT",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=TMT",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/TMT/profile.json",
+      "sha256": "0332b3126fc4b5f4982e7b0555b90b0b61e2542fdcd70f4a4985908957896574",
+      "collected_at": "2026-11-30T15:41:38.314801+00:00",
+      "byte_count": 928
+    },
+    {
+      "ticker": "TMT",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=TMT&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/TMT/summary_page1.json",
+      "sha256": "1e0992e86128c3750ee6fba8ce242c9bf1b7d03789fe323a21986367cb1dcb64",
+      "collected_at": "2026-11-30T15:41:39.688676+00:00",
+      "byte_count": 67415
+    },
+    {
+      "ticker": "TMT",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=TMT&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/TMT/cashflow_page1.json",
+      "sha256": "bb7b7d76cfe33857a304cdda249dcfda7a4dd0b37f3f265f05d8191e6b56a958",
+      "collected_at": "2026-11-30T15:41:40.586198+00:00",
+      "byte_count": 80872
+    },
+    {
+      "ticker": "TTF",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=TTF",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/TTF/profile.json",
+      "sha256": "96d50df9a76bc7e29e4eaee9b3ef2a03bf9add15ca2cbb7b55c8b6e3a495473d",
+      "collected_at": "2026-11-30T15:41:41.535260+00:00",
+      "byte_count": 1037
+    },
+    {
+      "ticker": "TTF",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=TTF&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/TTF/summary_page1.json",
+      "sha256": "b8553d9fad0e7358545dcea3de39dd68b897d8415e29448d204c75ea0272d58d",
+      "collected_at": "2026-11-30T15:41:42.704751+00:00",
+      "byte_count": 68440
+    },
+    {
+      "ticker": "TTF",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=TTF&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/TTF/cashflow_page1.json",
+      "sha256": "099f9afebc89efa41d1a60407990decac73b14ffdc8d513a2c92789bc9fe759f",
+      "collected_at": "2026-11-30T15:41:44.058071+00:00",
+      "byte_count": 81331
+    },
+    {
+      "ticker": "TTH",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=TTH",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/TTH/profile.json",
+      "sha256": "cc466f5e27d3ab0b8de5fac39a234182edbcebf5d7d0e03cc9cb1a726cd73c7d",
+      "collected_at": "2026-11-30T15:41:44.370864+00:00",
+      "byte_count": 1129
+    },
+    {
+      "ticker": "TTH",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=TTH&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/TTH/summary_page1.json",
+      "sha256": "cf41542c4418dd65a2345e17b078d63f1041cc5a833bdbe576829991840686b1",
+      "collected_at": "2026-11-30T15:41:45.596767+00:00",
+      "byte_count": 65483
+    },
+    {
+      "ticker": "TTH",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=TTH&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/TTH/cashflow_page1.json",
+      "sha256": "bb0526f775f8ed9af48bd9750cfd77f2a7a6c0694ac29ed4763ee6f80003e37c",
+      "collected_at": "2026-11-30T15:41:46.574664+00:00",
+      "byte_count": 78503
+    },
+    {
+      "ticker": "TXM",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=TXM",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/TXM/profile.json",
+      "sha256": "49f182b83656c1820913795997c0b50d2f8bb6b35d8586463ad629d62e7c714c",
+      "collected_at": "2026-11-30T15:41:48.554772+00:00",
+      "byte_count": 1056
+    },
+    {
+      "ticker": "TXM",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=TXM&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/TXM/summary_page1.json",
+      "sha256": "f0f22a8258e8db5bd1a965ed5d7736811103310fa18a93746b4a6f1b0a0d619d",
+      "collected_at": "2026-11-30T15:41:49.767884+00:00",
+      "byte_count": 65329
+    },
+    {
+      "ticker": "TXM",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=TXM&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/TXM/cashflow_page1.json",
+      "sha256": "2367d6e457a99c40c847f8c78c14154417583ba0bda3dce384e35e03da6da3ed",
+      "collected_at": "2026-11-30T15:41:50.665660+00:00",
+      "byte_count": 79189
+    },
+    {
+      "ticker": "VC2",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=VC2",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VC2/profile.json",
+      "sha256": "d1852d0ca2c93b17ddb2deb1615ec12bcb5331e388d50edec74472efd8ca12b9",
+      "collected_at": "2026-11-30T15:41:51.406608+00:00",
+      "byte_count": 1096
+    },
+    {
+      "ticker": "VC2",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=VC2&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VC2/summary_page1.json",
+      "sha256": "5a0b47c2c518f761d437962e85d6fdaa8ae419fd2960dd5f9eccbd0846a1d4d7",
+      "collected_at": "2026-11-30T15:41:52.674998+00:00",
+      "byte_count": 67788
+    },
+    {
+      "ticker": "VC2",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=VC2&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VC2/cashflow_page1.json",
+      "sha256": "7b2585d1d22222f15173cbe63c0cb1e8becff4d1f106d47bd44c2feece263b03",
+      "collected_at": "2026-11-30T15:41:53.639785+00:00",
+      "byte_count": 81610
+    },
+    {
+      "ticker": "VC9",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=VC9",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VC9/profile.json",
+      "sha256": "fbee34effb61f6f2faa390b5d713b86616a2691b54a1d83eafc98bbbea0f9837",
+      "collected_at": "2026-11-30T15:41:54.401644+00:00",
+      "byte_count": 1012
+    },
+    {
+      "ticker": "VC9",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=VC9&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VC9/summary_page1.json",
+      "sha256": "e65619b5ea9b2547519b3732b17e3c7be03ae1a8c1c99817497da3eb0d389d2d",
+      "collected_at": "2026-11-30T15:41:55.641838+00:00",
+      "byte_count": 66668
+    },
+    {
+      "ticker": "VC9",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=VC9&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VC9/cashflow_page1.json",
+      "sha256": "d39106e5606620628126229eb5a572646414fce8a65eb1e89b87fde048b196bd",
+      "collected_at": "2026-11-30T15:41:56.670388+00:00",
+      "byte_count": 79462
+    },
+    {
+      "ticker": "VHL",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=VHL",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VHL/profile.json",
+      "sha256": "3b76c54c8d8109be151312639c9cc3a37b15bbaaee3c13efbd53da17ac8459ba",
+      "collected_at": "2026-11-30T15:41:57.411190+00:00",
+      "byte_count": 944
+    },
+    {
+      "ticker": "VHL",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=VHL&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VHL/summary_page1.json",
+      "sha256": "e6b99099c240a4cb70e9e4a827643b7b0563c5a1b73e901bad040a9c064622a0",
+      "collected_at": "2026-11-30T15:41:58.810719+00:00",
+      "byte_count": 67663
+    },
+    {
+      "ticker": "VHL",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=VHL&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VHL/cashflow_page1.json",
+      "sha256": "82498d3b09f80acfa2f056d642c36f2862a7882506cea38d9825bfc7b0b77bb8",
+      "collected_at": "2026-11-30T15:41:59.882898+00:00",
+      "byte_count": 81558
+    },
+    {
+      "ticker": "VIT",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=VIT",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VIT/profile.json",
+      "sha256": "e8a02502c0b66085d4930f290ac60726cb45f9854e4bd7fdf875b7018a5de6fc",
+      "collected_at": "2026-11-30T15:42:00.406955+00:00",
+      "byte_count": 1094
+    },
+    {
+      "ticker": "VIT",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=VIT&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VIT/summary_page1.json",
+      "sha256": "49438141ab07f1523eba1ffd91aff4362e437a195d5d5fd2bf302ba2214a0db1",
+      "collected_at": "2026-11-30T15:42:01.726649+00:00",
+      "byte_count": 66958
+    },
+    {
+      "ticker": "VIT",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=VIT&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VIT/cashflow_page1.json",
+      "sha256": "6035db1dabcb1ead9b7fe956208885cf6bf73c4f1c4bfd560df7a7ed2d9608eb",
+      "collected_at": "2026-11-30T15:42:02.620323+00:00",
+      "byte_count": 81977
+    },
+    {
+      "ticker": "VMD",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=VMD",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VMD/profile.json",
+      "sha256": "96afe844824177d0249dc836c2ca7ffc349f879cc161ab4573a2a0207dcfa232",
+      "collected_at": "2026-11-30T15:42:03.414904+00:00",
+      "byte_count": 1122
+    },
+    {
+      "ticker": "VMD",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=VMD&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VMD/summary_page1.json",
+      "sha256": "41a93419a01dedf78d2a6a5601a9b5d8cb5e36e2962b3b301f7771fd0a757cda",
+      "collected_at": "2026-11-30T15:42:04.679050+00:00",
+      "byte_count": 67855
+    },
+    {
+      "ticker": "VMD",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=VMD&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VMD/cashflow_page1.json",
+      "sha256": "82d59bbc7dc038769e20070f31fa61c9d8b34b8e69718b9c62b433179119c7ee",
+      "collected_at": "2026-11-30T15:42:05.630243+00:00",
+      "byte_count": 81247
+    },
+    {
+      "ticker": "VPG",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=VPG",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VPG/profile.json",
+      "sha256": "8517c8878de7ca5abd34a00acfdf3be825a2524681040c1095ee764a659d06c8",
+      "collected_at": "2026-11-30T15:42:07.637624+00:00",
+      "byte_count": 1276
+    },
+    {
+      "ticker": "VPG",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=VPG&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VPG/summary_page1.json",
+      "sha256": "23e38f65e0a79573e37e123b67a1792978b840e7f3d5429c84cddda4ce45f773",
+      "collected_at": "2026-11-30T15:42:08.674926+00:00",
+      "byte_count": 67436
+    },
+    {
+      "ticker": "VPG",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=VPG&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VPG/cashflow_page1.json",
+      "sha256": "4a477b4ab6fe83f5e816b0bfe4ff0d67d34a2e9bcef2786d00374e3d3bab3fc7",
+      "collected_at": "2026-11-30T15:42:09.685097+00:00",
+      "byte_count": 81312
+    },
+    {
+      "ticker": "VTJ",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=VTJ",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VTJ/profile.json",
+      "sha256": "1e5ed2e2e4b0396b581524866f3ea0144e5179e18e1cd5d1e3c8c071a2fd8c20",
+      "collected_at": "2026-11-30T15:42:10.490988+00:00",
+      "byte_count": 921
+    },
+    {
+      "ticker": "VTJ",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=VTJ&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VTJ/summary_page1.json",
+      "sha256": "36fd07b044a8b99c55ab23e45ca354ab86e04d337955544cdc51969c0977bc96",
+      "collected_at": "2026-11-30T15:42:11.704293+00:00",
+      "byte_count": 64656
+    },
+    {
+      "ticker": "VTJ",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=VTJ&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VTJ/cashflow_page1.json",
+      "sha256": "b457d5ea10ee5b702fe405d4354ca04759aee94d750a690d170670b5616befef",
+      "collected_at": "2026-11-30T15:42:12.763747+00:00",
+      "byte_count": 76783
+    },
+    {
+      "ticker": "VTV",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=VTV",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VTV/profile.json",
+      "sha256": "d779747559fb008ccf05a5a19bc7c8b2a369af5d523ba40153ef936d2da4fb06",
+      "collected_at": "2026-11-30T15:42:14.694130+00:00",
+      "byte_count": 1109
+    },
+    {
+      "ticker": "VTV",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=VTV&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VTV/summary_page1.json",
+      "sha256": "b09607ea1606a40252aaf6d3b4a0d42bd57e1f7802457ffab595c892aa31e20b",
+      "collected_at": "2026-11-30T15:42:15.795236+00:00",
+      "byte_count": 66354
+    },
+    {
+      "ticker": "VTV",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=VTV&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/VTV/cashflow_page1.json",
+      "sha256": "c4890ff8d1b0e03c01ad44060061d0d53c9d1ebb9b7f01fa76ba852e7f151340",
+      "collected_at": "2026-11-30T15:42:16.784758+00:00",
+      "byte_count": 80527
+    },
+    {
+      "ticker": null,
+      "resource": "hpg_2025q3_pdf",
+      "request_url": "https://file.hoaphat.com.vn/hoaphat-com-vn/2025/11/20251029-hpg-bao-cao-tai-chinh-hop-nhat-quy-iii-2025.pdf",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/references/HPG_2025Q3_consolidated.pdf",
+      "sha256": "39c0777ba2177479e81819495d1d0cb907490d0c1773d8729779edceb865b6ed",
+      "collected_at": "2026-11-30T15:42:18.507668+00:00",
+      "byte_count": 7237630
+    },
+    {
+      "ticker": null,
+      "resource": "hpg_issuer_index",
+      "request_url": "https://www.hoaphat.com.vn/quan-he-co-dong/bao-cao-tai-chinh?page=2",
+      "raw_file": "data/raw/cafef_expanded_106_2021_2025_v1/references/HPG_issuer_index.html",
+      "sha256": "e85b73e086339e3c846da9e75d56d31ac7632285ffb6393c961c6d8aed0efbae",
+      "collected_at": "2026-11-30T15:42:19.902682+00:00",
+      "byte_count": 35492
+    }
+  ],
+  "inventory_rows": 147956,
+  "log_rows": 324,
+  "failed_requests": 0,
+  "data_redistribution": "not_granted_by_this_project; keep provider data local",
+  "outputs": [
+    {
+      "path": "data/metadata/cafef_expanded_106_2021_2025_v1/sources.parquet",
+      "sha256": "c552b8f84a1ebe280c118dee5a4da7fa88ea247f9c02fc69b0c8ae172021b3ff"
+    },
+    {
+      "path": "data/metadata/cafef_expanded_106_2021_2025_v1/source_inventory.parquet",
+      "sha256": "8e1f5e563914a8d0b42e6846706424502bcb061cb1a569604ed891741cbdf2e4"
+    },
+    {
+      "path": "data/metadata/cafef_expanded_106_2021_2025_v1/companies.parquet",
+      "sha256": "0d87884b0da4ac18e8523f5bc09edd70db44285dfa31adc04fdcc69bbd2d3bbf"
+    },
+    {
+      "path": "data/metadata/cafef_expanded_106_2021_2025_v1/collection_log.csv",
+      "sha256": "f7e1be89709042e79a1297b4213f37162bb6504ac26079faa69df7d632e7edf5"
+    },
+    {
+      "path": "data/metadata/cafef_expanded_106_2021_2025_v1/metric_coverage.csv",
+      "sha256": "2657135c0f6c7c13098c204cec07165d8f759bc1e2608e3da973c27f7ef1b82b"
+    },
+    {
+      "path": "data/metadata/cafef_expanded_106_2021_2025_v1/spot_checks.csv",
+      "sha256": "97457730e81358be9a05d5b7a301d7b696f1f70fe2ed6f07d6f05792ad6a71ed"
+    },
+    {
+      "path": "data/metadata/cafef_expanded_106_2021_2025_v1/pilot_summary.csv",
+      "sha256": "329b9937295d73a0910a4cb37f8a2315af7325eb531b2a1f03205fcbe7acc323"
+    },
+    {
+      "path": "artifacts/manifests/cafef_expanded_106_2021_2025_v1/source_feasibility.json",
+      "sha256": "7f894af87a8b4b3fb593dcc12d7858240dece331319787b01d8391d71be5ee3f"
+    },
+    {
+      "path": "data/metadata/cafef_expanded_106_2021_2025_v1/company_collection_summary.csv",
+      "sha256": "329b9937295d73a0910a4cb37f8a2315af7325eb531b2a1f03205fcbe7acc323"
+    }
+  ]
+}

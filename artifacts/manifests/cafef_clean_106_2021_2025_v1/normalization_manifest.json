@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "dataset_version": "cafef_clean_106_2021_2025_v1",
+  "input_dataset_version": "cafef_expanded_106_2021_2025_v1",
+  "run_identity": "ee8d12941bcb69c4649b3979c9e7fbccc6f61544ca57a7a20168e7d41947c81b",
+  "config_sha256": "6deafdd73a53116145fe813445c3a570c148fe67b3342a72008b6ce8de931b6b",
+  "input_hashes": {
+    "data/metadata/cafef_expanded_106_2021_2025_v1/source_inventory.parquet": "8e1f5e563914a8d0b42e6846706424502bcb061cb1a569604ed891741cbdf2e4",
+    "data/metadata/cafef_expanded_106_2021_2025_v1/companies.parquet": "0d87884b0da4ac18e8523f5bc09edd70db44285dfa31adc04fdcc69bbd2d3bbf",
+    "data/metadata/cafef_expanded_106_2021_2025_v1/sources.parquet": "c552b8f84a1ebe280c118dee5a4da7fa88ea247f9c02fc69b0c8ae172021b3ff"
+  },
+  "implementation_sha256": "aad8ff5fe181aab68b3c69bbd49c37c02436dc3f9ecc4ae5a799db5eb2ca70c6",
+  "code_hashes": {
+    "src/financial_assistant/data/normalize.py": "e61ce979192eef80f14edac24c3781c0e45fd71ae8e1b8ee6e8ae509e3b7b30b",
+    "src/financial_assistant/data/quality.py": "b2e953b630f916450358f0297dcd8a372984e9feda509a52321d4a3d77a01796",
+    "src/financial_assistant/data/preprocessing/numbers.py": "599b741a281de1846a2660e6c6aba09e16f2b670980d4a5e329a7ee625c1d399",
+    "src/financial_assistant/data/preprocessing/periods.py": "632f247acb1f26ac06dc5e4cca96ec771f6fd0a44c7dfe8ea018349627deeed3"
+  },
+  "input_manifest_sha256": "4ebe6d03d7b4e11502786b163a46794e57ffb35bed9ef9cdf4274263fb0fea99",
+  "input_requested_years": [
+    2021,
+    2025
+  ],
+  "created_at": "2026-11-30T16:04:51.879560+00:00",
+  "outputs": [
+    {
+      "path": "data/processed/cafef_clean_106_2021_2025_v1/balance_checks.csv",
+      "sha256": "094984d93849ff4c11e807a07ed19861a4243e256fd122adadb3655a137e5c1c"
+    },
+    {
+      "path": "data/processed/cafef_clean_106_2021_2025_v1/companies.parquet",
+      "sha256": "7bf44078b248a4135978ac6d1bee818fa984fa4f820a9c3490f1d1c70abe9bff"
+    },
+    {
+      "path": "data/processed/cafef_clean_106_2021_2025_v1/financials.parquet",
+      "sha256": "362679cb83ce2168dd23211b10258cca7e81bb2a5bd3d85043822b525558d199"
+    },
+    {
+      "path": "data/processed/cafef_clean_106_2021_2025_v1/normalization_spot_checks.csv",
+      "sha256": "130c011ca2dcd500bae41dd739decc05e8e6c809959c96fb1ce8ff3b5e149921"
+    },
+    {
+      "path": "data/processed/cafef_clean_106_2021_2025_v1/observations.parquet",
+      "sha256": "a76dcf702feef9e1ab19138ef57a4ab241d37c01caa77edce1b5114649524653"
+    },
+    {
+      "path": "data/processed/cafef_clean_106_2021_2025_v1/provenance.parquet",
+      "sha256": "663a9924c855f13ad73ce3a45b35dedc3c965c0c24816a4bb24e19381335c7fa"
+    },
+    {
+      "path": "data/processed/cafef_clean_106_2021_2025_v1/quality_report.json",
+      "sha256": "83a716cefc47520cf803bc9175ee867b5198121bdc788b82d3288c3962ed8082"
+    },
+    {
+      "path": "data/processed/cafef_clean_106_2021_2025_v1/quarantine.parquet",
+      "sha256": "9c109efcfccac4b97b72932eef2c070ff8618a807d64d3ef0302c568a21db2df"
+    },
+    {
+      "path": "data/processed/cafef_clean_106_2021_2025_v1/raw_numeric_issues.csv",
+      "sha256": "b4030b724eb7421ec9d584612ac884913e95b5aa7820e1a001974833c78ba967"
+    },
+    {
+      "path": "data/processed/cafef_clean_106_2021_2025_v1/review_queue.csv",
+      "sha256": "8342ea8ca8c91dae8dad49b900ca3439d145dc717d2c9042bd8f62b693f43089"
+    },
+    {
+      "path": "data/processed/cafef_clean_106_2021_2025_v1/unmapped_metrics.csv",
+      "sha256": "4e5ac02e8c99a96b10ae8dc7f1a5b9c5cac6cc020e0f5f182f879efbceb0a5fb"
+    }
+  ],
+  "network_requests": 0,
+  "research_mode": "retrospective_provisional",
+  "point_in_time_eligible": false
+}

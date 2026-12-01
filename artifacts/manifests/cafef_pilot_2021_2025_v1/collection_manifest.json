@@ -1,0 +1,243 @@
+{
+  "schema_version": 1,
+  "dataset_version": "cafef_pilot_2021_2025_v1",
+  "config_sha256": "c351edcde2ba5fa920bc86638e4766bfe831a8ab5a5317bb6401b26611617d7c",
+  "config_file": "configs/data.yaml",
+  "executed_at": "2026-11-30T15:36:25.018737+00:00",
+  "status": "pilot_collected",
+  "network_requests_this_run": 0,
+  "packages": {
+    "pandas": "2.3.3",
+    "pyarrow": "19.0.1",
+    "requests": "2.32.5",
+    "PyYAML": "6.0.2"
+  },
+  "requested_years": [
+    2021,
+    2025
+  ],
+  "source_files": [
+    {
+      "ticker": "HPG",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=HPG",
+      "raw_file": "data/raw/cafef_pilot_2021_2025_v1/HPG/profile.json",
+      "sha256": "a0e0e7690d0fbcb085819aa6a03630253de602acbf8f995ee841b8daef1ee1cc",
+      "collected_at": "2026-11-29T13:26:33.553202+00:00",
+      "byte_count": 1079
+    },
+    {
+      "ticker": "HPG",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=HPG&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_pilot_2021_2025_v1/HPG/summary_page1.json",
+      "sha256": "aebad9582ae1c1858dab916d4ce932a2d9845fca7f60d430438b6153c7ad82a9",
+      "collected_at": "2026-11-29T13:26:34.317696+00:00",
+      "byte_count": 69857
+    },
+    {
+      "ticker": "HPG",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=HPG&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_pilot_2021_2025_v1/HPG/cashflow_page1.json",
+      "sha256": "c133bbe5038b03a7d01b1e71c2099f48cb9cb0aaa3a0d05c34dfe7891f217341",
+      "collected_at": "2026-11-29T13:26:34.603945+00:00",
+      "byte_count": 83963
+    },
+    {
+      "ticker": "HSG",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=HSG",
+      "raw_file": "data/raw/cafef_pilot_2021_2025_v1/HSG/profile.json",
+      "sha256": "dc7a57ad2d98613b6460afc455a34f4e0d401d768dfb164fad96d52ce38f7a6e",
+      "collected_at": "2026-11-29T13:26:35.012552+00:00",
+      "byte_count": 1228
+    },
+    {
+      "ticker": "HSG",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=HSG&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_pilot_2021_2025_v1/HSG/summary_page1.json",
+      "sha256": "111799bca6cbc5830bedfa031db47ba7ef2b5afff49e1528133e627cd0154293",
+      "collected_at": "2026-11-29T13:26:35.637945+00:00",
+      "byte_count": 68543
+    },
+    {
+      "ticker": "HSG",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=HSG&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_pilot_2021_2025_v1/HSG/cashflow_page1.json",
+      "sha256": "05fe434ec87c691173fba6f090ed1e9b041d61bfd1751ddc895dfe01d19bae8c",
+      "collected_at": "2026-11-29T13:26:36.073342+00:00",
+      "byte_count": 82328
+    },
+    {
+      "ticker": "NKG",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=NKG",
+      "raw_file": "data/raw/cafef_pilot_2021_2025_v1/NKG/profile.json",
+      "sha256": "918d6cb3ea84a6f2219cd201d23e25a688973d1727578a534d34839d70a2ecca",
+      "collected_at": "2026-11-29T13:26:36.411448+00:00",
+      "byte_count": 1055
+    },
+    {
+      "ticker": "NKG",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=NKG&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_pilot_2021_2025_v1/NKG/summary_page1.json",
+      "sha256": "fd87418d9dc3922e84f190806e3dff0b5a9d45e9efe30d8f359721690940073a",
+      "collected_at": "2026-11-29T13:26:37.108924+00:00",
+      "byte_count": 68105
+    },
+    {
+      "ticker": "NKG",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=NKG&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_pilot_2021_2025_v1/NKG/cashflow_page1.json",
+      "sha256": "903cc56b9bc9c4479bc82a419449ebca7acb05ee5ffd62cb6fc4817176453dfb",
+      "collected_at": "2026-11-29T13:26:37.593540+00:00",
+      "byte_count": 82990
+    },
+    {
+      "ticker": "FPT",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=FPT",
+      "raw_file": "data/raw/cafef_pilot_2021_2025_v1/FPT/profile.json",
+      "sha256": "91f566e5ec1a16115ca485a7288bfd0eca07754e1a2124fa75a5fc28924758b4",
+      "collected_at": "2026-11-29T13:26:37.931863+00:00",
+      "byte_count": 945
+    },
+    {
+      "ticker": "FPT",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=FPT&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_pilot_2021_2025_v1/FPT/summary_page1.json",
+      "sha256": "c779f7b5ea7bd35e8a326139ed5a6258f16c6d8f064327f8b2e73ae6675a8c8e",
+      "collected_at": "2026-11-29T13:26:38.626352+00:00",
+      "byte_count": 69653
+    },
+    {
+      "ticker": "FPT",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=FPT&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_pilot_2021_2025_v1/FPT/cashflow_page1.json",
+      "sha256": "6744c1e6eecab61b4609dff3f65515c9c87686cefc3171552c090cc295d1187d",
+      "collected_at": "2026-11-29T13:26:39.129057+00:00",
+      "byte_count": 84454
+    },
+    {
+      "ticker": "CMG",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=CMG",
+      "raw_file": "data/raw/cafef_pilot_2021_2025_v1/CMG/profile.json",
+      "sha256": "4d1b63b96d8bcda2fd1dd2d6d6163fdde6636764001774e6ebbc743799bc4f3e",
+      "collected_at": "2026-11-29T13:26:39.438943+00:00",
+      "byte_count": 992
+    },
+    {
+      "ticker": "CMG",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=CMG&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_pilot_2021_2025_v1/CMG/summary_page1.json",
+      "sha256": "01a951ea39b87040762a9db15a086c80131a97975c65686e06680aa7961e3958",
+      "collected_at": "2026-11-29T13:26:40.158485+00:00",
+      "byte_count": 68604
+    },
+    {
+      "ticker": "CMG",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=CMG&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_pilot_2021_2025_v1/CMG/cashflow_page1.json",
+      "sha256": "f68179ecd8f5cb31c66ee31347c55716b20990cb5b0030e1b64ef78840070462",
+      "collected_at": "2026-11-29T13:26:40.664951+00:00",
+      "byte_count": 82560
+    },
+    {
+      "ticker": "ELC",
+      "resource": "profile",
+      "request_url": "https://cafef.vn/du-lieu/Ajax/PageNew/CompanyIntro.ashx?Symbol=ELC",
+      "raw_file": "data/raw/cafef_pilot_2021_2025_v1/ELC/profile.json",
+      "sha256": "d2dfa247055657c05b6492d8be0d5ab870819a536146f003dfb9d8cdd8c097ce",
+      "collected_at": "2026-11-29T13:26:40.945404+00:00",
+      "byte_count": 958
+    },
+    {
+      "ticker": "ELC",
+      "resource": "summary_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportSummary?symbol=ELC&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_pilot_2021_2025_v1/ELC/summary_page1.json",
+      "sha256": "254a8fd54e21ecb5ccff7d75f2a07419e6d74d45b4ddbf7d4413dfd09db5f902",
+      "collected_at": "2026-11-29T13:26:41.724965+00:00",
+      "byte_count": 67852
+    },
+    {
+      "ticker": "ELC",
+      "resource": "cashflow_page1",
+      "request_url": "https://apiweb.cafef.vn/api/v1/BCTC/GetReportLCTT?symbol=ELC&pageIndex=1&pageSize=32&reportType=ALL&TypeTime=QUY",
+      "raw_file": "data/raw/cafef_pilot_2021_2025_v1/ELC/cashflow_page1.json",
+      "sha256": "0a1c8a8d29a4361a11476562536e51b95a812a32d3cb5389487fb0db6dc8e834",
+      "collected_at": "2026-11-29T13:26:42.254927+00:00",
+      "byte_count": 81789
+    },
+    {
+      "ticker": null,
+      "resource": "hpg_2025q3_pdf",
+      "request_url": "https://file.hoaphat.com.vn/hoaphat-com-vn/2025/11/20251029-hpg-bao-cao-tai-chinh-hop-nhat-quy-iii-2025.pdf",
+      "raw_file": "data/raw/cafef_pilot_2021_2025_v1/references/HPG_2025Q3_consolidated.pdf",
+      "sha256": "39c0777ba2177479e81819495d1d0cb907490d0c1773d8729779edceb865b6ed",
+      "collected_at": "2026-11-29T13:26:43.968027+00:00",
+      "byte_count": 7237630
+    },
+    {
+      "ticker": null,
+      "resource": "hpg_issuer_index",
+      "request_url": "https://www.hoaphat.com.vn/quan-he-co-dong/bao-cao-tai-chinh?page=2",
+      "raw_file": "data/raw/cafef_pilot_2021_2025_v1/references/HPG_issuer_index.html",
+      "sha256": "4871c52c00f07e7cf3e7a7e72fcef339f807c5f1320950bfca9e049afab94a7e",
+      "collected_at": "2026-11-29T13:26:47.473891+00:00",
+      "byte_count": 35492
+    }
+  ],
+  "inventory_rows": 8816,
+  "log_rows": 20,
+  "failed_requests": 0,
+  "data_redistribution": "not_granted_by_this_project; keep provider data local",
+  "outputs": [
+    {
+      "path": "data/metadata/cafef_pilot_2021_2025_v1/sources.parquet",
+      "sha256": "c5fb49eb2e058a5797696b1069fcd619d7fee3fbc3bd7a972f2f5720651f16b3"
+    },
+    {
+      "path": "data/metadata/cafef_pilot_2021_2025_v1/source_inventory.parquet",
+      "sha256": "cceb5b2423e2dc83285b5bda76c125d3ba1f2ce5f1ca81337b693c096bed93a8"
+    },
+    {
+      "path": "data/metadata/cafef_pilot_2021_2025_v1/companies.parquet",
+      "sha256": "959af01a88ab3ebce677c702288f931cda42b2fc74587ddbbbb411d8000cc212"
+    },
+    {
+      "path": "data/metadata/cafef_pilot_2021_2025_v1/collection_log.csv",
+      "sha256": "008a60419c7573f65bc90da0c867c7e0b7acc5153982624c8608020fceae4306"
+    },
+    {
+      "path": "data/metadata/cafef_pilot_2021_2025_v1/metric_coverage.csv",
+      "sha256": "58150f70ade95ea9300d0d738d43723fe17e97499b81d5c74f9ae2ac1b7da5e6"
+    },
+    {
+      "path": "data/metadata/cafef_pilot_2021_2025_v1/spot_checks.csv",
+      "sha256": "97457730e81358be9a05d5b7a301d7b696f1f70fe2ed6f07d6f05792ad6a71ed"
+    },
+    {
+      "path": "data/metadata/cafef_pilot_2021_2025_v1/pilot_summary.csv",
+      "sha256": "82ba33b303f7feab6238fea846b2001c789677e57f80c44a9ce6c90c8d3f62c5"
+    },
+    {
+      "path": "artifacts/manifests/cafef_pilot_2021_2025_v1/source_feasibility.json",
+      "sha256": "0e9aba9961123fa38158c1ed82c4f0590e35e103cb97ee2a97142ad5167619d9"
+    },
+    {
+      "path": "data/metadata/cafef_pilot_2021_2025_v1/company_collection_summary.csv",
+      "sha256": "82ba33b303f7feab6238fea846b2001c789677e57f80c44a9ce6c90c8d3f62c5"
+    }
+  ]
+}
