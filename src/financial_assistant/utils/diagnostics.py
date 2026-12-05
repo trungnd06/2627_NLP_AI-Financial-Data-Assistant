@@ -70,7 +70,7 @@ def pandas_smoke_test():
 
 def llm_configuration_status() -> dict:
     """Report booleans only; never copy credential or endpoint values."""
-    names = ("LLM_API_KEY", "LLM_MODEL", "LLM_BASE_URL")
+    names = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "LLM_API_KEY", "LLM_MODEL", "LLM_BASE_URL")
     return {
         "variables_present": {name: bool(os.environ.get(name, "").strip()) for name in names},
         "connection_test": "not_run",

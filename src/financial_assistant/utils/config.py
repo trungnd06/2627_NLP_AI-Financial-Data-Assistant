@@ -6,6 +6,8 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import yaml
 from packaging.specifiers import InvalidSpecifier, SpecifierSet
 
+SUPPORTED_PYTHON = ("3.10", "3.11", "3.12", "3.13")
+
 
 def load_setup_config(path: str | Path) -> dict:
     with Path(path).open(encoding="utf-8-sig") as stream:
@@ -22,9 +24,9 @@ def load_setup_config(path: str | Path) -> dict:
     if (
         not isinstance(versions, list)
         or not versions
-        or any(version not in ("3.10", "3.11") for version in versions)
+        or any(version not in SUPPORTED_PYTHON for version in versions)
     ):
-        raise ValueError("project.python_versions must list supported versions: 3.10, 3.11.")
+        raise ValueError("project.python_versions must list supported versions: " + ", ".join(SUPPORTED_PYTHON) + ".")
     try:
         ZoneInfo(project["timezone"])
     except (KeyError, TypeError, ZoneInfoNotFoundError) as exc:
