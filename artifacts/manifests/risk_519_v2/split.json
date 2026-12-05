@@ -1,0 +1,99 @@
+{
+  "risk_version": "risk_519_v2",
+  "created_at": "2026-12-05T16:31:09.888419+00:00",
+  "protocol": "before_period_end",
+  "research_mode": "retrospective_with_statutory_deadline_proxy",
+  "label": {
+    "name": "adverse_state_next_quarter",
+    "definition": "y=1 iff net_income < 0 AND cfo < 0 in target quarter t+1; missing -> not labelled",
+    "version": "label_v1"
+  },
+  "cutoffs": {
+    "train_fit_cutoff": "2024-01-01T00:00:00+07:00",
+    "selection_cutoff": "2025-01-01T00:00:00+07:00",
+    "evaluation_as_of": "2026-12-04T00:00:00+07:00"
+  },
+  "protocol_checks": {
+    "train_labels_before_F": true,
+    "validation_labels_before_S": true,
+    "test_decisions_after_S": true,
+    "decision_before_target_end": true,
+    "no_missing_signals_in_cohort": true,
+    "both_classes_train": true,
+    "both_classes_validation": true,
+    "all_passed": true
+  },
+  "summary": [
+    {
+      "split": "excluded",
+      "samples": 6764,
+      "companies": 519,
+      "positives": 219,
+      "positive_rate": 0.06253569388920617,
+      "first_decision": "2021-05-16 00:00:00+07:00",
+      "last_decision": "2026-02-15 00:00:00+07:00",
+      "median_lead_days": 47.0
+    },
+    {
+      "split": "inference",
+      "samples": 122,
+      "companies": 122,
+      "positives": 0,
+      "positive_rate": NaN,
+      "first_decision": "2026-02-15 00:00:00+07:00",
+      "last_decision": "2026-02-15 00:00:00+07:00",
+      "median_lead_days": 45.0
+    },
+    {
+      "split": "test",
+      "samples": 297,
+      "companies": 156,
+      "positives": 20,
+      "positive_rate": 0.06734006734006734,
+      "first_decision": "2025-02-15 00:00:00+07:00",
+      "last_decision": "2025-11-15 00:00:00+07:00",
+      "median_lead_days": 46.0
+    },
+    {
+      "split": "train",
+      "samples": 2070,
+      "companies": 379,
+      "positives": 133,
+      "positive_rate": 0.0642512077294686,
+      "first_decision": "2022-02-15 00:00:00+07:00",
+      "last_decision": "2023-08-15 00:00:00+07:00",
+      "median_lead_days": 46.0
+    },
+    {
+      "split": "validation",
+      "samples": 236,
+      "companies": 164,
+      "positives": 22,
+      "positive_rate": 0.09322033898305085,
+      "first_decision": "2024-02-15 00:00:00+07:00",
+      "last_decision": "2024-08-15 00:00:00+07:00",
+      "median_lead_days": 46.0
+    }
+  ],
+  "exclusions": [
+    {
+      "exclusion_reason": "incomplete_signals",
+      "samples": 3535
+    },
+    {
+      "exclusion_reason": "label_not_mature_at_cutoff (embargo)",
+      "samples": 119
+    },
+    {
+      "exclusion_reason": "non_consecutive_or_missing_quarter",
+      "samples": 2577
+    },
+    {
+      "exclusion_reason": "target_quarter_missing",
+      "samples": 533
+    }
+  ],
+  "sample_ids_sha256": "322bb6c7274de65054218d5d77356f1df8fe3d76f7cb365666fced005f21651b",
+  "point_in_time_eligible": false,
+  "note": "decision_at uses a statutory-deadline proxy; results are a retrospective backtest."
+}

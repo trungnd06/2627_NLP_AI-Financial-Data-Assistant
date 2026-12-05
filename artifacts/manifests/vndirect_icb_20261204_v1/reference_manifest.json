@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "reference_version": "vndirect_icb_20261204_v1",
+  "provider": "vndirect_finfo_public",
+  "created_at": "2026-12-04T17:33:41.034739+00:00",
+  "source_files": [
+    {
+      "raw_file": "data/raw/vndirect_icb_20261204_v1/icb_level1.json",
+      "request_url": "https://api-finfo.vndirect.com.vn/v4/industry_classification?q=industryLevel%3A1&size=200",
+      "sha256": "45f0783cc717fd7184890ba9d6ef47f497f44c230462fd0eb17073d6b73576fa",
+      "collected_at": "2026-12-04T17:23:02.314386+00:00"
+    },
+    {
+      "raw_file": "data/raw/vndirect_icb_20261204_v1/icb_level2.json",
+      "request_url": "https://api-finfo.vndirect.com.vn/v4/industry_classification?q=industryLevel%3A2&size=200",
+      "sha256": "7074a784e9b7d132d723dd31ac992950b8e11a392ab6bc27c1489b45e03eacc4",
+      "collected_at": "2026-12-04T17:23:03.215318+00:00"
+    },
+    {
+      "raw_file": "data/raw/vndirect_icb_20261204_v1/icb_level3.json",
+      "request_url": "https://api-finfo.vndirect.com.vn/v4/industry_classification?q=industryLevel%3A3&size=200",
+      "sha256": "16a5488bc29aef412cfca93be62f06537795b41b5240f10079c0069f516e136a",
+      "collected_at": "2026-12-04T17:23:05.241226+00:00"
+    },
+    {
+      "raw_file": "data/raw/vndirect_icb_20261204_v1/icb_level4.json",
+      "request_url": "https://api-finfo.vndirect.com.vn/v4/industry_classification?q=industryLevel%3A4&size=200",
+      "sha256": "465ae2fc8c01c4380465496a4baf88f7135bdd82c300f1a5224953c0d4116ce9",
+      "collected_at": "2026-12-04T17:23:05.596245+00:00"
+    },
+    {
+      "raw_file": "data/raw/vndirect_icb_20261204_v1/stocks_HOSE.json",
+      "request_url": "https://api-finfo.vndirect.com.vn/v4/stocks?q=type%3ASTOCK~floor%3AHOSE~status%3Alisted&size=2000",
+      "sha256": "ef25971967e6ab6f4d0b3f58191b7846175922859519b4e1f6d74c4da2af7a6c",
+      "collected_at": "2026-12-04T17:23:06.776027+00:00"
+    },
+    {
+      "raw_file": "data/raw/vndirect_icb_20261204_v1/stocks_HNX.json",
+      "request_url": "https://api-finfo.vndirect.com.vn/v4/stocks?q=type%3ASTOCK~floor%3AHNX~status%3Alisted&size=2000",
+      "sha256": "148a985fd2331ddf607277bf49a8ef15834ed5ae09d6f5b81f582223d2a72716",
+      "collected_at": "2026-12-04T17:23:07.665940+00:00"
+    },
+    {
+      "raw_file": "data/raw/vndirect_icb_20261204_v1/stocks_UPCOM.json",
+      "request_url": "https://api-finfo.vndirect.com.vn/v4/stocks?q=type%3ASTOCK~floor%3AUPCOM~status%3Alisted&size=2000",
+      "sha256": "cb21478d0a3144547e9c3dbcd1d069af9c5f9ae5210e9e7cfa6a45c0b4ef2fc4",
+      "collected_at": "2026-12-04T17:23:08.610179+00:00"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "data/metadata/vndirect_icb_20261204_v1/icb_sectors.csv",
+      "sha256": "2fccd282fc4708b1bdf1bbb5553dd3ad48969ebbbe1a7372e9da8181e505c64e"
+    },
+    {
+      "path": "data/metadata/vndirect_icb_20261204_v1/industry_map.parquet",
+      "sha256": "9e23e83289274d9cbb680fb90b49c77d13a4a461aa5441c7917666c7e053c5da"
+    }
+  ],
+  "network_requests": 0,
+  "limitations": [
+    "ICB mapping is the provider's current classification, not a point-in-time history.",
+    "Delisted issuers may be missing from listings and classification lists."
+  ]
+}

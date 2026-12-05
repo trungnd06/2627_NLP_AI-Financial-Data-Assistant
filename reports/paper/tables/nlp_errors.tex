@@ -1,0 +1,29 @@
+\begin{tabular}{llrrrrrrr}
+\toprule
+Split & Method & Correct & Refused answerable & Answered unanswerable & Wrong refusal type & Code failed & Wrong rows & Wrong values \\
+\midrule
+Test & hybrid & 60 & 0 & 0 & 0 & 0 & 0 & 0 \\
+Test & llm\_dict & 39 & 0 & 2 & 0 & 1 & 15 & 3 \\
+Test & llm\_full & 58 & 1 & 1 & 0 & 0 & 0 & 0 \\
+Test & llm\_schema & 39 & 4 & 2 & 0 & 0 & 14 & 1 \\
+Test & rule\_based & 60 & 0 & 0 & 0 & 0 & 0 & 0 \\
+\midrule
+Stress v1 & hybrid & 36 & 0 & 0 & 0 & 0 & 0 & 0 \\
+Stress v1 & llm\_dict & 31 & 0 & 1 & 0 & 1 & 3 & 0 \\
+Stress v1 & llm\_full & 35 & 0 & 1 & 0 & 0 & 0 & 0 \\
+Stress v1 & llm\_schema & 30 & 0 & 2 & 0 & 0 & 4 & 0 \\
+Stress v1 & rule\_based & 36 & 0 & 0 & 0 & 0 & 0 & 0 \\
+\midrule
+Stress v2 & hybrid & 37 & 0 & 1 & 0 & 0 & 0 & 0 \\
+Stress v2 & llm\_dict & 27 & 0 & 3 & 1 & 0 & 6 & 1 \\
+Stress v2 & llm\_full & 34 & 1 & 3 & 0 & 0 & 0 & 0 \\
+Stress v2 & llm\_schema & 27 & 0 & 3 & 1 & 0 & 7 & 0 \\
+Stress v2 & rule\_based & 38 & 0 & 0 & 0 & 0 & 0 & 0 \\
+\midrule
+Stress v3 & hybrid & 28 & 0 & 0 & 0 & 0 & 0 & 1 \\
+Stress v3 & llm\_dict & 24 & 0 & 2 & 0 & 0 & 3 & 0 \\
+Stress v3 & llm\_full & 26 & 0 & 1 & 0 & 0 & 2 & 0 \\
+Stress v3 & llm\_schema & 22 & 0 & 1 & 1 & 1 & 4 & 0 \\
+Stress v3 & rule\_based & 28 & 0 & 0 & 0 & 0 & 0 & 1 \\
+\bottomrule
+\end{tabular}

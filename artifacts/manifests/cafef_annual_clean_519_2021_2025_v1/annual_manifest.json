@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "processed_version": "cafef_annual_clean_519_2021_2025_v1",
+  "created_at": "2026-12-04T19:16:03.153075+00:00",
+  "inputs": {
+    "collection_manifest": "artifacts/manifests/cafef_annual_519_2021_2025_v1/collection_manifest.json",
+    "inventory_sha256": "f974919b09fde0f07addc32f53af3a9df6e79dab8bf29377861314608adf71af",
+    "normalization_config": "configs/normalization_market.yaml"
+  },
+  "outputs": [
+    {
+      "path": "data/processed/cafef_annual_clean_519_2021_2025_v1/annual_statements.parquet",
+      "sha256": "304398037c0e27b21e42959b28eb3e0a929e98d63e9df28188ee26ebd02215ef"
+    }
+  ],
+  "summary": {
+    "statements": 2661,
+    "companies": 519,
+    "by_report_type": {
+      "HK": 1405,
+      "K": 1118,
+      "N": 71,
+      "H": 50,
+      "MK": 14,
+      "S": 2,
+      "M": 1
+    },
+    "net_income_by_year": {
+      "2021": 508,
+      "2022": 518,
+      "2023": 514,
+      "2024": 515,
+      "2025": 502
+    },
+    "cfo_by_year": {
+      "2021": 454,
+      "2022": 494,
+      "2023": 494,
+      "2024": 428,
+      "2025": 496
+    },
+    "balance_status": {
+      "passed": 2606,
+      "failed": 53,
+      "not_testable": 2
+    },
+    "placeholder_flags": {
+      "placeholder_hddt": 206,
+      "placeholder_hdtc": 206,
+      "placeholder_hdkd": 201,
+      "zero_total_hdtc": 75,
+      "zero_total_hdkd": 15,
+      "zero_total_hddt": 8,
+      "placeholder_kqkd": 4,
+      "placeholder_cdkt": 2
+    }
+  },
+  "policy": "all-zero/null statement blocks and cash-flow totals of exactly 0 next to non-zero lines are provider placeholders (missing), not zeros; the basis (consolidated/standalone) is chosen downstream to match the quarterly table"
+}

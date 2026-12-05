@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "feature_version": "features_519_v2",
+  "created_at": "2026-12-05T16:30:21.299257+00:00",
+  "config": {
+    "feature_version": "features_519_v2",
+    "formula_version": "ratios_v1",
+    "input_processed_version": "cafef_clean_519_2021_2025_v4",
+    "input_annual_version": "cafef_annual_clean_519_2021_2025_v1",
+    "input_collection_version": "cafef_market_519_2021_2025_v3",
+    "reference_version": "vndirect_icb_20261204_v1",
+    "universes": {
+      "risk_candidate": "configs/universes/risk_candidates_20261130.json",
+      "matched_control": "configs/universes/control_sample_20261204.json",
+      "market_control": "configs/universes/market_universe_20261204.json"
+    },
+    "pilot_tickers": [
+      "HPG",
+      "HSG",
+      "NKG",
+      "FPT",
+      "CMG",
+      "ELC"
+    ],
+    "money_unit": "ty_dong",
+    "money_divisor": 1000000000,
+    "report_type_policy": "latest_coverage_then_eligible_then_consolidated",
+    "fiscal_calendar_assumption": "calendar_quarter",
+    "availability_policy": {
+      "mode": "statutory_deadline_proxy",
+      "lag_days": 45,
+      "timezone": "Asia/Ho_Chi_Minh",
+      "usable_from": "next_day_start",
+      "legal_basis": "Thông tư 96/2020/TT-BTC, Điều 14 – hạn công bố BCTC quý 20/30 ngày; cộng 15 ngày đệm",
+      "evidence_status": "proxy_not_observed_publication"
+    },
+    "growth_min_base_ty_dong": 1.0
+  },
+  "inputs": {
+    "processed_manifest": "artifacts/manifests/cafef_clean_519_2021_2025_v4/normalization_manifest.json",
+    "reference_manifest": "artifacts/manifests/vndirect_icb_20261204_v1/reference_manifest.json",
+    "annual_manifest": "artifacts/manifests/cafef_annual_clean_519_2021_2025_v1/annual_manifest.json"
+  },
+  "outputs": [
+    {
+      "path": "data/features/features_519_v2/analytics.parquet",
+      "sha256": "06e28cdafcf20e14ec7caef72c27d4f5a74c852e67bdc84802651d5055a2b5ad"
+    },
+    {
+      "path": "data/features/features_519_v2/annual.parquet",
+      "sha256": "e79aa0dc82eae536b2aa6361a6276762c9bf43a1a342fb76c5967343278faae9"
+    },
+    {
+      "path": "data/features/features_519_v2/companies.parquet",
+      "sha256": "640a31589d90abcb08a198023e9a1eef98050589a317cdb731ab53be2c83e523"
+    },
+    {
+      "path": "data/features/features_519_v2/coverage_by_industry.csv",
+      "sha256": "bf9037544a781c5640a7d94a28221a341e0840db0cf1eb32db5c0a1219053898"
+    },
+    {
+      "path": "data/features/features_519_v2/data_dictionary.json",
+      "sha256": "694c61f23da6ff5dac8faf139278da05b138c6c4808f7cc54e51b72f6dd0dacf"
+    },
+    {
+      "path": "data/features/features_519_v2/feature_lineage.parquet",
+      "sha256": "1f7e801112b413bb91a6973bb6ef00d1b95760dbd1345633e71c9de78d0ceafc"
+    },
+    {
+      "path": "data/features/features_519_v2/financial_features.parquet",
+      "sha256": "84dbca928a902b735d9caa9e669a02cd282c3038ef1b17d60d21b7b09ead5ebd"
+    }
+  ],
+  "summary": {
+    "companies": 519,
+    "company_quarters": 9489,
+    "core_complete_rows": 6509,
+    "periods": [
+      "2021Q1",
+      "2021Q2",
+      "2021Q3",
+      "2021Q4",
+      "2022Q1",
+      "2022Q2",
+      "2022Q3",
+      "2022Q4",
+      "2023Q1",
+      "2023Q2",
+      "2023Q3",
+      "2023Q4",
+      "2024Q1",
+      "2024Q2",
+      "2024Q3",
+      "2024Q4",
+      "2025Q1",
+      "2025Q2",
+      "2025Q3",
+      "2025Q4"
+    ],
+    "roles": {
+      "market_control": 306,
+      "matched_control": 107,
+      "risk_candidate": 100,
+      "pilot": 6
+    },
+    "industries": 17,
+    "feature_records": 180291,
+    "lineage_links": 2104470,
+    "annual": {
+      "company_years": 2512,
+      "by_source": {
+        "audited_annual": 2367,
+        "quarterly_sum": 79,
+        "mixed": 34,
+        "missing": 24,
+        "annual_statement": 8
+      },
+      "net_income_by_year": {
+        "2021": 481,
+        "2022": 493,
+        "2023": 498,
+        "2024": 504,
+        "2025": 504
+      }
+    }
+  },
+  "point_in_time_eligible": false,
+  "research_mode": "retrospective_with_statutory_deadline_proxy"
+}

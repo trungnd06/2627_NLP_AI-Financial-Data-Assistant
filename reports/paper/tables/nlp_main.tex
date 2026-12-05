@@ -1,0 +1,15 @@
+\begin{tabular}{lrrrrr}
+\toprule
+Evaluation set & rule\_based & hybrid & llm\_schema & llm\_dict & llm\_full \\
+\midrule
+Template dev (60) & 100.0 & 100.0 & 71.7 & 88.3 & 100.0 \\
+Template test (60) & 100.0 & 100.0 & 65.0 & 65.0 & 96.7 \\
+\midrule
+Stress v1 (36), held-out & 91.7 & -- & -- & -- & -- \\
+Stress v2 (38), held-out & 71.1 & -- & -- & -- & -- \\
+Stress v3 chat (29), held-out & 96.6 & 96.6 & 75.9 & 82.8 & 89.7 \\
+\midrule
+Stress v1 after fixes & 100.0 & 100.0 & 83.3 & 86.1 & 97.2 \\
+Stress v2 after fixes & 100.0 & 97.4 & 71.1 & 71.1 & 89.5 \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,405 @@
+% ACL-format report. Compile with XeLaTeX (Vietnamese examples) inside the official ACL template
+% project (which provides acl.sty and acl_natbib.bst). See reports/paper/README.md.
+% Every number below comes from tables/*.tex or results_summary.json (python scripts/export_report.py).
+\documentclass[11pt]{article}
+
+\usepackage[final]{acl}   % final: show the authors, no review line numbers
+\usepackage{iftex}
+\ifPDFTeX
+  \errmessage{Please compile this report with XeLaTeX (Overleaf: Menu -> Compiler -> XeLaTeX).}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+                              ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\fi
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\graphicspath{{figures/}{../figures/}}
+
+\newcommand{\vn}[1]{\textit{“#1”}}
+
+\title{Vietnamese Text-to-Pandas over Financial Statements, with\\
+Industry-Aware Emerging Sequential Patterns for Early Risk Warning}
+
+\author{[Member 1] \quad [Member 2] \quad [Member 3] \quad [Member 4] \\
+  [Course, Faculty, University] \\
+  \texttt{[emails]}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We build and evaluate an assistant that answers Vietnamese questions about the financial statements of 519
+non-financial firms listed in Vietnam (9,489 firm-quarters, 2021Q1--2025Q4, 17 ICB industries). Questions are
+parsed into a structured \emph{QueryFrame}, compiled to Pandas, checked by an AST allow-list and executed in a
+hardened sandbox. We compare this parser with three prompting levels of an LLM and a hybrid. On a 180-question
+template benchmark with independent gold code, the parser and the hybrid reach 100\% on the held-out test split,
+the best LLM variant 96.7\%. On three hand-written stress sets frozen before scoring, the parser scores 91.7\%,
+71.1\% and 96.6\% held-out; the failures motivated typo and abbreviation repair, which lifts accuracy under
+seeded typos from 66.7\% to 100\% on a fresh draw. Removing the financial synonym lexicon costs 28--40 points
+(McNemar $p<0.01$). For early warning, each firm-quarter becomes a 3-bit state with industry-specific
+thresholds, and emerging sequential patterns are mined over four-quarter windows. In a temporal backtest, a
+four-quarter history model raises test PR-AUC from 0.111 (persistence) to 0.228 at a 6.7\% base rate. Under the
+frozen protocol, validation kept no industry-aware pattern, so those methods equal the baseline; a post-hoc
+variant forced to keep seven patterns reaches 0.308 ($\Delta=+0.080$, 95\% CI [$-0.010$, $+0.132$]), suggestive
+but not significant. We report both.
+\end{abstract}
+
+\section{Introduction}
+Analysts, students and retail investors in Vietnam ask questions such as
+\vn{5 công ty ngành thép có ROA thấp nhất năm 2024} (the five steel companies with the lowest ROA in 2024), and
+increasingly type them in chat style: \vn{cty nao lo 3 quy lien tiep tinh den q3/2025} (which firms lost money
+three quarters in a row up to 2025Q3). Answering correctly requires resolving periods, tickers, ICB industries,
+metric synonyms, abbreviations and typos, and fiscal semantics. Text-to-SQL benchmarks
+\citep{yu2018spider,li2023bird}, including the Vietnamese ViText2SQL \citep{nguyen2020vitext2sql}, and English
+financial QA \citep{chen2021finqa,zhu2021tatqa} do not cover Vietnamese financial terminology over a panel of
+firms. Tools such as PandasAI \citep{pandasai} execute model-generated code with few guarantees.
+
+The topic also asks whether \emph{sequences} of financial states, read relative to each firm's industry, warn of
+distress earlier than ratios. Classic distress models use ratio snapshots \citep{beaver1966,altman1968,ohlson1980}.
+Emerging patterns \citep{dong1999emerging} are itemsets whose support grows sharply from one class to another,
+which makes them interpretable rules. We test a sequential, industry-aware variant.
+
+\paragraph{Contributions.}
+(1)~A versioned, checksummed dataset of 519 firms in four sampling groups designed to limit selection bias.
+(2)~A Vietnamese Text-to-Pandas pipeline with a defence-in-depth sandbox, compared with LLM prompting under one
+scoring contract: a leakage-free benchmark, three frozen hand-written stress sets, seeded robustness tests,
+paired McNemar tests with Holm correction, an error taxonomy and a cost analysis.
+(3)~An industry-aware emerging sequential pattern method for early warning, evaluated against six alternatives
+with company-level bootstrap intervals, paired ablations and a post-hoc sensitivity analysis that explains the
+negative result.
+(4)~A web application that shows every answer's table, chart, generated code, interpretation and sources, plus an
+evidence-based warning card per firm. Figure~\ref{fig:arch} gives an overview.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.94\textwidth]{fig_architecture.pdf}
+  \caption{System overview. The same modules serve the notebooks (one per pipeline step), the evaluation scripts
+  and the web application.}
+  \label{fig:arch}
+\end{figure*}
+
+\section{Related Work}
+\textbf{Text-to-SQL and Text-to-code.} Spider \citep{yu2018spider} and BIRD \citep{li2023bird} established
+execution accuracy as the main metric; BIRD stresses dirty values and external knowledge, both central in finance.
+DIN-SQL \citep{pourreza2023dinsql} decomposes generation into schema linking, classification and self-correction,
+and DAIL-SQL \citep{gao2024dailsql} studies question representation and example selection for LLM prompting.
+Vanna \citep{vanna} retrieves stored question--SQL pairs. ViText2SQL \citep{nguyen2020vitext2sql} showed that
+Vietnamese word segmentation and accents matter for semantic parsing. Dr.Spider \citep{chang2023drspider} measures
+robustness to meaning-preserving perturbations, which we adapt to Vietnamese chat phenomena. Our pipeline follows
+the same structure (explicit schema linking, retrieved examples, execution-feedback repair) with Pandas
+\citep{mckinney2010pandas} as the target language.
+\textbf{Financial QA.} FinQA \citep{chen2021finqa} and TAT-QA \citep{zhu2021tatqa} require numerical reasoning
+over English reports. Our setting is Vietnamese questions over a structured panel of many firms.
+\textbf{Distress prediction and pattern mining.} Ratio-based models \citep{beaver1966,altman1968,ohlson1980} are
+the standard baselines. Emerging patterns \citep{dong1999emerging} and constrained sequential mining
+\citep{wang2022seq2pat} give interpretable features. We are not aware of work that combines them with
+industry-relative state encoding for Vietnamese firms.
+
+\section{Data}
+\label{sec:data}
+Quarterly and audited annual statements come from the public CafeF API, ICB levels 1--4 from VNDirect. Every
+response is stored with its URL, timestamp and SHA-256 checksum. Snapshots are never overwritten: an offline replay
+only verifies checksums, and each processed version records the hashes of its inputs, configuration and code.
+Banks, insurers and securities firms are excluded because their statements follow different templates. To limit
+selection bias the universe has four groups (Table~\ref{tab:data}): 6 pilot firms; 100 \emph{risk candidates}
+chosen from public evidence (sanctions for misstated filings, audit qualifications, exchange warnings); 107
+\emph{matched controls} drawn from the same ICB level-2 industries in a seeded order; and the 306 remaining
+eligible HOSE/HNX firms. Money is in billion VND and ratios in percent.
+
+\begin{table}[t]
+  \centering\small
+  \resizebox{\columnwidth}{!}{\input{tables/data.tex}}
+  \caption{Sampling groups. \emph{Adverse} = net loss and negative CFO in the same quarter (our label).}
+  \label{tab:data}
+\end{table}
+
+\paragraph{Data quality.} Values are parsed with exact decimals, consolidated and standalone statements are kept
+apart, and quarterly cash flows are derived from year-to-date figures only when the previous quarter of the same
+statement exists. The source returns 0 for many missing cells; 6,946 such placeholders and 661 zero totals are
+flagged as missing instead of being read as values, which leaves CFO missing for 31\% of firm-quarters. Annual
+figures come from audited annual statements (464--483 firms per year), not from summing quarters.
+\paragraph{Availability.} True publication dates are not available, so we use the statutory deadline (quarter end
++ 45 days) as availability time. The risk results are therefore a \emph{retrospective backtest}.
+
+\section{Vietnamese Text-to-Pandas}
+\subsection{Method}
+\textbf{QueryFrame.} A question is lower-cased and accent-folded, so \vn{loi nhuan sau thue} matches \vn{lợi nhuận
+sau thuế}, then parsed into a frame: an intent (20 query types such as lookups, rankings, filters, counts, trends,
+growth, streaks, industry aggregates and comparison with the industry median, plus the actions \emph{clarify},
+\emph{no\_data} and \emph{out\_of\_scope}), tickers, an ICB industry, metrics, a period, $k$, an order and a
+numeric condition. Schema linking uses a lexicon of 116 synonyms and abbreviations for 20 metrics, matched longest
+first so that \vn{biên lợi nhuận} (margin) is not read as \vn{lợi nhuận} (profit); company names with brand
+aliases; and ICB names with 30 industry aliases. Before linking, 10 chat abbreviations (\vn{lnst}, \vn{dt},
+\vn{cty}, \ldots) are expanded and typos are repaired against a closed vocabulary built from the lexicon itself: a
+word is corrected only if exactly one vocabulary word is one edit away (adjacent transposition, or any single edit
+for words of six letters or more). Every expansion and repair is shown to the user as an assumption. Ambiguous
+questions (\vn{doanh thu bao nhiêu}) receive a clarification request, periods outside the data \emph{no\_data},
+and price or advice questions \emph{out\_of\_scope}.
+
+\textbf{LLM variants and hybrid.} A deterministic generator compiles the frame into Pandas over a quarterly frame
+\texttt{df} and an annual frame \texttt{dfy}. The LLM variants (Gemini 3.5 Flash-Lite, structured JSON output) use
+cumulative context: \emph{llm\_schema} (schema and rules), \emph{llm\_dict} (+ data dictionary and formulas) and
+\emph{llm\_full} (+ retrieved few-shot examples and up to two execution-feedback repairs). \emph{hybrid} runs the
+parser and defers to \emph{llm\_full} only when the parser asks for clarification or fails. Responses are cached by request
+content, so all reported runs are reproducible without new API calls.
+
+\textbf{Safe execution.} Generated code passes an AST allow-list (no imports, dunder attributes, I/O, \texttt{eval};
+string literals naming forbidden methods are rejected because pandas dispatches method names given as strings,
+e.g.\ \texttt{df.apply("to\_pickle", \ldots)}). It then runs in a separate process that strips credential variables,
+disables the network, replaces pandas I/O methods and installs a PEP~578 audit hook that blocks writes and process
+creation, under a timeout. A red-team suite of 23 attack programs (string dispatch, dunder chains, format-string
+escapes, \texttt{numpy} file writes, environment reads) runs without side effects.
+
+\subsection{Benchmark and protocol}
+We wrote 60 template families (three per query type) and generated three questions per family (180). Families, not
+questions, are split into examples/dev/test (60/60/60), so no template leaks across splits. Gold answers come from
+hand-written Pandas code independent of the generator, executed on the frozen snapshot. A prediction is correct
+when the action matches and, for \emph{execute}, the result equals the gold table after canonicalisation (key
+alignment, order only when implied, tolerance $10^{-4}$), as in execution accuracy
+\citep{yu2018spider,li2023bird}. Development used only dev; the LLM prompts were fixed on dev; test was run once.
+
+Because templates and parser share authors, we wrote three \textbf{stress sets} by hand with free phrasing:
+v1 (36 questions), v2 (38) and v3 (29, chat style with abbreviations and typos). Each set was frozen, and scored
+once, \emph{before} any change it could motivate; that first score is the held-out estimate. Errors on v1 and v2
+motivated the repairs above; v3 was written afterwards and never used for tuning. We also apply seven seeded
+meaning-preserving \textbf{perturbations} to the 120 dev and test questions (no diacritics, lower case, one typo,
+polite filler, chat abbreviations, all chat phenomena, chat plus typo), and redraw them with a new seed after the
+fix, so the after-fix numbers are not measured on the draw that motivated it. Proportions carry Wilson intervals
+\citep{wilson1927}; paired comparisons use exact McNemar tests \citep{mcnemar1947} with Holm correction
+\citep{holm1979}.
+
+\subsection{Results}
+\begin{table}[t]
+  \centering\small
+  \resizebox{\columnwidth}{!}{\input{tables/nlp_main.tex}}
+  \caption{Text-to-Pandas overall accuracy (\%; actions and executed results). \emph{Held-out} rows are the first
+  score of a frozen set, taken before any LLM was configured for v1--v2. LLM prompts were fixed on dev, so LLM
+  columns are held-out on every stress row; the parser's ``after fixes'' rows are not. Execution and action
+  accuracy and latency per split: Table~\ref{tab:nlpfull}.}
+  \label{tab:nlp}
+\end{table}
+
+\textbf{Parser versus LLM.} Table~\ref{tab:nlp} reports accuracy. On the template test split the parser and the
+hybrid are perfect, an upper bound given shared authorship. Context matters for the LLM: \emph{llm\_full} reaches
+96.7\% overall, against 65.0\% for \emph{llm\_schema} and \emph{llm\_dict} (McNemar--Holm $p<10^{-4}$). The
+weaker variants mostly return wrong rows (14--15 of 60 test questions), for example quarterly instead of annual
+figures or a missing industry filter; \emph{llm\_full} errs twice, once refusing an answerable question and once
+answering an unanswerable one. The parser beats \emph{llm\_schema} and
+\emph{llm\_dict} on test and on stress v2 after fixes ($p_{\mathrm{Holm}}\le0.01$); its difference to
+\emph{llm\_full} is not significant on any split.
+
+\textbf{Held-out robustness.} The stress sets show what the template score hides. The parser scored 91.7\% on v1
+and 71.1\% on v2 when each was first scored. Typical failures were the stock \vn{tổng tài sản cuối năm}
+(year-end total assets) sent to clarification, \vn{âm vốn chủ sở hữu} (negative equity) not linked to its flag,
+and streak questions that lost their anchor period (\vn{tính đến quý 4/2025}). On the chat-style v3,
+written after the fixes, it scores 96.6\% [82.8, 99.4]. Its one error is instructive: in \vn{dien bien loi nhuan}
+(profit trend), the accent-folded string contains \vn{bien loi nhuan} (margin), so the longest-match rule links the
+wrong metric. The perturbation study (Table~\ref{tab:robust}) isolates the repairs: one typo dropped the parser
+from 100\% to 66.7\%, and chat style with a typo to 53.3\% (all $p_{\mathrm{Holm}}<0.05$); on a fresh draw after
+the fix these are 100\% and 99.2\%. On a 40-question sample, \emph{llm\_full} is far more robust to typos than the unrepaired parser (95.0\%) but
+loses accuracy under chat style (82.5\%); the hybrid stays at 97.5--100\%.
+
+\begin{table}[t]
+  \centering\small
+  \resizebox{\columnwidth}{!}{\input{tables/nlp_robustness.tex}}
+  \caption{Accuracy (\%) under meaning-preserving perturbations of the 120 dev+test questions; LLM methods on a
+  seeded 40-question sample. $^{*}$ differs from original wording (McNemar--Holm, $p<0.05$). $^\dagger$ deterministic
+  perturbation, identical in both draws, hence not held-out after the fix.}
+  \label{tab:robust}
+\end{table}
+
+\textbf{Hybrid routing.} The hybrid called the LLM on 5\% of test questions, with median latency 95\,ms against
+4.9\,s for \emph{llm\_full} and 20 times fewer input tokens (Table~\ref{tab:cost}), and stays within one question of
+the parser on every set: its two stress errors are an inherited \emph{confident} parser error (v3) and an LLM answer
+to a question the parser correctly sent to clarification (v2). An oracle that picks the correct one of parser and LLM reaches 100\%
+on every split, and on v3 the LLM answers the question the parser gets wrong, so confidence-based routing is the
+clear next step.
+
+\begin{table}[t]
+  \centering\small
+  \resizebox{\columnwidth}{!}{\input{tables/nlp_cost.tex}}
+  \caption{Cost on the template test split: share of questions sent to the LLM, latency percentiles, LLM tokens per
+  question and share of answers that needed an execution-feedback repair.}
+  \label{tab:cost}
+\end{table}
+
+\textbf{Lexicon ablation.} Removing resources from the parser with questions and scoring fixed
+(Table~\ref{tab:lex}): keeping only the 20 canonical metric names costs 35--40 points on the templates and 28--37
+points on the stress sets, all significant ($p<0.01$). Removing company and industry aliases costs one stress
+question (\vn{Hòa Phát}). The domain synonym dictionary carries the NLP performance.
+
+\begin{table}[t]
+  \centering\small
+  \resizebox{\columnwidth}{!}{\input{tables/nlp_lexicon.tex}}
+  \caption{Lexicon ablation of the parser (overall accuracy, \%). $^{*}$ differs from the full lexicon (exact
+  McNemar, $p<0.05$).}
+  \label{tab:lex}
+\end{table}
+
+\section{Industry-Aware Emerging Patterns for Early Warning}
+\subsection{Task and protocol}
+A sample is a firm's window of four consecutive quarters $t-3..t$. The label is $y=1$ iff the firm reports a net
+loss \emph{and} negative CFO in quarter $t{+}1$. The decision time is the proxy availability of quarter $t$, a
+median of 46 days \emph{before} quarter $t{+}1$ ends, so this is early warning, not nowcasting. Splits are
+temporal on information time, with embargoes so that no label used for fitting is unknown at the next stage:
+train 2,070 windows (379 firms, 6.4\% positive), validation 236 (164 firms, 9.3\%), test 297 (156 firms, 6.7\%,
+decisions 2025-02-15 to 2025-11-15). Windows whose three signals are not complete in all four quarters are
+excluded. Features, grids and thresholds were frozen in a configuration file before the test set was opened.
+
+\subsection{State encoding and mining}
+Each firm-quarter becomes a 3-bit token $b_1b_2b_3$: CFO $<0$; debt-to-assets above the 75th percentile; net margin
+below the 25th percentile. \textbf{Industry awareness} means the percentiles are fitted on \emph{training} data
+per ICB industry, with market-wide thresholds for industries with fewer than 12 training firms. The high-debt
+threshold is 65.4\% for real estate but 59.1\% for industrial goods, and the low-margin threshold 3.7\% for real
+estate but 0.5\% for technology, so a leveraged developer is not flagged by a software firm's standard. We mine
+contiguous subsequences of length 2--3 within each window. A pattern's growth rate is
+$\mathrm{GR}=\mathrm{supp}_{y=1}/\mathrm{supp}_{y=0}$ \citep{dong1999emerging}; patterns with GR $\ge2$ or 3, at
+least 5 or 10 supporting windows and at least 3 firms are kept (grid), up to 40, as binary features plus a match
+count and the maximum log-GR. Table~\ref{tab:patterns} lists the strongest patterns: most show a low margin appearing or
+persisting, often next to negative CFO or rising leverage (e.g.\ \texttt{000}$\rightarrow$\texttt{001}$\rightarrow$\texttt{001},
+GR 10.9; \texttt{001}$\rightarrow$\texttt{011}, GR 5.8).
+
+\begin{table}[t]
+  \centering\small
+  \resizebox{\columnwidth}{!}{\input{tables/patterns.tex}}
+  \caption{Top emerging patterns (industry thresholds, training windows, at least 5 windows). Bits: CFO$<$0, high
+  debt, low margin.}
+  \label{tab:patterns}
+\end{table}
+
+\subsection{Methods}
+P0 predicts persistence (the current quarter's adverse state). B0 is a logistic regression (LR) on last-quarter
+ratios. B1 is an LR on the four-quarter history $H$ of ten ratios and flags (net margin, debt/assets, ROA,
+CFO/assets, accruals/assets, revenue QoQ, equity ratio, loss, negative CFO, negative equity). B2 adds frequent
+patterns. B3 adds emerging patterns mined on all firms with market-wide thresholds. C1 switches to industry
+thresholds (B3$\rightarrow$C1 isolates the encoder). B4 also mines emerging patterns separately within each
+industry (C1$\rightarrow$B4 isolates per-industry mining). All model-based methods share $H$, winsorisation fitted on
+train and the grid $C\in\{0.03,0.1,0.3,1\}\times$ class weight; pattern methods also search the mining grid. The
+configuration and alert threshold are chosen by PR-AUC and F1 on validation; PR-AUC is the primary metric under
+class imbalance \citep{saito2015prc}. Test intervals come from a company-level bootstrap with 1,000 resamples
+\citep{efron1993bootstrap}; paired differences use the same resamples.
+
+\subsection{Results}
+\begin{table}[t]
+  \centering\small
+  \resizebox{\columnwidth}{!}{\input{tables/risk.tex}}
+  \caption{Early warning on the frozen test set (297 windows, 20 positives). F1 and recall at the validation
+  threshold.}
+  \label{tab:risk}
+\end{table}
+
+\begin{table}[t]
+  \centering\small
+  \resizebox{\columnwidth}{!}{\input{tables/ablation.tex}}
+  \caption{Paired ablations on test (company bootstrap, 1,000 resamples).}
+  \label{tab:abl}
+\end{table}
+
+\textbf{History beats snapshots.} Every learned model scores above persistence (Table~\ref{tab:risk},
+Figure~\ref{fig:forest}). The four-quarter history model B1 reaches PR-AUC 0.228 [0.094, 0.381] and ROC-AUC 0.753,
+improving on P0 by $+0.117$ [$+0.018$, $+0.227$] and on the last-quarter model B0 by $+0.102$ with
+$P(\Delta\le0)=0.037$ (Table~\ref{tab:abl}).
+
+\textbf{Selection is noisy.} B2 has the best validation PR-AUC (0.373) and is the product model, but scores 0.177
+on test. Validation holds only 22 positive windows, so differences of a few hundredths between methods are within
+selection noise; the frozen protocol keeps this choice rather than re-selecting on test.
+
+\textbf{What happened to the industry-aware patterns.} C1 and B4 equal B1 exactly. This is not a bug: for both,
+the validation-best configuration (at least 10 supporting windows) kept \emph{no} pattern, and every configuration
+that kept one scored lower on validation (best 0.359 with seven patterns versus 0.361 with none). To answer the
+natural follow-up we re-ran the same grid and selection rule restricted to configurations with at least one pattern
+(Table~\ref{tab:sens}; post-hoc, test only scored). The industry-threshold encoder with seven pooled patterns (C1)
+reaches 0.308 [0.121, 0.440], $\Delta=+0.080$ [$-0.010$, $+0.132$] over B1, $P(\Delta\le0)=0.058$: the largest
+gain of any pattern block, but not significant and not chosen by validation. Per-industry mining (B4) hurts
+($\Delta=-0.045$): training data hold 0--32 positive windows per industry, and at the 5-window threshold 15 of 17
+industries yield no emerging pattern at all.
+
+\begin{table}[t]
+  \centering\small
+  \resizebox{\columnwidth}{!}{\input{tables/risk_sensitivity.tex}}
+  \caption{Post-hoc sensitivity: pattern methods forced to keep $\ge1$ pattern (same grid and validation rule; test
+  only scored). B3 reproduces Table~\ref{tab:risk}.}
+  \label{tab:sens}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig_risk_prauc.pdf}
+  \caption{Test PR-AUC with 95\% company-bootstrap CIs. The vertical line is the base rate.}
+  \label{fig:forest}
+\end{figure}
+
+\textbf{Interpretation.} Two effects limit the patterns. The tokens threshold three variables that are already in
+$H$ at every lag, so a linear model on $H$ represents much of what a contiguous pattern encodes. Emerging patterns
+are also rare (3.8--6.0\% support among positive windows), so with 133 positive training windows they seldom fire.
+Industry-relative \emph{thresholds} help more than industry-specific \emph{mining}, which splits already scarce
+positives 17 ways. We therefore claim no predictive gain from the patterns; their demonstrated value is
+\emph{explanatory}: the warning card shows a firm's four-quarter state chain, the matched patterns and the largest
+model contributions.
+
+\section{The Assistant}
+A FastAPI service exposes the same modules as the notebooks. The single-page interface has an overview, the chat
+assistant (Figure~\ref{fig:app}; tabs for the result table, chart, generated Pandas, the interpreted frame and
+sources, plus assumption, repair and coverage notes, and a method selector covering all five methods), company
+profiles with the warning card, an industry-filtered risk ranking for 2026Q1 (122 firms with complete signals),
+the mined patterns, and all evaluation results with confidence intervals. Without LLM credentials the hybrid
+falls back to the parser. Every number shown traces to a versioned snapshot, a feature manifest and a model bundle.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{app_assistant.png}
+  \caption{Answer to \vn{5 công ty ngành thép có ROA thấp nhất năm 2024}: the interpreted intent, metric, period and
+  industry as chips, a narrated result, a chart and the generated code.}
+  \label{fig:app}
+\end{figure}
+
+\section{Limitations and Ethics}
+\label{sec:limits}
+(i)~Templates and parser share authors, so 100\% on test is an upper bound; the stress sets are small (29--38
+questions, 95\% Wilson intervals up to 30 points wide) and written by the same team, so an external test set is needed.
+(ii)~We evaluate one LLM (Gemini 3.5 Flash-Lite, free tier); stronger models may close the gap to the parser.
+(iii)~Availability dates are a statutory proxy, the ICB classification is current rather than historical, and fiscal
+calendars and units are verified only on reference statements. (iv)~The risk test set has 20 positives, so
+intervals are wide and the forced-pattern result needs confirmation on later quarters; scores from the
+class-weighted models rank firms but are not calibrated probabilities. (v)~Risk scores are not investment advice,
+and data-quality flags are not accusations of fraud. Risk candidates were chosen from public evidence and are
+analysed only together with matched controls and the market population. Provider data are kept local and not
+redistributed.
+
+\section{Conclusion}
+A Vietnamese Text-to-Pandas assistant built on an explicit QueryFrame, a domain lexicon with closed-vocabulary
+typo repair and a hardened sandbox answers structured financial questions reliably, transparently and over 50
+times faster (median latency) than prompting an LLM, which needs a dictionary and examples to approach it. The synonym dictionary is
+the key resource, and frozen hand-written sets were essential to expose what template scores hide. For early
+warning, four-quarter histories beat persistence and snapshot ratios. Industry-aware emerging patterns added no
+significant predictive value under our frozen protocol; industry-relative thresholds are the promising part, and
+per-industry mining needs more positive cases than one market can supply. Code, notebooks (one per step),
+configurations, manifests and tests are released with the report.
+
+\bibliography{references}
+
+\appendix
+\section{Detailed NLP Results}
+\label{app:nlp}
+Table~\ref{tab:nlpfull} breaks Table~\ref{tab:nlp} down into execution accuracy (EX, on \emph{execute} questions),
+action accuracy and mean latency including sandbox execution.
+
+\begin{table*}[t]
+  \centering\small
+  \input{tables/nlp.tex}
+  \caption{Text-to-Pandas results per split and method (\%; ms = mean latency).}
+  \label{tab:nlpfull}
+\end{table*}
+
+\section{Reproducibility}
+\texttt{make data} collects and normalises the snapshots, \texttt{make all} reruns features, benchmark,
+evaluation, robustness, analysis and report export from them, and \texttt{python scripts/check\_notebooks.py}
+re-executes notebooks 00--11 in fresh kernels (steps 01--02 offline). The 195 unit tests use synthetic data only and
+run in continuous integration without network or credentials. LLM answers are replayed from a content-addressed
+cache.
+
+\end{document}

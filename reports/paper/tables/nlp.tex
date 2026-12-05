@@ -1,0 +1,38 @@
+\begin{tabular}{llrrrr}
+\toprule
+Split & Method & EX & Action & Overall & ms \\
+\midrule
+Template test & rule\_based & 100.0 & 100.0 & 100.0 & 163 \\
+Template test & hybrid & 100.0 & 100.0 & 100.0 & 440 \\
+Template test & llm\_schema & 62.7 & 90.0 & 65.0 & 4983 \\
+Template test & llm\_dict & 62.7 & 95.0 & 65.0 & 6205 \\
+Template test & llm\_full & 98.0 & 96.7 & 96.7 & 6044 \\
+\midrule
+Stress v2 held-out (38) & rule\_based & 65.6 & 81.6 & 71.1 & 73 \\
+Stress v2 held-out (38) & hybrid & 65.6 & 81.6 & 71.1 & 80 \\
+\midrule
+Stress v3 chat held-out (29) & rule\_based & 95.7 & 100.0 & 96.6 & 83 \\
+Stress v3 chat held-out (29) & hybrid & 95.7 & 100.0 & 96.6 & 544 \\
+Stress v3 chat held-out (29) & llm\_schema & 78.3 & 89.7 & 75.9 & 5961 \\
+Stress v3 chat held-out (29) & llm\_dict & 87.0 & 93.1 & 82.8 & 6102 \\
+Stress v3 chat held-out (29) & llm\_full & 91.3 & 96.6 & 89.7 & 6212 \\
+\midrule
+Stress v1 (36) & rule\_based & 100.0 & 100.0 & 100.0 & 82 \\
+Stress v1 (36) & hybrid & 100.0 & 100.0 & 100.0 & 448 \\
+Stress v1 (36) & llm\_schema & 86.2 & 94.4 & 83.3 & 5552 \\
+Stress v1 (36) & llm\_dict & 89.7 & 94.4 & 86.1 & 5443 \\
+Stress v1 (36) & llm\_full & 100.0 & 97.2 & 97.2 & 5863 \\
+\midrule
+Stress v2 after fixes & rule\_based & 100.0 & 100.0 & 100.0 & 91 \\
+Stress v2 after fixes & hybrid & 100.0 & 97.4 & 97.4 & 385 \\
+Stress v2 after fixes & llm\_schema & 77.4 & 89.5 & 71.1 & 5555 \\
+Stress v2 after fixes & llm\_dict & 77.4 & 89.5 & 71.1 & 6032 \\
+Stress v2 after fixes & llm\_full & 96.8 & 89.5 & 89.5 & 4940 \\
+\midrule
+Template dev & rule\_based & 100.0 & 100.0 & 100.0 & 101 \\
+Template dev & hybrid & 100.0 & 100.0 & 100.0 & 402 \\
+Template dev & llm\_schema & 68.0 & 95.0 & 71.7 & 6028 \\
+Template dev & llm\_dict & 86.0 & 98.3 & 88.3 & 5921 \\
+Template dev & llm\_full & 100.0 & 100.0 & 100.0 & 6116 \\
+\bottomrule
+\end{tabular}

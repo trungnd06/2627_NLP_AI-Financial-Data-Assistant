@@ -1,0 +1,11 @@
+\begin{tabular}{lrrrrrr}
+\toprule
+Method & LLM share & p50 ms & p95 ms & In tok./q & Out tok./q & Repair rate \\
+\midrule
+hybrid & 5\% & 95 & 496 & 230 & 5 & 0\% \\
+llm\_dict & 100\% & 4754 & 11750 & 3983 & 163 & 0\% \\
+llm\_full & 100\% & 4926 & 11788 & 4647 & 128 & 0\% \\
+llm\_schema & 100\% & 4586 & 10252 & 2931 & 168 & 0\% \\
+rule\_based & 0\% & 82 & 284 & 0 & 0 & -- \\
+\bottomrule
+\end{tabular}

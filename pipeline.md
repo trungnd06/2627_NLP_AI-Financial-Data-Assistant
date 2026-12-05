@@ -1,6 +1,8 @@
 # Pipeline phát triển theo module và notebook
 
-> Cập nhật ngày 30/11/2026. Đã triển khai notebook `00_setup`, `01_collect_data` và `02_clean_standardize`. Đã tải snapshot thật 106 mã và chuẩn hóa phục vụ khảo sát hồi cứu có cờ giả định; chưa xác minh đầy đủ đơn vị/ngành/niên độ và lịch sử công bố. Các bước `03–11` còn là thiết kế. Mỗi notebook có đầu vào, đầu ra và điều kiện hoàn thành rõ ràng. Các giao diện hàm ở bước chưa triển khai vẫn là đề xuất.
+> Cập nhật ngày 04/12/2026. **Đã triển khai đủ 12 notebook `00–11`** và web app. Dữ liệu mở rộng lên **519 doanh nghiệp** (6 pilot + 100 ứng viên rủi ro + 107 đối chứng cùng ngành + 306 tổng thể thị trường), 9.489 doanh nghiệp–quý 2021Q1–2025Q4, 17 ngành ICB cấp 2 (VNDirect). Ngày công bố thật chưa có nên phần rủi ro là backtest hồi cứu với proxy hạn công bố (+45 ngày, `point_in_time_eligible=False`).
+>
+> Kết quả đã khóa (dữ liệu `cafef_clean_519_2021_2025_v4` + BCTC năm `cafef_annual_clean_519_2021_2025_v1`, đặc trưng `features_519_v2`): bước 02 coi khối số liệu toàn 0 của nguồn và tổng lưu chuyển tiền = 0 cạnh các dòng khác 0 là **thiếu** (7.607 quan sát; trước đây làm sai CFO quý). Bảng năm `dfy` lấy BCTC năm đã kiểm toán (cùng cơ sở hợp nhất/riêng lẻ), thiếu mới cộng đủ 4 quý, kèm cột chênh lệch LNST sau kiểm toán; năm 2024 có 504 doanh nghiệp (trước 234). Text-to-Pandas `rule_based` đạt 100% trên test của benchmark khuôn mẫu `nlp_bench_v2` (180 câu, 60 họ mẫu); bộ 38 câu viết tay `nlp_stress_v2`, khóa trước khi sửa parser, đạt **71,1%** (ước lượng held-out); sau khi sửa các lỗi tổng quát, `nlp_stress_v1` và `nlp_stress_v2` đều 100% (không còn held-out). Các phương pháp `llm_*` chạy bằng Gemini 3.5 Flash-Lite (784 lượt gọi, có lưu đệm): trên test `llm_schema` 65,0%, `llm_dict` 65,0%, `llm_full` 96,7%, `hybrid` 100%; trên v2 (LLM chưa từng thấy) `llm_full` 89,5%, `hybrid` 97,4%; thiếu từ điển/ví dụ thì LLM chủ yếu lấy sai tập dòng, còn lỗi của `llm_full` gần như toàn là từ chối sai. Bộ chat viết tay `nlp_stress_v3` (29 câu, khóa trước khi chạy): luật 96,6%, `llm_full` 89,7%. Kiểm tra độ bền (`run_robustness.py`): trước khi thêm sửa chính tả/viết tắt, một lỗi gõ làm luật còn 66,7% và kiểu chat + lỗi gõ còn 53,3%; sau khi sửa, trên bản rút nhiễu mới, 100% và 99,2%. Phân tích ghép cặp (`analyze_nlp.py`: McNemar chính xác + Holm, Wilson, phân loại lỗi, chi phí) và bộ kiểm thử tấn công sandbox (đã vá lỗ hổng ghi file qua tên hàm dạng chuỗi của pandas) được thêm vào. Ablation từ điển (`run_lexicon_ablation.py`): bỏ đồng nghĩa/viết tắt làm giảm 28–40 điểm (McNemar p<0,01). Cảnh báo sớm `risk_519_v2` (test 297 mẫu, 156 doanh nghiệp, tỷ lệ nền 6,7%; mẫu nhỏ vì CFO quý thiếu ở 31% doanh nghiệp–quý): B1 PR-AUC 0,228 [0,094; 0,381] so với persistence 0,111, B1 − P0 = +0,117 [+0,018; +0,227]; mô hình chọn trên validation là B2 (0,373) nhưng trên test các khối mẫu tuần tự không cải thiện so với B1. Giao diện là **FastAPI + SPA tĩnh** (`app/`) thay cho Streamlit trong thiết kế ban đầu; cùng gọi `assistant.service`. Khai phá mẫu dùng bộ khai phá mẫu liên tiếp tự viết (`mining/miner.py`), Seq2Pat là tùy chọn. Các mô tả bên dưới giữ thiết kế gốc; chỗ nào khác bản cài đặt được ghi chú trong README.
 
 ## 1. Mục tiêu và phạm vi
 
@@ -13,7 +15,7 @@ Hai mục tiêu cần đánh giá:
 
 Phạm vi ban đầu đề xuất: 60–120 doanh nghiệp thuộc 2–3 ngành phi tài chính, khoảng 20–24 quý nếu thu thập được. Chốt quy mô sau khảo sát độ phủ và nhãn. Bản đầu dùng LLM có sẵn và Logistic Regression; chưa cần fine-tune LLM, OCR toàn bộ PDF hoặc cập nhật thời gian thực.
 
-**Dùng mỗi notebook cho một bước là hợp lý.** Các thuật toán và hàm dùng chung được viết trong module; notebook gọi các hàm đó, kiểm tra và trình bày kết quả. Streamlit sau này gọi cùng bộ module và các mô hình đã lưu.
+**Dùng mỗi notebook cho một bước là hợp lý.** Các thuật toán và hàm dùng chung được viết trong module; notebook gọi các hàm đó, kiểm tra và trình bày kết quả. Web app (`app/server.py`, FastAPI) gọi cùng bộ module và các mô hình đã lưu.
 
 ## 2. Nguyên tắc tổ chức
 
@@ -24,7 +26,7 @@ Phạm vi ban đầu đề xuất: 60–120 doanh nghiệp thuộc 2–3 ngành 
 | `configs/` | Công thức, tham số, nguồn dữ liệu và mốc thời gian |
 | `data/` | Dữ liệu gốc, dữ liệu chuẩn và các đặc trưng theo phiên bản |
 | `artifacts/` | Prompt, từ điển, encoder, mẫu, mô hình và manifest đã lưu |
-| `app/` | Giao diện Streamlit gọi package để trả lời câu hỏi |
+| `app/` | Web app FastAPI + SPA tĩnh gọi package để trả lời câu hỏi |
 | `evaluation/`, `reports/` | Bộ câu hỏi, đáp án chuẩn, kết quả và tài liệu nộp |
 
 ### 2.1. Bố cục chung của một notebook
@@ -137,17 +139,17 @@ Bước `10` có hai mốc: bản `analytics_only` sau `05` để hỏi số li�
 
 **Điều kiện chuyển bước:** Python/dependencies nền tảng phù hợp, import được package, tìm đúng đường dẫn, Pandas smoke test đạt và manifest đọc lại được. Seq2Pat thiếu được ghi rõ và phải kiểm chứng trước `07`; LLM/sandbox phải hoàn tất trước `05`. Không gọi thành phần chưa kiểm tra là đã sẵn sàng.
 
-Stack nền tảng hỗ trợ Python 3.10/3.11; môi trường hiện dùng là Conda `data_processing` với Python 3.10. Các bước sau dự kiến dùng Pandas, Parquet, scikit-learn, Seq2Pat, Jupyter, Streamlit và Docker. Các khoảng phiên bản cho bước `00` đã khai báo trong `pyproject.toml`; chưa có lockfile khẳng định toàn bộ stack đã kiểm chứng. Seq2Pat có Cython/C++; cần kiểm tra riêng trước khi dùng. [Tài liệu cài đặt](https://fidelity.github.io/seq2pat/installation.html).
+Package hỗ trợ Python 3.10–3.13 (đã kiểm chứng 3.13 trên Windows, `.venv`). Dependencies và các extra (`notebook`, `data`, `mining`, `ml`, `llm`, `app`, `dev`, `all`) khai báo trong `pyproject.toml`; cài một lần bằng `make install`. Seq2Pat có Cython/C++, cần kiểm tra riêng trước khi dùng. [Tài liệu cài đặt](https://fidelity.github.io/seq2pat/installation.html).
 
 ### 01 — Thu thập dữ liệu
 
 **File:** `01_collect_data.ipynb`.
 
-**Trạng thái thực tế:** đã triển khai và chạy pilot CafeF cho HPG, HSG, NKG, FPT, CMG, ELC, nhãn năm 2021–2025. Có 8.816 dòng chỉ tiêu gốc, 116/120 doanh nghiệp–quý đủ sáu chỉ tiêu kiểm tra; 3 đối chiếu HPG quý III/2025 đạt. Notebook 11 cell code chạy lại offline bằng kernel mới trong Conda `data_processing`. Có thể chuyển `02` với phạm vi hồi cứu; chưa đủ lịch sử công bố/bản sửa để đánh giá point-in-time.
+**Trạng thái thực tế:** snapshot `cafef_market_519_2021_2025_v3` gồm 519 doanh nghiệp phi tài chính HOSE/HNX (6 mẫu + 100 ứng viên rủi ro + 107 đối chứng cùng ngành + 306 còn lại), nhãn năm 2021–2025: 519/519 mã có dữ liệu tài chính, 416 mã đạt ngưỡng tối thiểu, 183 mã đủ sáu chỉ tiêu ở mọi quý, 737.379 dòng chỉ tiêu gốc; 3/3 đối chiếu HPG quý III/2025 đạt. Notebook chạy lại offline bằng kernel mới (`python scripts/check_notebooks.py 01`). Chưa có lịch sử công bố/bản sửa nên nhánh rủi ro là backtest hồi cứu. Bản pilot 6 mã và bản 106 mã trước đó đã được thay thế và không còn trong repo.
 
 **Đầu vào:** danh sách doanh nghiệp/ngành, khoảng thời gian và cấu hình nguồn.
 
-**Module đã có:** `data/adapters/cafef.py`, `data/storage.py`, `data/collection_config.py` và `data/collect.py`. `configs/data.yaml` giữ pilot; `configs/data_expanded.yaml` là mặc định notebook, ghim manifest 100 ứng viên bằng checksum, cộng 6 mã mẫu thành 106. Phạm vi năm vẫn là 2021–2025, ngành ứng viên chưa xác minh. Snapshot mở rộng lưu phiên bản riêng; script `collect_data.py` cho phép chọn cấu hình và tải/replay rõ ràng.
+**Module đã có:** `data/adapters/cafef.py`, `data/storage.py`, `data/collection_config.py`, `data/collect.py`, `data/reference.py` (phân ngành ICB VNDirect) và `data/annual.py` (BCTC năm). Cấu hình `configs/data_market.yaml` ghim ba manifest danh sách mã trong `configs/universes/` bằng SHA-256; `configs/data_annual.yaml` dùng cùng danh sách cho BCTC năm.
 
 **Thứ tự thực hiện:**
 
@@ -167,7 +169,7 @@ Adapter hiện triển khai dùng CafeF công khai và không phụ thuộc Vnst
 - `data/metadata/<dataset_version>/sources.parquet`: nguồn và ngày công bố.
 - `data/metadata/<dataset_version>/collection_log.csv`: tình trạng thu thập.
 - `data/metadata/<dataset_version>/source_inventory.parquet`: mã/nhãn/kỳ và giá trị nguồn dạng chuỗi, giữ độ chính xác số nguyên; chưa chuyển số quý/lũy kế.
-- `companies.parquet`, `metric_coverage.csv`, `spot_checks.csv` và `pilot_summary.csv`: kiểm tra pilot.
+- `companies.parquet`, `metric_coverage.csv`, `spot_checks.csv` và `pilot_summary.csv`: hồ sơ, độ phủ, đối chiếu HPG (tên `pilot_summary.csv` giữ để tương thích, nội dung giống `company_collection_summary.csv`).
 - `company_collection_summary.csv`: trạng thái đủ sáu chỉ tiêu/thiếu/không có dữ liệu của mọi mã; log checkpoint sau từng mã, chạy lại dùng cache và thử các nguồn chưa lấy được.
 - `artifacts/manifests/<dataset_version>/collection_manifest.json`: cấu hình, nguồn và checksum; `source_feasibility.json`: quyết định nguồn.
 
@@ -186,19 +188,19 @@ Không dùng ngày tải dữ liệu hôm nay làm ngày dữ liệu đã có tr
 
 **Điều kiện chuyển bước:** có snapshot, biết độ đầy đủ và chế độ nghiên cứu khả thi. Demo sử dụng snapshot; việc có snapshot không tự chứng minh dữ liệu đã tồn tại tại thời điểm dự báo lịch sử.
 
-**Cách chạy đã có:** chọn kernel `data_processing`, Restart Kernel → Run All trong `01_collect_data.ipynb` để thử tải cả 106 mã. Terminal tương đương: `python scripts/collect_data.py --config configs/data_expanded.yaml --allow-network`. Bỏ cờ mạng để replay; đổi `CONFIG_FILE` thành `configs/data.yaml` trong notebook nếu chỉ muốn pilot. Snapshot đã có phải khớp URL/checksum; cấu hình khác cần dataset_version mới. Mã lỗi hoặc đã hủy niêm yết có thể không đủ dữ liệu: giữ log và tiếp tục mã khác. `ready_for_step02` là ngưỡng tập con dùng được; không đồng nghĩa `all_configured_companies_complete`. Metadata thời gian thiếu giữ null; nghiên cứu vẫn chỉ hồi cứu. Bằng chứng rủi ro năm 2026 là căn cứ chọn mẫu, chưa phải nhãn huấn luyện cho dữ liệu 2021–2025.
+**Cách chạy đã có:** Restart Kernel → Run All trong `01_collect_data.ipynb` (mặc định `configs/data_market.yaml`). Terminal: `make data` (lần đầu, cần mạng) hoặc `make replay` (chỉ kiểm tra checksum). Replay một snapshot đã hoàn tất không ghi lại bất kỳ tệp nào, nên hash mà manifest chuẩn hóa ghim luôn khớp. Snapshot đã có phải khớp URL/checksum; cấu hình khác cần dataset_version mới. Mã lỗi hoặc đã hủy niêm yết có thể không đủ dữ liệu: giữ log và tiếp tục mã khác. `ready_for_step02` là ngưỡng tập con dùng được; không đồng nghĩa `all_configured_companies_complete`. Bằng chứng rủi ro năm 2026 là căn cứ chọn mẫu, chưa phải nhãn huấn luyện cho dữ liệu 2021–2025.
 
 ### 02 — Làm sạch và chuẩn hóa
 
 **File:** `02_clean_standardize.ipynb`.
 
-**Trạng thái thực tế:** đã triển khai và chạy offline trên snapshot 106 mã, 147.956 dòng nguồn. Tạo 2.007 dòng doanh nghiệp–kỳ–loại báo cáo, 1.898 dòng đủ sáu chỉ tiêu và 1.865 dòng đủ chỉ tiêu/cân đối đạt để khảo sát; 3/3 đối chiếu HPG đạt. Có 7 giá trị nguồn vượt ngưỡng rà soát, 36 dòng lệch cân đối, 8 dòng thiếu đầu vào cân đối. Các số/cờ này không phải kết luận sai phạm doanh nghiệp.
+**Trạng thái thực tế:** `cafef_clean_519_2021_2025_v4`: 121.314 quan sát (gồm 23.423 dòng tiền quý suy ra từ lũy kế), 9.983 dòng doanh nghiệp–kỳ–loại báo cáo, 6.804 dòng đủ chỉ tiêu cốt lõi, 6.717 dòng đủ điều kiện khảo sát; cân đối đạt/lệch/không kiểm tra được 9.779/183/21; 8.198 quan sát bị cách ly; 3/3 đối chiếu HPG đạt. Số 0 giả của nguồn được gắn cờ thay vì coi là giá trị. Các cờ này không phải kết luận sai phạm doanh nghiệp.
 
 **Đầu vào:** dữ liệu và metadata của bước `01`.
 
-**Module đã có:** `data/normalize.py`, `data/preprocessing/numbers.py`, `data/preprocessing/periods.py`, `data/quality.py`, `data/asof.py`; cấu hình `configs/normalization.yaml`; script chạy và script kiểm chứng notebook. Xem README để đọc trách nhiệm từng file.
+**Module đã có:** `data/normalize.py`, `data/preprocessing/numbers.py`, `data/preprocessing/periods.py`, `data/quality.py`, `data/asof.py`; cấu hình `configs/normalization_market.yaml`. Chi tiết: [docs/data_pipeline_00_02.md](docs/data_pipeline_00_02.md).
 
-**Chạy:** chọn kernel `data_processing` → Restart Kernel → Run All. Terminal: `python scripts/normalize_data.py`; kiểm tra kernel mới và chặn HTTP: `python scripts/check_normalize_notebook.py`.
+**Chạy:** Restart Kernel → Run All. Terminal: `python scripts/normalize_data.py` (mặc định cấu hình market); kiểm tra bằng kernel mới, chặn HTTP: `python scripts/check_notebooks.py 02`.
 
 **Thứ tự thực hiện:**
 
@@ -224,7 +226,7 @@ Không dùng ngày tải dữ liệu hôm nay làm ngày dữ liệu đã có tr
 - Khi có nhiều nguồn, chốt thứ tự ưu tiên trong cấu hình và ghi nguồn được chọn. Không chọn bản công bố muộn hơn mốc truy vấn dù nó có chất lượng tốt hơn.
 - Truy vấn `as_of=T` chọn bản có `available_at <= T` theo chính sách cố định. Bảng “mới nhất” phục vụ phân tích hiện tại cần được phân biệt với bảng lịch sử dùng đánh giá.
 
-**Đầu ra đã có:** `data/processed/cafef_clean_106_2021_2025_v1/` gồm `companies.parquet`, `financials.parquet`, `observations.parquet`, `provenance.parquet`, `quarantine.parquet`, `quality_report.json`, `raw_numeric_issues.csv`, `unmapped_metrics.csv`, `balance_checks.csv`, `normalization_spot_checks.csv`, `review_queue.csv`. Manifest checksum đầu vào/code/chính sách/đầu ra tại `artifacts/manifests/<version>/normalization_manifest.json`. Tệp dữ liệu vẫn bị Git ignore.
+**Đầu ra đã có:** `data/processed/cafef_clean_519_2021_2025_v4/` gồm `companies.parquet`, `financials.parquet`, `observations.parquet`, `provenance.parquet`, `quarantine.parquet`, `quality_report.json`, `raw_numeric_issues.csv`, `unmapped_metrics.csv`, `balance_checks.csv`, `normalization_spot_checks.csv`, `review_queue.csv`. Manifest checksum đầu vào/code/chính sách/đầu ra tại `artifacts/manifests/<version>/normalization_manifest.json`. Tệp dữ liệu vẫn bị Git ignore.
 
 **Quy tắc triển khai hiện tại:**
 
@@ -333,9 +335,9 @@ Ví dụ: CFO Q2 = CFO lũy kế 6 tháng − CFO Q1. Bản CFO Q1 điều chỉ
 
 Khóa LLM không được chuyển vào môi trường chạy mã sinh ra. Kiểm tra AST là lớp lọc bổ sung, cần đi cùng môi trường thực thi cô lập.
 
-**Đầu ra:** `artifacts/dictionaries/<nlp_version>/financial_terms.json`, `artifacts/nlp/<nlp_version>/` và `evaluation/results/<run_id>/nlp_dev/`.
+**Đầu ra:** từ điển thuật ngữ nằm trong mã (`nlp/terms.py`, `nlp/schema_linking/`), cấu hình phương pháp trong `configs/app.yaml` (`nlp`), đệm phản hồi LLM trong `data/llm_cache/`, kết quả dev ở `evaluation/results/nlp_bench_v2/nlp_dev/`.
 
-`artifacts/nlp/<nlp_version>/methods/<method_id>/` lưu prompt, ví dụ đã chọn, từ điển, giới hạn sửa lỗi, schema đầu ra và cấu hình LLM cho từng phương pháp. `comparison_registry.json` liệt kê các phương pháp báo cáo; `selected_method.json` chỉ ra cấu hình dùng trong sản phẩm. Hai danh sách này có thể khác nhau.
+Năm phương pháp (`rule_based`, `llm_schema`, `llm_dict`, `llm_full`, `hybrid`) dùng chung bộ thực thi; prompt và ví dụ few-shot ở `nlp/prompts.py`, lựa chọn mặc định của sản phẩm là `nlp.default_method` trong `configs/app.yaml` (`hybrid`, tự lùi về `rule_based` khi không có khóa LLM). Khóa đọc từ biến môi trường hoặc `.env` (Git bỏ qua), không bao giờ vào sandbox, log hay đệm.
 
 **Điều kiện chuyển bước:** các dạng câu đã đăng ký chạy được, có kết quả dev và căn cứ kiểm tra. Bước này chỉ dùng examples/dev; test dùng ở `09`.
 
@@ -589,7 +591,7 @@ print(answer.explanation)
 
 **Đầu ra:** `reports/demo/<run_id>/scenarios.jsonl` và kết quả minh họa.
 
-**Điều kiện chuyển bước:** luồng câu hỏi → kết quả → căn cứ gọi được qua một service. Streamlit import service này trực tiếp; khi chat không cần chạy lần lượt notebook hoặc huấn luyện lại.
+**Điều kiện chuyển bước:** luồng câu hỏi → kết quả → căn cứ gọi được qua một service. Web app import service này trực tiếp; khi chat không cần chạy lần lượt notebook hoặc huấn luyện lại.
 
 ### 11 — Xuất tài nguyên báo cáo
 
@@ -613,102 +615,41 @@ Notebook này chỉ tổng hợp tệp kết quả, không gọi lại LLM, mô 
 
 **Điều kiện hoàn thành:** tài nguyên xuất được từ kết quả đã lưu. Viết nội dung báo cáo, làm slide và quay video vẫn là đầu việc riêng.
 
-## 5. Cây cấu trúc mục tiêu
-
-Cây này bổ sung notebooks và gom module vào package để import thống nhất. Các thư mục rỗng `src/data/`, `src/nlp/`... hiện có sẽ được sắp xếp dưới package khi triển khai. Bản cập nhật tài liệu chưa di chuyển hoặc tạo mã nguồn.
+## 5. Cây cấu trúc thực tế
 
 ```text
-2627_NLP_AI-Financial-Data-Assistant/
-│
-├── notebooks/                       # Mỗi file là một bước
-│   ├── 00_setup.ipynb
-│   ├── 01_collect_data.ipynb
-│   ├── 02_clean_standardize.ipynb
-│   ├── 03_eda_financial_features.ipynb
-│   ├── 04_build_nlp_benchmark.ipynb
-│   ├── 05_text_to_pandas.ipynb
-│   ├── 06_build_risk_dataset.ipynb
-│   ├── 07_mine_sequential_patterns.ipynb
-│   ├── 08_train_risk_model.ipynb
-│   ├── 09_evaluate.ipynb
-│   ├── 10_assistant_demo.ipynb
-│   └── 11_export_report.ipynb
-│
-├── src/                             # Mã nguồn Python
-│   └── financial_assistant/         # Package dùng chung
-│       ├── __init__.py
-│       ├── utils/                   # Đường dẫn, cấu hình, manifest
-│       ├── data/                    # Thu thập, chuẩn hóa, chỉ tiêu
-│       │   ├── adapters/
-│       │   └── preprocessing/
-│       ├── nlp/                     # Hiểu câu hỏi, sinh Pandas
-│       │   └── schema_linking/
-│       ├── execution/               # Kiểm tra và thực thi cô lập
-│       ├── mining/                  # Mã hóa chuỗi và khai phá
-│       ├── risk/                    # Dataset, huấn luyện, suy luận
-│       ├── evaluation/              # Hàm đánh giá và xuất kết quả
-│       ├── explanation/             # Diễn giải từ căn cứ
-│       └── assistant/               # Điều phối truy vấn
-│
-├── app/
-│   ├── components/
-│   ├── pages/
-│   └── main.py
-│
-├── data/                            # Tệp dữ liệu theo phiên bản
-│   ├── raw/
-│   ├── processed/
-│   ├── features/
-│   └── metadata/
-│
-├── configs/
-│   ├── data.yaml
-│   ├── nlp.yaml
-│   ├── risk.yaml
-│   ├── mining.yaml
-│   ├── evaluation.yaml
-│   └── app.yaml
-│
-├── artifacts/                       # Thành phần đã lưu
-│   ├── nlp/
-│   ├── dictionaries/
-│   ├── patterns/
-│   ├── models/
-│   └── manifests/
-│
-├── evaluation/                      # Dữ liệu và kết quả đánh giá
-│   ├── questions/
-│   ├── ground_truth/
-│   └── results/
-│
-├── splits/                          # ID cohort/split đã chốt, nếu được chia sẻ
-│   └── <split_version>/
-│
-├── tests/                           # Kiểm tra module
-│   ├── data/
-│   ├── nlp/
-│   ├── execution/
-│   ├── mining/
-│   └── risk/
-│
-├── reports/
-│   ├── paper/
-│   │   └── tables/
-│   ├── figures/
-│   ├── slides/
-│   └── demo/
-│
-├── pyproject.toml                   # Package và dependencies
-├── .env.example                     # Mẫu biến môi trường
-├── .gitignore
-├── README.md
-├── de_bai.md
-└── pipeline.md
+.
+├── notebooks/                 # 00–11, mỗi notebook một bước; chạy lại: python scripts/check_notebooks.py
+├── src/financial_assistant/   # package dùng chung (notebook, script, web app cùng import)
+│   ├── utils/                 # đường dẫn, cấu hình, chẩn đoán môi trường, seed
+│   ├── data/                  # thu thập (collect, adapters/cafef), ICB (reference), chuẩn hóa, BCTC năm, đặc trưng
+│   ├── nlp/                   # semantic parser, sửa lỗi gõ/viết tắt, sinh Pandas, LLM (Gemini/Claude), benchmark
+│   │   └── schema_linking/    # catalog cột, doanh nghiệp, ngành
+│   ├── execution/             # kiểm tra AST + sandbox tiến trình riêng
+│   ├── mining/                # mã hóa chuỗi sự kiện, khai phá mẫu nổi bật theo ngành
+│   ├── risk/                  # tập dữ liệu dự báo, mô hình B0–C1, pipeline
+│   ├── evaluation/            # chấm NLP, McNemar/Holm, nhiễu giữ nghĩa, chỉ số rủi ro
+│   ├── explanation/           # diễn giải câu trả lời và tín hiệu rủi ro
+│   ├── assistant/             # điều phối hỏi đáp cho web app
+│   └── reporting.py           # bảng LaTeX và hình cho báo cáo
+├── scripts/                   # điểm vào dòng lệnh, gọi qua Makefile
+├── app/                       # server.py (HTTP + API JSON) và static/ (giao diện)
+├── configs/                   # data_market, normalization_market, data_annual, features, risk, evaluation, app, setup
+│   └── universes/             # ba danh sách mã có SHA-256
+├── data/                      # (Git bỏ qua) raw/, metadata/, processed/, features/, llm_cache/
+├── artifacts/
+│   ├── manifests/             # manifest checksum của từng phiên bản dữ liệu/kết quả
+│   ├── models/, patterns/     # (risk_519_v2) mô hình và mẫu tuần tự đã chốt
+├── evaluation/
+│   ├── questions/, ground_truth/   # nlp_bench_v2 (sinh từ khuôn), nlp_stress_v1–v3 (viết tay)
+│   └── results/               # (Git bỏ qua) nlp_bench_v2/, risk_519_v2/, notebook_checks/
+├── tests/                     # data/, nlp/, execution/, mining/, risk/, evaluation/ (pytest, offline)
+├── reports/                   # paper/ (ACL), slides/, figures/, demo/
+├── docs/data_pipeline_00_02.md
+├── Makefile, pyproject.toml, .env.example, README.md, pipeline.md
 ```
 
-Các thư mục module cần khai báo package phù hợp, chẳng hạn thêm `__init__.py`; cây chỉ hiển thị một tệp đại diện. Quản lý dependencies trong `pyproject.toml`; xuất tệp khóa hoặc `requirements.txt` cho môi trường triển khai sau khi kiểm chứng.
-
-`src/financial_assistant/data/` chứa mã, `data/` cấp gốc chứa tệp dữ liệu. Tương tự, module `evaluation/` chứa hàm đánh giá; thư mục `evaluation/` cấp gốc chứa câu hỏi, đáp án và kết quả. Các ví dụ few-shot được lưu cùng phiên bản NLP trong artifacts để ứng dụng tải lại.
+Mã nằm trong `src/financial_assistant/`, tệp dữ liệu ở `data/` cấp gốc. Tương tự, module `evaluation/` chứa hàm đánh giá, còn thư mục `evaluation/` cấp gốc chứa câu hỏi, đáp án và kết quả. Mỗi lớp dữ liệu chỉ giữ phiên bản đang dùng; các phiên bản thử nghiệm trước đó đã được xóa sau khi bị thay thế. Riêng các thư mục `*_prefix` trong kết quả NLP là bằng chứng giữ lại có chủ đích: kết quả chụp trước khi sửa parser.
 
 ## 6. Khi thay đổi một bước, chạy lại những gì?
 
