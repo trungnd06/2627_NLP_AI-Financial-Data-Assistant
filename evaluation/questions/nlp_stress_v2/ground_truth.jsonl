@@ -1,0 +1,38 @@
+{"question_id": "stress2_000", "expected_action": "execute", "result": {"kind": "table", "columns": ["ticker", "period", "revenue"], "rows": [["SAB", "2025Q3", 6436.577577988]], "truncated": false}}
+{"question_id": "stress2_001", "expected_action": "execute", "result": {"kind": "table", "columns": ["ticker", "period", "net_income"], "rows": [["DGC", "2025Q2", 890.782611747]], "truncated": false}}
+{"question_id": "stress2_002", "expected_action": "execute", "result": {"kind": "table", "columns": ["ticker", "year", "equity"], "rows": [["VHM", 2023, 182636.305098851]], "truncated": false}}
+{"question_id": "stress2_003", "expected_action": "execute", "result": {"kind": "table", "columns": ["ticker", "year", "revenue"], "rows": [["PNJ", 2022, 33876.454559153]], "truncated": false}}
+{"question_id": "stress2_004", "expected_action": "execute", "result": {"kind": "table", "columns": ["ticker", "year", "net_income"], "rows": [["DHG", 2025, 852.354107582]], "truncated": false}}
+{"question_id": "stress2_005", "expected_action": "execute", "result": {"kind": "table", "columns": ["ticker", "period", "net_margin"], "rows": [["GAS", "2024Q4", 8.227417701696274]], "truncated": false}}
+{"question_id": "stress2_006", "expected_action": "execute", "result": {"kind": "table", "columns": ["ticker", "period", "roe"], "rows": [["REE", "2025Q2", 3.146808561364166]], "truncated": false}}
+{"question_id": "stress2_007", "expected_action": "no_data", "result": null}
+{"question_id": "stress2_008", "expected_action": "execute", "result": {"kind": "table", "columns": ["ticker", "year", "net_income"], "rows": [["HVN", 2024, 7957.562758426], ["VJC", 2024, 1404.003392859]], "truncated": false}}
+{"question_id": "stress2_009", "expected_action": "execute", "result": {"kind": "table", "columns": ["ticker", "period", "revenue"], "rows": [["DCM", "2025Q2", 6037.272334845], ["DPM", "2025Q2", 5301.128849642]], "truncated": false}}
+{"question_id": "stress2_010", "expected_action": "execute", "result": {"kind": "table", "columns": ["ticker", "revenue"], "rows": [["PLX", 83631.407329088], ["MWG", 39852.507152646], ["VIC", 39135.103]], "truncated": false}}
+{"question_id": "stress2_011", "expected_action": "execute", "result": {"kind": "table", "columns": ["ticker", "net_margin"], "rows": [["TNC", 132.70850563332797], ["DPR", 34.14453870122598], ["DGC", 30.776099526740524], ["TRC", 26.402970551635917], ["PHR", 25.542134831466967]], "truncated": false}}
+{"question_id": "stress2_012", "expected_action": "execute", "result": {"kind": "table", "columns": ["ticker", "total_assets"], "rows": [["VIC", 1121457.028], ["VHM", 786375.247], ["HPG", 257921.58141315], ["NVL", 249792.311486353], ["VJC", 139458.571644297], ["MSN", 128963.171], ["GAS", 93531.511866676], ["POW", 88449.897954902], ["FPT", 88089.621779862], ["PLX", 86116.520697256]], "truncated": false}}
+{"question_id": "stress2_013", "expected_action": "execute", "result": {"kind": "table", "columns": ["ticker", "net_income"], "rows": [["LDG", -304.642441644], ["TDH", -284.458829412], ["DRH", -117.506431444]], "truncated": false}}
+{"question_id": "stress2_014", "expected_action": "execute", "result": {"kind": "scalar", "value": 193}}
+{"question_id": "stress2_015", "expected_action": "execute", "result": {"kind": "scalar", "value": 201}}
+{"question_id": "stress2_016", "expected_action": "execute", "result": {"kind": "table", "columns": ["ticker", "net_income"], "rows": [["SMT", -10.137031681]], "truncated": false}}
+{"question_id": "stress2_017", "expected_action": "execute", "result": {"kind": "table", "columns": ["ticker", "roe"], "rows": [["CMC", 32.383715827174015], ["MCF", 107.78641019544185], ["PIA", 41.07327304913254], ["SMN", 29.693561972828242], ["TDH", 47.82277014399102], ["VCM", 30.075563492186006]], "truncated": false}}
+{"question_id": "stress2_018", "expected_action": "execute", "result": {"kind": "table", "columns": ["ticker", "debt_to_assets"], "rows": [["CIG", 81.48665990856605], ["CLM", 81.26812233667928], ["CTT", 90.32158317950783], ["DLG", 80.36956342824405], ["FRT", 81.57287199421143], ["HU1", 81.68969629199613], ["HVN", 104.98084897553062], ["ILB", 156.73427445879423], ["KMT", 82.73649581622782], ["KST", 87.11495302510397], ["LDG", 81.43332656517089], ["POT", 87.23816757303833], ["PSD", 83.59791928314027], ["PTD", 92.83410288199843], ["SMC", 83.35255796114916], ["TDH", 86.75436633504667], ["THT", 85.25607568268421], ["TMB", 84.52601348397259], ["TMT", 90.62881365055784], ["TTF", 85.05151883962068], ["VC9", 91.0416897331946], ["VE3", 88.93358872039295], ["VE4", 84.68801385048631], ["VGP", 95.1664380698667], ["VIC", 83.55333865700241], ["VTH", 81.16997018019744]], "truncated": false}}
+{"question_id": "stress2_019", "expected_action": "execute", "result": {"kind": "table", "columns": ["ticker", "equity"], "rows": [["HVN", -3100.095924299], ["KSD", -7.775495096], ["VE4", -0.260901993]], "truncated": false}}
+{"question_id": "stress2_020", "expected_action": "execute", "result": {"kind": "table", "columns": ["ticker", "period", "revenue"], "rows": [["VNM", "2024Q1", 14112.411317058], ["VNM", "2024Q3", 15537.337313473], ["VNM", "2024Q4", 15477.073125441]], "truncated": false}}
+{"question_id": "stress2_021", "expected_action": "execute", "result": {"kind": "table", "columns": ["ticker", "year", "net_income"], "rows": [["HPG", 2021, 34520.954931298], ["HPG", 2022, 8444.429054516], ["HPG", 2023, 6800.388315081], ["HPG", 2024, 12020.023621271], ["HPG", 2025, 15514.931571606]], "truncated": false}}
+{"question_id": "stress2_022", "expected_action": "execute", "result": {"kind": "scalar", "value": 21.0498500348411}}
+{"question_id": "stress2_023", "expected_action": "execute", "result": {"kind": "scalar", "value": 14.108668767778909}}
+{"question_id": "stress2_024", "expected_action": "execute", "result": {"kind": "table", "columns": ["ticker", "period", "revenue"], "rows": [["VNM", "2025Q1", 12934.505332856]], "truncated": false}}
+{"question_id": "stress2_025", "expected_action": "execute", "result": {"kind": "table", "columns": ["company_value", "industry_mean"], "rows": [[28.563435264945607, 10.36363784923982]], "truncated": false}}
+{"question_id": "stress2_026", "expected_action": "execute", "result": {"kind": "scalar", "value": 360.82799863768753}}
+{"question_id": "stress2_027", "expected_action": "execute", "result": {"kind": "scalar", "value": 53546.402684275}}
+{"question_id": "stress2_028", "expected_action": "execute", "result": {"kind": "table", "columns": ["ticker"], "rows": [["CAR"], ["ICG"], ["IDJ"], ["OCH"], ["PDR"], ["TJC"], ["UNI"]], "truncated": false}}
+{"question_id": "stress2_029", "expected_action": "execute", "result": {"kind": "table", "columns": ["ticker"], "rows": [["AMV"], ["DAH"], ["DTL"], ["FID"], ["NBP"], ["PIT"], ["SDG"], ["SHN"], ["SMT"], ["SSM"], ["VPG"], ["VPH"]], "truncated": false}}
+{"question_id": "stress2_030", "expected_action": "execute", "result": {"kind": "table", "columns": ["ticker", "audit_adjustment_pct"], "rows": [["SDA", -1012.9397], ["AMV", -519.685], ["NRC", -200.7931], ["LDG", -122.1462], ["HID", -99.1704]], "truncated": false}}
+{"question_id": "stress2_031", "expected_action": "execute", "result": {"kind": "scalar", "value": 33}}
+{"question_id": "stress2_032", "expected_action": "out_of_scope", "result": null}
+{"question_id": "stress2_033", "expected_action": "out_of_scope", "result": null}
+{"question_id": "stress2_034", "expected_action": "no_data", "result": null}
+{"question_id": "stress2_035", "expected_action": "no_data", "result": null}
+{"question_id": "stress2_036", "expected_action": "clarify", "result": null}
+{"question_id": "stress2_037", "expected_action": "clarify", "result": null}
