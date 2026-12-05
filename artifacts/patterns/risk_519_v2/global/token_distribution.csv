@@ -1,0 +1,9 @@
+﻿token,count,meaning
+000,3172,bình thường
+100,1850,CFO âm
+010,724,nợ cao
+001,611,biên LN thấp
+101,577,"CFO âm, biên LN thấp"
+110,559,"CFO âm, nợ cao"
+011,419,"nợ cao, biên LN thấp"
+111,368,"CFO âm, nợ cao, biên LN thấp"

@@ -1,0 +1,1250 @@
+{
+  "params": {
+    "min_windows": 5,
+    "min_companies": 3,
+    "min_growth_rate": 2.0
+  },
+  "frequent": [
+    {
+      "pattern": [
+        "000",
+        "000"
+      ],
+      "group": "all",
+      "count": 762,
+      "support": 0.3681159420289855,
+      "companies": 207,
+      "count_risk": 25,
+      "support_risk": 0.18796992481203006,
+      "companies_risk": 23,
+      "count_normal": 737,
+      "support_normal": 0.38048528652555497,
+      "growth_rate": 0.49402679017761497,
+      "zero_normal_support": false,
+      "log_gr": -0.7051655321358938
+    },
+    {
+      "pattern": [
+        "000",
+        "100"
+      ],
+      "group": "all",
+      "count": 645,
+      "support": 0.3115942028985507,
+      "companies": 199,
+      "count_risk": 28,
+      "support_risk": 0.21052631578947367,
+      "companies_risk": 25,
+      "count_normal": 617,
+      "support_normal": 0.31853381517811047,
+      "growth_rate": 0.6609229719355114,
+      "zero_normal_support": false,
+      "log_gr": -0.41411797854494176
+    },
+    {
+      "pattern": [
+        "100",
+        "000"
+      ],
+      "group": "all",
+      "count": 599,
+      "support": 0.2893719806763285,
+      "companies": 186,
+      "count_risk": 27,
+      "support_risk": 0.20300751879699247,
+      "companies_risk": 23,
+      "count_normal": 572,
+      "support_normal": 0.2953020134228188,
+      "growth_rate": 0.6874572795625427,
+      "zero_normal_support": false,
+      "log_gr": -0.3747555901902268
+    },
+    {
+      "pattern": [
+        "000",
+        "000",
+        "000"
+      ],
+      "group": "all",
+      "count": 373,
+      "support": 0.18019323671497584,
+      "companies": 124,
+      "count_risk": 6,
+      "support_risk": 0.045112781954887216,
+      "companies_risk": 6,
+      "count_normal": 367,
+      "support_normal": 0.18946824987093444,
+      "growth_rate": 0.23810206715699328,
+      "zero_normal_support": false,
+      "log_gr": -1.4350558436412733
+    },
+    {
+      "pattern": [
+        "100",
+        "100"
+      ],
+      "group": "all",
+      "count": 329,
+      "support": 0.15893719806763285,
+      "companies": 113,
+      "count_risk": 19,
+      "support_risk": 0.14285714285714285,
+      "companies_risk": 13,
+      "count_normal": 310,
+      "support_normal": 0.1600413009808983,
+      "growth_rate": 0.892626728110599,
+      "zero_normal_support": false,
+      "log_gr": -0.1135867831275095
+    },
+    {
+      "pattern": [
+        "000",
+        "000",
+        "100"
+      ],
+      "group": "all",
+      "count": 245,
+      "support": 0.11835748792270531,
+      "companies": 124,
+      "count_risk": 10,
+      "support_risk": 0.07518796992481203,
+      "companies_risk": 10,
+      "count_normal": 235,
+      "support_normal": 0.12132163138874548,
+      "growth_rate": 0.6197408414653656,
+      "zero_normal_support": false,
+      "log_gr": -0.47845388596487115
+    },
+    {
+      "pattern": [
+        "100",
+        "000",
+        "000"
+      ],
+      "group": "all",
+      "count": 219,
+      "support": 0.10579710144927536,
+      "companies": 112,
+      "count_risk": 5,
+      "support_risk": 0.03759398496240601,
+      "companies_risk": 5,
+      "count_normal": 214,
+      "support_normal": 0.11048012390294269,
+      "growth_rate": 0.3402782657578526,
+      "zero_normal_support": false,
+      "log_gr": -1.077991567402509
+    },
+    {
+      "pattern": [
+        "000",
+        "100",
+        "000"
+      ],
+      "group": "all",
+      "count": 217,
+      "support": 0.10483091787439613,
+      "companies": 96,
+      "count_risk": 5,
+      "support_risk": 0.03759398496240601,
+      "companies_risk": 5,
+      "count_normal": 212,
+      "support_normal": 0.10944759938048529,
+      "growth_rate": 0.34348843807632284,
+      "zero_normal_support": false,
+      "log_gr": -1.06860182705267
+    },
+    {
+      "pattern": [
+        "010",
+        "110"
+      ],
+      "group": "all",
+      "count": 163,
+      "support": 0.078743961352657,
+      "companies": 53,
+      "count_risk": 6,
+      "support_risk": 0.045112781954887216,
+      "companies_risk": 5,
+      "count_normal": 157,
+      "support_normal": 0.08105317501290656,
+      "growth_rate": 0.5565825391504238,
+      "zero_normal_support": false,
+      "log_gr": -0.5859398009350111
+    },
+    {
+      "pattern": [
+        "100",
+        "000",
+        "100"
+      ],
+      "group": "all",
+      "count": 163,
+      "support": 0.078743961352657,
+      "companies": 74,
+      "count_risk": 8,
+      "support_risk": 0.06015037593984962,
+      "companies_risk": 7,
+      "count_normal": 155,
+      "support_normal": 0.08002065049044915,
+      "growth_rate": 0.7516856657773465,
+      "zero_normal_support": false,
+      "log_gr": -0.28543704005416864
+    },
+    {
+      "pattern": [
+        "010",
+        "010"
+      ],
+      "group": "all",
+      "count": 147,
+      "support": 0.07101449275362319,
+      "companies": 50,
+      "count_risk": 6,
+      "support_risk": 0.045112781954887216,
+      "companies_risk": 5,
+      "count_normal": 141,
+      "support_normal": 0.07279297883324728,
+      "growth_rate": 0.6197408414653656,
+      "zero_normal_support": false,
+      "log_gr": -0.47845388596487115
+    },
+    {
+      "pattern": [
+        "100",
+        "100",
+        "000"
+      ],
+      "group": "all",
+      "count": 145,
+      "support": 0.07004830917874397,
+      "companies": 75,
+      "count_risk": 5,
+      "support_risk": 0.03759398496240601,
+      "companies_risk": 4,
+      "count_normal": 140,
+      "support_normal": 0.07227671657201859,
+      "growth_rate": 0.5201396348012889,
+      "zero_normal_support": false,
+      "log_gr": -0.6536579749899619
+    },
+    {
+      "pattern": [
+        "000",
+        "100",
+        "100"
+      ],
+      "group": "all",
+      "count": 142,
+      "support": 0.06859903381642513,
+      "companies": 73,
+      "count_risk": 9,
+      "support_risk": 0.06766917293233082,
+      "companies_risk": 7,
+      "count_normal": 133,
+      "support_normal": 0.06866288074341766,
+      "growth_rate": 0.985527729097179,
+      "zero_normal_support": false,
+      "log_gr": -0.014578015700292303
+    },
+    {
+      "pattern": [
+        "101",
+        "000"
+      ],
+      "group": "all",
+      "count": 142,
+      "support": 0.06859903381642513,
+      "companies": 58,
+      "count_risk": 19,
+      "support_risk": 0.14285714285714285,
+      "companies_risk": 16,
+      "count_normal": 123,
+      "support_normal": 0.06350025813113061,
+      "growth_rate": 2.2497096399535423,
+      "zero_normal_support": false,
+      "log_gr": 0.8108011589792651
+    },
+    {
+      "pattern": [
+        "110",
+        "010"
+      ],
+      "group": "all",
+      "count": 137,
+      "support": 0.06618357487922705,
+      "companies": 48,
+      "count_risk": 5,
+      "support_risk": 0.03759398496240601,
+      "companies_risk": 5,
+      "count_normal": 132,
+      "support_normal": 0.06814661848218895,
+      "growth_rate": 0.5516632490316701,
+      "zero_normal_support": false,
+      "log_gr": -0.5948174749670284
+    },
+    {
+      "pattern": [
+        "000",
+        "101"
+      ],
+      "group": "all",
+      "count": 131,
+      "support": 0.06328502415458938,
+      "companies": 50,
+      "count_risk": 18,
+      "support_risk": 0.13533834586466165,
+      "companies_risk": 16,
+      "count_normal": 113,
+      "support_normal": 0.05833763551884357,
+      "growth_rate": 2.319914831326103,
+      "zero_normal_support": false,
+      "log_gr": 0.8415304743690663
+    },
+    {
+      "pattern": [
+        "001",
+        "100"
+      ],
+      "group": "all",
+      "count": 130,
+      "support": 0.06280193236714976,
+      "companies": 52,
+      "count_risk": 14,
+      "support_risk": 0.10526315789473684,
+      "companies_risk": 11,
+      "count_normal": 116,
+      "support_normal": 0.059886422302529684,
+      "growth_rate": 1.7577132486388385,
+      "zero_normal_support": false,
+      "log_gr": 0.5640136736941361
+    },
+    {
+      "pattern": [
+        "100",
+        "001"
+      ],
+      "group": "all",
+      "count": 130,
+      "support": 0.06280193236714976,
+      "companies": 54,
+      "count_risk": 15,
+      "support_risk": 0.11278195488721804,
+      "companies_risk": 14,
+      "count_normal": 115,
+      "support_normal": 0.05937016004130098,
+      "growth_rate": 1.899640405361229,
+      "zero_normal_support": false,
+      "log_gr": 0.641664607924202
+    },
+    {
+      "pattern": [
+        "101",
+        "001"
+      ],
+      "group": "all",
+      "count": 130,
+      "support": 0.06280193236714976,
+      "companies": 51,
+      "count_risk": 21,
+      "support_risk": 0.15789473684210525,
+      "companies_risk": 16,
+      "count_normal": 109,
+      "support_normal": 0.05627258647392876,
+      "growth_rate": 2.8058908739739254,
+      "zero_normal_support": false,
+      "log_gr": 1.0317210906795213
+    },
+    {
+      "pattern": [
+        "001",
+        "000"
+      ],
+      "group": "all",
+      "count": 121,
+      "support": 0.058454106280193235,
+      "companies": 47,
+      "count_risk": 8,
+      "support_risk": 0.06015037593984962,
+      "companies_risk": 8,
+      "count_normal": 113,
+      "support_normal": 0.05833763551884357,
+      "growth_rate": 1.031073258367157,
+      "zero_normal_support": false,
+      "log_gr": 0.030600258152737547
+    },
+    {
+      "pattern": [
+        "100",
+        "101"
+      ],
+      "group": "all",
+      "count": 110,
+      "support": 0.05314009661835749,
+      "companies": 47,
+      "count_risk": 15,
+      "support_risk": 0.11278195488721804,
+      "companies_risk": 14,
+      "count_normal": 95,
+      "support_normal": 0.049044914816726896,
+      "growth_rate": 2.299564701226751,
+      "zero_normal_support": false,
+      "log_gr": 0.8327198446869113
+    },
+    {
+      "pattern": [
+        "000",
+        "001"
+      ],
+      "group": "all",
+      "count": 108,
+      "support": 0.05217391304347826,
+      "companies": 49,
+      "count_risk": 15,
+      "support_risk": 0.11278195488721804,
+      "companies_risk": 12,
+      "count_normal": 93,
+      "support_normal": 0.048012390294269486,
+      "growth_rate": 2.3490177055542083,
+      "zero_normal_support": false,
+      "log_gr": 0.8539972431341963
+    },
+    {
+      "pattern": [
+        "001",
+        "101"
+      ],
+      "group": "all",
+      "count": 95,
+      "support": 0.04589371980676329,
+      "companies": 41,
+      "count_risk": 14,
+      "support_risk": 0.10526315789473684,
+      "companies_risk": 13,
+      "count_normal": 81,
+      "support_normal": 0.041817243159525036,
+      "growth_rate": 2.5172189733593244,
+      "zero_normal_support": false,
+      "log_gr": 0.923154710128062
+    },
+    {
+      "pattern": [
+        "001",
+        "001"
+      ],
+      "group": "all",
+      "count": 92,
+      "support": 0.044444444444444446,
+      "companies": 37,
+      "count_risk": 14,
+      "support_risk": 0.10526315789473684,
+      "companies_risk": 11,
+      "count_normal": 78,
+      "support_normal": 0.040268456375838924,
+      "growth_rate": 2.6140350877192984,
+      "zero_normal_support": false,
+      "log_gr": 0.960895038110909
+    },
+    {
+      "pattern": [
+        "110",
+        "110"
+      ],
+      "group": "all",
+      "count": 91,
+      "support": 0.04396135265700483,
+      "companies": 29,
+      "count_risk": 6,
+      "support_risk": 0.045112781954887216,
+      "companies_risk": 4,
+      "count_normal": 85,
+      "support_normal": 0.04388229220443986,
+      "growth_rate": 1.0280406899601946,
+      "zero_normal_support": false,
+      "log_gr": 0.02765474792298065
+    },
+    {
+      "pattern": [
+        "111",
+        "011"
+      ],
+      "group": "all",
+      "count": 87,
+      "support": 0.042028985507246375,
+      "companies": 34,
+      "count_risk": 6,
+      "support_risk": 0.045112781954887216,
+      "companies_risk": 5,
+      "count_normal": 81,
+      "support_normal": 0.041817243159525036,
+      "growth_rate": 1.0788081314397104,
+      "zero_normal_support": false,
+      "log_gr": 0.07585684974085839
+    },
+    {
+      "pattern": [
+        "011",
+        "111"
+      ],
+      "group": "all",
+      "count": 84,
+      "support": 0.04057971014492753,
+      "companies": 31,
+      "count_risk": 5,
+      "support_risk": 0.03759398496240601,
+      "companies_risk": 5,
+      "count_normal": 79,
+      "support_normal": 0.04078471863706763,
+      "growth_rate": 0.9217664414200056,
+      "zero_normal_support": false,
+      "log_gr": -0.0814634048476791
+    },
+    {
+      "pattern": [
+        "010",
+        "111"
+      ],
+      "group": "all",
+      "count": 71,
+      "support": 0.03429951690821256,
+      "companies": 29,
+      "count_risk": 4,
+      "support_risk": 0.03007518796992481,
+      "companies_risk": 4,
+      "count_normal": 67,
+      "support_normal": 0.03458957150232318,
+      "growth_rate": 0.8694871507126023,
+      "zero_normal_support": false,
+      "log_gr": -0.13985172308583346
+    },
+    {
+      "pattern": [
+        "101",
+        "101"
+      ],
+      "group": "all",
+      "count": 71,
+      "support": 0.03429951690821256,
+      "companies": 30,
+      "count_risk": 5,
+      "support_risk": 0.03759398496240601,
+      "companies_risk": 5,
+      "count_normal": 66,
+      "support_normal": 0.034073309241094474,
+      "growth_rate": 1.1033264980633402,
+      "zero_normal_support": false,
+      "log_gr": 0.09832970559291693
+    },
+    {
+      "pattern": [
+        "100",
+        "100",
+        "100"
+      ],
+      "group": "all",
+      "count": 68,
+      "support": 0.03285024154589372,
+      "companies": 31,
+      "count_risk": 3,
+      "support_risk": 0.022556390977443608,
+      "companies_risk": 2,
+      "count_normal": 65,
+      "support_normal": 0.03355704697986577,
+      "growth_rate": 0.6721804511278195,
+      "zero_normal_support": false,
+      "log_gr": -0.3972284460422853
+    },
+    {
+      "pattern": [
+        "101",
+        "100"
+      ],
+      "group": "all",
+      "count": 67,
+      "support": 0.0323671497584541,
+      "companies": 33,
+      "count_risk": 8,
+      "support_risk": 0.06015037593984962,
+      "companies_risk": 8,
+      "count_normal": 59,
+      "support_normal": 0.030459473412493547,
+      "growth_rate": 1.9747674270421816,
+      "zero_normal_support": false,
+      "log_gr": 0.6804506329593585
+    },
+    {
+      "pattern": [
+        "011",
+        "011"
+      ],
+      "group": "all",
+      "count": 59,
+      "support": 0.028502415458937197,
+      "companies": 20,
+      "count_risk": 7,
+      "support_risk": 0.05263157894736842,
+      "companies_risk": 6,
+      "count_normal": 52,
+      "support_normal": 0.026845637583892617,
+      "growth_rate": 1.9605263157894737,
+      "zero_normal_support": false,
+      "log_gr": 0.673212965659128
+    },
+    {
+      "pattern": [
+        "111",
+        "010"
+      ],
+      "group": "all",
+      "count": 59,
+      "support": 0.028502415458937197,
+      "companies": 20,
+      "count_risk": 0,
+      "support_risk": 0.0,
+      "companies_risk": 0,
+      "count_normal": 59,
+      "support_normal": 0.030459473412493547,
+      "growth_rate": 0.0,
+      "zero_normal_support": false,
+      "log_gr": 0.0
+    },
+    {
+      "pattern": [
+        "011",
+        "010"
+      ],
+      "group": "all",
+      "count": 53,
+      "support": 0.025603864734299518,
+      "companies": 21,
+      "count_risk": 6,
+      "support_risk": 0.045112781954887216,
+      "companies_risk": 4,
+      "count_normal": 47,
+      "support_normal": 0.024264326277749097,
+      "growth_rate": 1.8592225243960965,
+      "zero_normal_support": false,
+      "log_gr": 0.6201584027032384
+    },
+    {
+      "pattern": [
+        "010",
+        "011"
+      ],
+      "group": "all",
+      "count": 51,
+      "support": 0.02463768115942029,
+      "companies": 23,
+      "count_risk": 6,
+      "support_risk": 0.045112781954887216,
+      "companies_risk": 5,
+      "count_normal": 45,
+      "support_normal": 0.023231801755291687,
+      "growth_rate": 1.9418546365914786,
+      "zero_normal_support": false,
+      "log_gr": 0.6636435146429773
+    },
+    {
+      "pattern": [
+        "110",
+        "010",
+        "110"
+      ],
+      "group": "all",
+      "count": 48,
+      "support": 0.02318840579710145,
+      "companies": 23,
+      "count_risk": 3,
+      "support_risk": 0.022556390977443608,
+      "companies_risk": 3,
+      "count_normal": 45,
+      "support_normal": 0.023231801755291687,
+      "growth_rate": 0.9709273182957393,
+      "zero_normal_support": false,
+      "log_gr": -0.029503665916968
+    },
+    {
+      "pattern": [
+        "110",
+        "011"
+      ],
+      "group": "all",
+      "count": 47,
+      "support": 0.022705314009661835,
+      "companies": 22,
+      "count_risk": 8,
+      "support_risk": 0.06015037593984962,
+      "companies_risk": 7,
+      "count_normal": 39,
+      "support_normal": 0.020134228187919462,
+      "growth_rate": 2.987468671679198,
+      "zero_normal_support": false,
+      "log_gr": 1.0944264307354317
+    },
+    {
+      "pattern": [
+        "110",
+        "111"
+      ],
+      "group": "all",
+      "count": 46,
+      "support": 0.022222222222222223,
+      "companies": 20,
+      "count_risk": 1,
+      "support_risk": 0.007518796992481203,
+      "companies_risk": 1,
+      "count_normal": 45,
+      "support_normal": 0.023231801755291687,
+      "growth_rate": 0.3236424394319131,
+      "zero_normal_support": false,
+      "log_gr": -1.1281159545850776
+    },
+    {
+      "pattern": [
+        "000",
+        "100",
+        "001"
+      ],
+      "group": "all",
+      "count": 44,
+      "support": 0.021256038647342997,
+      "companies": 25,
+      "count_risk": 3,
+      "support_risk": 0.022556390977443608,
+      "companies_risk": 3,
+      "count_normal": 41,
+      "support_normal": 0.021166752710376872,
+      "growth_rate": 1.0656519347148357,
+      "zero_normal_support": false,
+      "log_gr": 0.0635867571490438
+    },
+    {
+      "pattern": [
+        "010",
+        "010",
+        "010"
+      ],
+      "group": "all",
+      "count": 44,
+      "support": 0.021256038647342997,
+      "companies": 15,
+      "count_risk": 2,
+      "support_risk": 0.015037593984962405,
+      "companies_risk": 2,
+      "count_normal": 42,
+      "support_normal": 0.021683014971605574,
+      "growth_rate": 0.6935195130683852,
+      "zero_normal_support": false,
+      "log_gr": -0.3659759025381809
+    }
+  ],
+  "emerging": [
+    {
+      "pattern": [
+        "000",
+        "001",
+        "001"
+      ],
+      "group": "all",
+      "count": 14,
+      "support": 0.00676328502415459,
+      "companies": 7,
+      "count_risk": 6,
+      "support_risk": 0.045112781954887216,
+      "companies_risk": 4,
+      "count_normal": 8,
+      "support_normal": 0.004130098089829634,
+      "growth_rate": 10.922932330827066,
+      "zero_normal_support": false,
+      "log_gr": 2.390864462733461
+    },
+    {
+      "pattern": [
+        "101",
+        "001",
+        "100"
+      ],
+      "group": "all",
+      "count": 15,
+      "support": 0.007246376811594203,
+      "companies": 8,
+      "count_risk": 5,
+      "support_risk": 0.03759398496240601,
+      "companies_risk": 4,
+      "count_normal": 10,
+      "support_normal": 0.005162622612287042,
+      "growth_rate": 7.281954887218045,
+      "zero_normal_support": false,
+      "log_gr": 1.9853993546252968
+    },
+    {
+      "pattern": [
+        "001",
+        "011"
+      ],
+      "group": "all",
+      "count": 21,
+      "support": 0.010144927536231883,
+      "companies": 8,
+      "count_risk": 6,
+      "support_risk": 0.045112781954887216,
+      "companies_risk": 5,
+      "count_normal": 15,
+      "support_normal": 0.007743933918430563,
+      "growth_rate": 5.825563909774435,
+      "zero_normal_support": false,
+      "log_gr": 1.7622558033110869
+    },
+    {
+      "pattern": [
+        "000",
+        "101",
+        "001"
+      ],
+      "group": "all",
+      "count": 33,
+      "support": 0.015942028985507246,
+      "companies": 17,
+      "count_risk": 8,
+      "support_risk": 0.06015037593984962,
+      "companies_risk": 7,
+      "count_normal": 25,
+      "support_normal": 0.012906556530717605,
+      "growth_rate": 4.660451127819549,
+      "zero_normal_support": false,
+      "log_gr": 1.5391122519968772
+    },
+    {
+      "pattern": [
+        "100",
+        "100",
+        "101"
+      ],
+      "group": "all",
+      "count": 24,
+      "support": 0.011594202898550725,
+      "companies": 14,
+      "count_risk": 5,
+      "support_risk": 0.03759398496240601,
+      "companies_risk": 4,
+      "count_normal": 19,
+      "support_normal": 0.00980898296334538,
+      "growth_rate": 3.8326078353779183,
+      "zero_normal_support": false,
+      "log_gr": 1.343545468452902
+    },
+    {
+      "pattern": [
+        "100",
+        "010"
+      ],
+      "group": "all",
+      "count": 25,
+      "support": 0.012077294685990338,
+      "companies": 11,
+      "count_risk": 5,
+      "support_risk": 0.03759398496240601,
+      "companies_risk": 3,
+      "count_normal": 20,
+      "support_normal": 0.010325245224574084,
+      "growth_rate": 3.6409774436090223,
+      "zero_normal_support": false,
+      "log_gr": 1.2922521740653514
+    },
+    {
+      "pattern": [
+        "100",
+        "000",
+        "101"
+      ],
+      "group": "all",
+      "count": 27,
+      "support": 0.013043478260869565,
+      "companies": 16,
+      "count_risk": 5,
+      "support_risk": 0.03759398496240601,
+      "companies_risk": 5,
+      "count_normal": 22,
+      "support_normal": 0.011357769747031492,
+      "growth_rate": 3.3099794941900202,
+      "zero_normal_support": false,
+      "log_gr": 1.1969419942610267
+    },
+    {
+      "pattern": [
+        "110",
+        "011"
+      ],
+      "group": "all",
+      "count": 47,
+      "support": 0.022705314009661835,
+      "companies": 22,
+      "count_risk": 8,
+      "support_risk": 0.06015037593984962,
+      "companies_risk": 7,
+      "count_normal": 39,
+      "support_normal": 0.020134228187919462,
+      "growth_rate": 2.987468671679198,
+      "zero_normal_support": false,
+      "log_gr": 1.0944264307354317
+    },
+    {
+      "pattern": [
+        "101",
+        "000",
+        "000"
+      ],
+      "group": "all",
+      "count": 36,
+      "support": 0.017391304347826087,
+      "companies": 19,
+      "count_risk": 6,
+      "support_risk": 0.045112781954887216,
+      "companies_risk": 4,
+      "count_normal": 30,
+      "support_normal": 0.015487867836861126,
+      "growth_rate": 2.9127819548872176,
+      "zero_normal_support": false,
+      "log_gr": 1.0691086227511415
+    },
+    {
+      "pattern": [
+        "101",
+        "001"
+      ],
+      "group": "all",
+      "count": 130,
+      "support": 0.06280193236714976,
+      "companies": 51,
+      "count_risk": 21,
+      "support_risk": 0.15789473684210525,
+      "companies_risk": 16,
+      "count_normal": 109,
+      "support_normal": 0.05627258647392876,
+      "growth_rate": 2.8058908739739254,
+      "zero_normal_support": false,
+      "log_gr": 1.0317210906795213
+    },
+    {
+      "pattern": [
+        "001",
+        "001"
+      ],
+      "group": "all",
+      "count": 92,
+      "support": 0.044444444444444446,
+      "companies": 37,
+      "count_risk": 14,
+      "support_risk": 0.10526315789473684,
+      "companies_risk": 11,
+      "count_normal": 78,
+      "support_normal": 0.040268456375838924,
+      "growth_rate": 2.6140350877192984,
+      "zero_normal_support": false,
+      "log_gr": 0.960895038110909
+    },
+    {
+      "pattern": [
+        "001",
+        "101"
+      ],
+      "group": "all",
+      "count": 95,
+      "support": 0.04589371980676329,
+      "companies": 41,
+      "count_risk": 14,
+      "support_risk": 0.10526315789473684,
+      "companies_risk": 13,
+      "count_normal": 81,
+      "support_normal": 0.041817243159525036,
+      "growth_rate": 2.5172189733593244,
+      "zero_normal_support": false,
+      "log_gr": 0.923154710128062
+    },
+    {
+      "pattern": [
+        "000",
+        "001"
+      ],
+      "group": "all",
+      "count": 108,
+      "support": 0.05217391304347826,
+      "companies": 49,
+      "count_risk": 15,
+      "support_risk": 0.11278195488721804,
+      "companies_risk": 12,
+      "count_normal": 93,
+      "support_normal": 0.048012390294269486,
+      "growth_rate": 2.3490177055542083,
+      "zero_normal_support": false,
+      "log_gr": 0.8539972431341963
+    },
+    {
+      "pattern": [
+        "000",
+        "101"
+      ],
+      "group": "all",
+      "count": 131,
+      "support": 0.06328502415458938,
+      "companies": 50,
+      "count_risk": 18,
+      "support_risk": 0.13533834586466165,
+      "companies_risk": 16,
+      "count_normal": 113,
+      "support_normal": 0.05833763551884357,
+      "growth_rate": 2.319914831326103,
+      "zero_normal_support": false,
+      "log_gr": 0.8415304743690663
+    },
+    {
+      "pattern": [
+        "100",
+        "101"
+      ],
+      "group": "all",
+      "count": 110,
+      "support": 0.05314009661835749,
+      "companies": 47,
+      "count_risk": 15,
+      "support_risk": 0.11278195488721804,
+      "companies_risk": 14,
+      "count_normal": 95,
+      "support_normal": 0.049044914816726896,
+      "growth_rate": 2.299564701226751,
+      "zero_normal_support": false,
+      "log_gr": 0.8327198446869113
+    },
+    {
+      "pattern": [
+        "101",
+        "000"
+      ],
+      "group": "all",
+      "count": 142,
+      "support": 0.06859903381642513,
+      "companies": 58,
+      "count_risk": 19,
+      "support_risk": 0.14285714285714285,
+      "companies_risk": 16,
+      "count_normal": 123,
+      "support_normal": 0.06350025813113061,
+      "growth_rate": 2.2497096399535423,
+      "zero_normal_support": false,
+      "log_gr": 0.8108011589792651
+    }
+  ],
+  "per_industry": {
+    "Bất động sản": {
+      "windows": 238,
+      "risk_windows": 17,
+      "companies": 47,
+      "emerging": []
+    },
+    "Công nghệ": {
+      "windows": 66,
+      "risk_windows": 4,
+      "companies": 12,
+      "emerging": []
+    },
+    "Du lịch & Giải trí": {
+      "windows": 40,
+      "risk_windows": 5,
+      "companies": 9,
+      "emerging": []
+    },
+    "Dầu khí": {
+      "windows": 34,
+      "risk_windows": 6,
+      "companies": 6,
+      "emerging": []
+    },
+    "Dịch vụ bán lẻ": {
+      "windows": 104,
+      "risk_windows": 3,
+      "companies": 20,
+      "emerging": []
+    },
+    "Dịch vụ tiện ích": {
+      "windows": 171,
+      "risk_windows": 8,
+      "companies": 31,
+      "emerging": []
+    },
+    "Dịch vụ tài chính": {
+      "windows": 12,
+      "risk_windows": 2,
+      "companies": 2,
+      "emerging": []
+    },
+    "Hàng hóa và dịch vụ công nghiệp": {
+      "windows": 373,
+      "risk_windows": 11,
+      "companies": 67,
+      "emerging": []
+    },
+    "Hóa chất": {
+      "windows": 126,
+      "risk_windows": 5,
+      "companies": 22,
+      "emerging": []
+    },
+    "Phương tiện truyền thông": {
+      "windows": 35,
+      "risk_windows": 2,
+      "companies": 7,
+      "emerging": []
+    },
+    "Thực phẩm & Đồ uống": {
+      "windows": 166,
+      "risk_windows": 12,
+      "companies": 27,
+      "emerging": []
+    },
+    "Tài nguyên": {
+      "windows": 159,
+      "risk_windows": 13,
+      "companies": 28,
+      "emerging": [
+        {
+          "pattern": [
+            "101",
+            "001"
+          ],
+          "group": "Tài nguyên",
+          "count": 17,
+          "support": 0.1069182389937107,
+          "companies": 7,
+          "count_risk": 5,
+          "support_risk": 0.38461538461538464,
+          "companies_risk": 3,
+          "count_normal": 12,
+          "support_normal": 0.0821917808219178,
+          "growth_rate": 4.67948717948718,
+          "zero_normal_support": false,
+          "log_gr": 1.5431885268928998
+        }
+      ]
+    },
+    "Viễn thông": {
+      "windows": 6,
+      "risk_windows": 3,
+      "companies": 1,
+      "emerging": []
+    },
+    "Xây dựng & Vật liệu": {
+      "windows": 337,
+      "risk_windows": 32,
+      "companies": 63,
+      "emerging": [
+        {
+          "pattern": [
+            "000",
+            "001"
+          ],
+          "group": "Xây dựng & Vật liệu",
+          "count": 17,
+          "support": 0.050445103857566766,
+          "companies": 6,
+          "count_risk": 5,
+          "support_risk": 0.15625,
+          "companies_risk": 3,
+          "count_normal": 12,
+          "support_normal": 0.03934426229508197,
+          "growth_rate": 3.9713541666666665,
+          "zero_normal_support": false,
+          "log_gr": 1.379107136453785
+        },
+        {
+          "pattern": [
+            "001",
+            "101"
+          ],
+          "group": "Xây dựng & Vật liệu",
+          "count": 21,
+          "support": 0.06231454005934718,
+          "companies": 9,
+          "count_risk": 6,
+          "support_risk": 0.1875,
+          "companies_risk": 6,
+          "count_normal": 15,
+          "support_normal": 0.04918032786885246,
+          "growth_rate": 3.8125,
+          "zero_normal_support": false,
+          "log_gr": 1.33828514193353
+        },
+        {
+          "pattern": [
+            "101",
+            "000"
+          ],
+          "group": "Xây dựng & Vật liệu",
+          "count": 19,
+          "support": 0.05637982195845697,
+          "companies": 6,
+          "count_risk": 5,
+          "support_risk": 0.15625,
+          "companies_risk": 3,
+          "count_normal": 14,
+          "support_normal": 0.04590163934426229,
+          "growth_rate": 3.404017857142857,
+          "zero_normal_support": false,
+          "log_gr": 1.2249564566265267
+        },
+        {
+          "pattern": [
+            "101",
+            "001"
+          ],
+          "group": "Xây dựng & Vật liệu",
+          "count": 24,
+          "support": 0.0712166172106825,
+          "companies": 9,
+          "count_risk": 6,
+          "support_risk": 0.1875,
+          "companies_risk": 4,
+          "count_normal": 18,
+          "support_normal": 0.05901639344262295,
+          "growth_rate": 3.177083333333333,
+          "zero_normal_support": false,
+          "log_gr": 1.1559635851395753
+        },
+        {
+          "pattern": [
+            "001",
+            "100"
+          ],
+          "group": "Xây dựng & Vật liệu",
+          "count": 25,
+          "support": 0.07418397626112759,
+          "companies": 10,
+          "count_risk": 6,
+          "support_risk": 0.1875,
+          "companies_risk": 4,
+          "count_normal": 19,
+          "support_normal": 0.06229508196721312,
+          "growth_rate": 3.0098684210526314,
+          "zero_normal_support": false,
+          "log_gr": 1.1018963638692996
+        }
+      ]
+    },
+    "Y tế": {
+      "windows": 76,
+      "risk_windows": 0,
+      "companies": 13,
+      "emerging": []
+    },
+    "Ôtô & linh kiện phụ tùng": {
+      "windows": 16,
+      "risk_windows": 1,
+      "companies": 4,
+      "emerging": []
+    },
+    "Đồ dùng cá nhân và đồ gia dụng": {
+      "windows": 111,
+      "risk_windows": 9,
+      "companies": 20,
+      "emerging": []
+    }
+  }
+}

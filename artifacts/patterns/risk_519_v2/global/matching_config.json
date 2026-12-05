@@ -1,0 +1,7 @@
+{
+  "min_length": 2,
+  "max_length": 3,
+  "max_gap": 1,
+  "support": "one count per window",
+  "matcher": "matches_pattern"
+}

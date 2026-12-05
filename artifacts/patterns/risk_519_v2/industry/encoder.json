@@ -1,0 +1,93 @@
+{
+  "mode": "industry",
+  "q_high": 0.75,
+  "q_low": 0.25,
+  "min_industry_companies": 12,
+  "global_thresholds": {
+    "debt_high": 63.99968405970894,
+    "margin_low": 0.9253785125136007,
+    "n_quarters": 3207,
+    "n_companies": 379
+  },
+  "industry_thresholds": {
+    "Bất động sản": {
+      "debt_high": 65.39834057189512,
+      "margin_low": 3.72351859962204,
+      "n_quarters": 379,
+      "n_companies": 47
+    },
+    "Công nghệ": {
+      "debt_high": 69.50821978961457,
+      "margin_low": 0.4792754991397088,
+      "n_quarters": 102,
+      "n_companies": 12
+    },
+    "Dịch vụ bán lẻ": {
+      "debt_high": 64.96831798441296,
+      "margin_low": 0.5612282192663909,
+      "n_quarters": 164,
+      "n_companies": 20
+    },
+    "Dịch vụ tiện ích": {
+      "debt_high": 59.47476762411823,
+      "margin_low": 1.8645806882344225,
+      "n_quarters": 264,
+      "n_companies": 31
+    },
+    "Hàng hóa và dịch vụ công nghiệp": {
+      "debt_high": 59.13034481368443,
+      "margin_low": 1.1948786399141507,
+      "n_quarters": 574,
+      "n_companies": 67
+    },
+    "Hóa chất": {
+      "debt_high": 48.2628018764703,
+      "margin_low": 1.5234186806263814,
+      "n_quarters": 192,
+      "n_companies": 22
+    },
+    "Thực phẩm & Đồ uống": {
+      "debt_high": 60.13929307342239,
+      "margin_low": 0.8946049008466735,
+      "n_quarters": 247,
+      "n_companies": 27
+    },
+    "Tài nguyên": {
+      "debt_high": 75.63202143738626,
+      "margin_low": 0.518275806489392,
+      "n_quarters": 243,
+      "n_companies": 28
+    },
+    "Xây dựng & Vật liệu": {
+      "debt_high": 69.31464334343292,
+      "margin_low": 0.3064774951163508,
+      "n_quarters": 526,
+      "n_companies": 63
+    },
+    "Y tế": {
+      "debt_high": 37.43952755874041,
+      "margin_low": 4.861141778879512,
+      "n_quarters": 115,
+      "n_companies": 13
+    },
+    "Đồ dùng cá nhân và đồ gia dụng": {
+      "debt_high": 58.17142526779108,
+      "margin_low": 1.581519618525319,
+      "n_quarters": 171,
+      "n_companies": 20
+    }
+  },
+  "fallback_industries": [
+    "Du lịch & Giải trí",
+    "Dầu khí",
+    "Dịch vụ tài chính",
+    "Phương tiện truyền thông",
+    "Viễn thông",
+    "Ôtô & linh kiện phụ tùng"
+  ],
+  "bits": [
+    "CFO < 0",
+    "Nợ/Tài sản > ngưỡng cao",
+    "Biên LN ròng < ngưỡng thấp"
+  ]
+}

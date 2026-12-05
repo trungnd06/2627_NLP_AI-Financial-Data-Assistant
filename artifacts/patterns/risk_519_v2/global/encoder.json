@@ -1,0 +1,19 @@
+{
+  "mode": "global",
+  "q_high": 0.75,
+  "q_low": 0.25,
+  "min_industry_companies": 12,
+  "global_thresholds": {
+    "debt_high": 63.99968405970894,
+    "margin_low": 0.9253785125136007,
+    "n_quarters": 3207,
+    "n_companies": 379
+  },
+  "industry_thresholds": {},
+  "fallback_industries": [],
+  "bits": [
+    "CFO < 0",
+    "Nợ/Tài sản > ngưỡng cao",
+    "Biên LN ròng < ngưỡng thấp"
+  ]
+}
