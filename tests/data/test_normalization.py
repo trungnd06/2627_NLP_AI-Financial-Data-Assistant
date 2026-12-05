@@ -20,7 +20,7 @@ from financial_assistant.data.preprocessing.periods import fiscal_period
 from financial_assistant.data.storage import sha256
 from financial_assistant.data.quality import check_balances
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def raw_row(code="HDKD_20", name="Lưu chuyển tiền thuần từ hoạt động kinh doanh",
@@ -36,7 +36,7 @@ def raw_row(code="HDKD_20", name="Lưu chuyển tiền thuần từ hoạt độ
 
 class NormalizationTests(unittest.TestCase):
     def setUp(self):
-        self.config = load_normalization_config(ROOT / "configs/normalization.yaml")
+        self.config = load_normalization_config(ROOT / "configs/normalization_market.yaml")
 
     def normalize(self, rows):
         return normalize_observations(pd.DataFrame(rows), self.config)[0]
@@ -112,6 +112,36 @@ class NormalizationTests(unittest.TestCase):
         self.assertEqual(len(json.loads(derived.loc[2, "input_observation_ids"])), 2)
         self.assertIsNone(derived.loc[4, "value_vnd"])
         self.assertIn("missing_previous_ytd", derived.loc[4, "quality_flags"])
+
+    def test_all_zero_provider_block_is_missing_not_zero(self):
+        cfi = "Lưu chuyển tiền thuần từ hoạt động đầu tư"
+        rows = [raw_row(value="100", quarter=1), raw_row(value="0", quarter=2), raw_row(value="900", quarter=3),
+                raw_row(code="HDDT_29", name=cfi, value="0", quarter=2),     # same filing: placeholder too
+                raw_row(code="HDDT_29", name=cfi, value="0", quarter=3)]     # real HDKD → genuine zero
+        observed = self.normalize(rows)
+        cfo = observed.query("metric_id=='operating_cash_flow_ytd'").set_index("provider_quarter")
+        self.assertIsNone(cfo.loc[2, "value_vnd"])
+        self.assertIn("provider_zero_placeholder", cfo.loc[2, "quality_flags"])
+        self.assertEqual(cfo.loc[3, "value_vnd"], Decimal(900))
+        investing = observed.query("metric_id=='investing_cash_flow_ytd'").set_index("provider_quarter")
+        self.assertIsNone(investing.loc[2, "value_vnd"])
+        self.assertEqual(investing.loc[3, "value_vnd"], Decimal(0))
+        derived = quarterize_cashflows(observed).query(
+            "metric_id=='operating_cash_flow_quarter'").set_index("provider_quarter")
+        self.assertEqual(derived.loc[1, "value_vnd"], Decimal(100))
+        self.assertNotIn(2, derived.index)                     # nothing derived from a missing YTD
+        self.assertIsNone(derived.loc[3, "value_vnd"])          # Q3 YTD minus a missing Q2 YTD
+        self.assertIn("missing_previous_ytd", derived.loc[3, "quality_flags"])
+
+    def test_zero_cash_flow_total_beside_nonzero_lines_is_missing(self):
+        rows = [raw_row(value="0", quarter=2),
+                raw_row(code="HDKD_11", name="- Tăng, giảm các khoản phải thu", value="-50", quarter=2),
+                raw_row(value="0", quarter=3)]                                   # whole block empty
+        observed = self.normalize(rows)
+        cfo = observed.query("metric_id=='operating_cash_flow_ytd'").set_index("provider_quarter")
+        self.assertIsNone(cfo.loc[2, "value_vnd"])
+        self.assertIn("provider_zero_total", cfo.loc[2, "quality_flags"])
+        self.assertIn("provider_zero_placeholder", cfo.loc[3, "quality_flags"])
 
     def test_q4_is_full_year_minus_nine_months_not_q3_quarter(self):
         frame = quarterize_cashflows(self.normalize([

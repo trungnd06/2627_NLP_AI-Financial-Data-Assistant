@@ -65,7 +65,7 @@ class SetupTests(unittest.TestCase):
         config = load_setup_config(ROOT / "configs" / "setup.yaml")
         for section, key, bad in (
             ("project", "seed", True),
-            ("project", "python_versions", ["3.13"]),
+            ("project", "python_versions", ["3.9"]),
             ("checks", "subprocess_timeout_seconds", -1),
         ):
             with self.subTest(key=key), tempfile.TemporaryDirectory() as temp:

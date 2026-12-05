@@ -90,7 +90,9 @@ class ExpandedSession(FakeSession):
 
 
 def fixture_config(root):
-    config = load_collection_config(ROOT / "configs" / "data.yaml")
+    config = load_collection_config(ROOT / "configs" / "data_market.yaml")
+    for key in ("collection_mode", "universe_manifest", "universe_sha256", "additional_universes"):
+        config.pop(key, None)
     config["dataset_version"] = "test_pilot"
     config["companies"] = [config["companies"][0]]
     config["start_year"] = config["end_year"] = 2025
@@ -107,17 +109,18 @@ def fixture_config(root):
 
 
 class CollectionTests(unittest.TestCase):
-    def test_expansion_loads_106_companies_and_keeps_industries_unverified(self):
-        config = load_collection_config(ROOT / "configs/data_expanded.yaml")
-        self.assertEqual(len(config["companies"]), 106)
-        self.assertEqual(len({c["ticker"] for c in config["companies"]}), 106)
-        self.assertTrue(all(c["industry_id"] == "unverified" for c in config["companies"][6:]))
+    def test_market_universe_loads_519_companies_and_keeps_candidates_unverified(self):
+        config = load_collection_config(ROOT / "configs/data_market.yaml")
+        self.assertEqual(len(config["companies"]), 519)
+        self.assertEqual(len({c["ticker"] for c in config["companies"]}), 519)
+        self.assertTrue(all(c["industry_id"] == "unverified" for c in config["companies"][6:106]))
 
     def test_expansion_rejects_changed_candidate_manifest(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp)
-            config = yaml.safe_load((ROOT / "configs/data_expanded.yaml").read_text(encoding="utf-8"))
+            config = yaml.safe_load((ROOT / "configs/data_market.yaml").read_text(encoding="utf-8"))
             config["universe_manifest"] = "candidates.json"
+            config.pop("additional_universes", None)
             (folder / "candidates.json").write_text('{"companies": []}', encoding="utf-8")
             path = folder / "data.yaml"
             path.write_text(yaml.safe_dump(config), encoding="utf-8")
@@ -128,9 +131,9 @@ class CollectionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             path, config = fixture_config(root)
-            expanded = load_collection_config(ROOT / "configs/data_expanded.yaml")
+            expanded = load_collection_config(ROOT / "configs/data_market.yaml")
             config["collection_mode"] = "expanded"
-            config["companies"] = expanded["companies"]
+            config["companies"] = expanded["companies"][:106]  # 6 pilot + 100 risk candidates
             config["minimum_pilot_companies"] = 100
             path.write_text(yaml.safe_dump(config, allow_unicode=True), encoding="utf-8")
             progress = []
@@ -258,7 +261,12 @@ class CollectionTests(unittest.TestCase):
             self.assertTrue(result["inventory"]["available_at"].isna().all())
             self.assertTrue(result["inventory"]["published_at"].isna().all())
             self.assertEqual(len(session.calls), 5)
+            pinned = {p: p.read_bytes() for p in (result["manifest_path"], result["metadata_root"] / "sources.parquet",
+                                                 result["metadata_root"] / "collection_log.csv")}
             replay = collect_pilot(root, config_path, allow_network=False)
+            self.assertTrue(replay["replayed"])
+            # A replay verifies the snapshot but never rewrites it (downstream manifests pin these bytes).
+            self.assertTrue(all(p.read_bytes() == b for p, b in pinned.items()))
             self.assertEqual(replay["network_requests"], 0)
             self.assertEqual(len(result["inventory"]), len(replay["inventory"]))
             self.assertTrue(replay["sources"]["cache_hit"].all())
