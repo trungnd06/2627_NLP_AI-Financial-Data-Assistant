@@ -11,7 +11,7 @@ from financial_assistant.utils.paths import get_project_root, project_path
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", default="configs/normalization.yaml")
+    parser.add_argument("--config", default="configs/normalization_market.yaml")
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     root = get_project_root(Path(__file__))

@@ -84,11 +84,22 @@ def add_flag(row, flag):
 
 def normalize_observations(inventory, config):
     """Pure transformation: return all mapped observations, numeric issues and excluded metric summary."""
+    from .annual import cashflow_totals, placeholder_keys, zero_total_keys
+
     dictionary = {(m["block"], code): m for m in config["metrics"] for code in m["codes"]}
     observations, issues, unmapped = [], [], Counter()
+    period_cols = ["ticker", "provider_year", "provider_quarter", "provider_report_type"]
+    # Statements the provider did not have are served as all-zero blocks: treat them as missing.
+    # A cash-flow total of exactly 0 next to non-zero lines of its block was not filled in either.
+    keyed = inventory.assign(ticker=inventory.ticker.astype(str).str.strip().str.upper())
+    zero_totals = zero_total_keys(keyed, period_cols, cashflow_totals(config))
+    placeholders = placeholder_keys(keyed, period_cols, zero_totals)
     for raw in inventory.to_dict("records"):
         raw = dict(raw)
         raw["ticker"] = str(raw["ticker"]).strip().upper()
+        period_key = tuple(raw[c] for c in period_cols)
+        placeholder = period_key + (raw["provider_block"],) in placeholders
+        zero_total = period_key + (raw["provider_block"], raw["metric_code"]) in zero_totals
         review = review_for(raw, config)
         multiplier = str(review.get("unit_multiplier", config["default_unit_multiplier"]))
         unit_status = review.get("unit_status", config["default_unit_status"])
@@ -100,6 +111,8 @@ def normalize_observations(inventory, config):
             else:
                 multiplier, unit_status = str(known), "provider_declared"
         amount, problem = parse_money(raw["raw_value_text"], multiplier, config["maximum_absolute_vnd"])
+        if placeholder or zero_total:
+            amount, problem = None, "missing_value"
         if problem and problem != "missing_value":
             issues.append({k: raw[k] for k in (
                 "ticker", "provider_year", "provider_quarter", "provider_report_type",
@@ -109,7 +122,8 @@ def normalize_observations(inventory, config):
         if spec is None:
             unmapped[(raw["provider_block"], raw["metric_code"], raw["metric_name"])] += 1
             continue
-        flags = [problem, unit_problem]
+        flags = [problem, unit_problem, "provider_zero_placeholder" if placeholder else None,
+                 "provider_zero_total" if zero_total else None]
         if plain_label(spec["label"]) not in plain_label(raw["metric_name"]):
             flags.append("metric_label_mismatch")
         report_type = config["report_types"].get(raw["provider_report_type"], "unknown")

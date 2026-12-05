@@ -1,6 +1,6 @@
 # Configuration for notebook 00 only. No credentials belong in this file.
 project:
-  python_versions: ["3.10", "3.11"]
+  python_versions: ["3.10", "3.11", "3.12", "3.13"]
   timezone: "Asia/Ho_Chi_Minh"
   seed: 42
 
@@ -17,9 +17,13 @@ required_packages:
 optional_packages:
   - pyarrow
   - scikit-learn
+  - scipy
+  - matplotlib
   - seq2pat
-  - streamlit
-  - pandasai
+  - joblib
+  - anthropic
+  - fastapi
+  - uvicorn
 
 required_directories:
   - configs

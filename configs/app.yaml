@@ -1,0 +1,16 @@
+# Step 10 / web app: which frozen artifacts the assistant serves.
+feature_version: features_519_v2
+risk_config: configs/risk.yaml
+benchmark_version: nlp_bench_v2
+nlp:
+  default_method: hybrid           # falls back to rule_based when LLM credentials are absent
+  llm_provider: gemini             # gemini (GEMINI_API_KEY) | claude (ant auth login or ANTHROPIC_API_KEY)
+  llm_models: {gemini: gemini-3.5-flash-lite, claude: claude-opus-5-5}
+  llm_effort: low                  # Claude only
+  gemini_min_interval_seconds: 4.5 # free tier: space requests (per-minute limit)
+  llm_cache_dir: data/llm_cache    # Gemini answers cached by request content (re-runs cost no quota)
+  max_repairs: 2
+  sandbox_timeout_seconds: 10
+server:
+  host: 127.0.0.1
+  port: 8000

@@ -58,7 +58,28 @@ def load_collection_config(path: str | Path) -> dict:
             "industry_id": "unverified", "industry_name": "Chưa xác minh ngành",
         } for candidate in candidates]
         config["companies"] = companies
-    maximum = 10 if mode == "pilot" else 200
+    for extra in config.get("additional_universes", []) or []:
+        # Further pinned universes, e.g. an industry-matched control sample.
+        if mode != "expanded":
+            raise ValueError("Additional universes require collection_mode: expanded.")
+        config_dir = Path(path).resolve().parent
+        extra_path = (config_dir / extra["manifest"]).resolve()
+        if not extra_path.is_relative_to(config_dir):
+            raise ValueError("Universe manifest must stay inside the configuration directory.")
+        body = extra_path.read_bytes()
+        if hashlib.sha256(body).hexdigest() != extra.get("sha256"):
+            raise ValueError("Additional universe checksum changed; set a new dataset_version.")
+        known = {c["ticker"] for c in companies}
+        for item in json.loads(body)["companies"]:
+            if item["ticker"] in known:
+                raise ValueError(f"Ticker appears in two universes: {item['ticker']}.")
+            companies.append({
+                "ticker": item["ticker"], "company_name": item.get("company_name"),
+                "industry_id": f"icb_{item['icb_l2_code']}", "industry_name": item["icb_l2_name"],
+                "sample_role": item.get("role", "additional"),
+            })
+        config["companies"] = companies
+    maximum = 10 if mode == "pilot" else 800
     if not 1 <= len(companies) <= maximum:
         raise ValueError(f"Use 1–{maximum} companies for collection_mode={mode}.")
     tickers = []

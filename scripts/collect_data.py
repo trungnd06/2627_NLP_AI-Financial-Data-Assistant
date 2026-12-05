@@ -11,7 +11,7 @@ from financial_assistant.utils.paths import get_project_root, project_path
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", default="configs/data.yaml")
+    parser.add_argument("--config", default="configs/data_market.yaml")
     parser.add_argument("--allow-network", action="store_true", help="Download missing snapshots.")
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")

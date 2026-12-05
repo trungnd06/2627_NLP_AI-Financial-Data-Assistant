@@ -1,0 +1,13 @@
+# Annual (audited where available) statements for the same 519-company universe.
+# Used for the annual table `dfy`; quarterly data stays in cafef_market_519_2021_2025_v3.
+dataset_version: cafef_annual_519_2021_2025_v1
+processed_version: cafef_annual_clean_519_2021_2025_v1   # output of scripts/normalize_annual.py
+provider: cafef
+companies_from: configs/data_market.yaml      # same universe as the quarterly snapshot
+start_year: 2021
+end_year: 2025
+page_size: 8                                   # one page covers 2018–2025
+timeout_seconds: 25
+max_attempts: 2
+request_interval_seconds: 1.0
+normalization_config: configs/normalization_market.yaml   # metric codes, labels, unit policy

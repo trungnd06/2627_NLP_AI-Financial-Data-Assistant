@@ -243,9 +243,11 @@ def collect_pilot(root: Path, config_path: Path, *, allow_network=False, session
                     break
         # Raw snapshots already persist per request; checkpoint the log per company
         # so an interrupted bulk run leaves readable progress and can resume its cache.
-        pd.DataFrame(logs).to_csv(
-            metadata_root / "collection_log.csv", index=False, encoding="utf-8-sig",
-        )
+        # A finished snapshot replayed from cache stays byte-identical until something new is fetched.
+        if client.network_requests or not previous.get("outputs"):
+            pd.DataFrame(logs).to_csv(
+                metadata_root / "collection_log.csv", index=False, encoding="utf-8-sig",
+            )
         if progress is not None:
             company_logs = logs[company_log_start:]
             progress({
@@ -306,6 +308,21 @@ def collect_pilot(root: Path, config_path: Path, *, allow_network=False, session
     source_frame = pd.DataFrame(sources) if sources else pd.DataFrame(columns=[
         "ticker", "resource", "collected_at", "published_at", "available_at", "sha256", "cache_hit",
     ])
+    result = {
+        "dataset_version": version, "metadata_root": metadata_root,
+        "manifest_path": manifest_path, "inventory": inventory, "sources": source_frame,
+        "companies": companies, "coverage": coverage, "spot_checks": checks,
+        "summary": summary, "feasibility": feasibility,
+        "collection_log": pd.DataFrame(logs), "network_requests": client.network_requests,
+    }
+    recorded_files = {source["raw_file"] for source in previous.get("source_files", [])}
+    if (previous.get("outputs") and client.network_requests == 0
+            and not any(log["status"] == "failed" for log in logs)
+            and {source["raw_file"] for source in sources} <= recorded_files):
+        # Offline replay of a finished snapshot: verify it and keep it byte-identical. Rewriting would flip
+        # cache_hit/executed_at and break the input hashes that the normalization manifests pinned.
+        verify_collection_snapshot(root, manifest_path)
+        return {**result, "replayed": True}
     source_frame.to_parquet(metadata_root / "sources.parquet", index=False)
     inventory.to_parquet(metadata_root / "source_inventory.parquet", index=False)
     companies.to_parquet(metadata_root / "companies.parquet", index=False)
@@ -350,13 +367,7 @@ def collect_pilot(root: Path, config_path: Path, *, allow_network=False, session
         metadata_root / "company_collection_summary.csv",
     )]
     _json_file(manifest_path, manifest)
-    return {
-        "dataset_version": version, "metadata_root": metadata_root,
-        "manifest_path": manifest_path, "inventory": inventory, "sources": source_frame,
-        "companies": companies, "coverage": coverage, "spot_checks": checks,
-        "summary": summary, "feasibility": feasibility,
-        "collection_log": pd.DataFrame(logs), "network_requests": client.network_requests,
-    }
+    return {**result, "replayed": False}
 
 
 def verify_collection_snapshot(root: Path, manifest_path: Path) -> dict:

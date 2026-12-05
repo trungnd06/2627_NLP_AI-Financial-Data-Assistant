@@ -1,5 +1,5 @@
-dataset_version: cafef_clean_106_2021_2025_v1
-input_dataset_version: cafef_expanded_106_2021_2025_v1
+dataset_version: cafef_clean_519_2021_2025_v4
+input_dataset_version: cafef_market_519_2021_2025_v3
 schema_version: 1
 # Defaults are explicit research assumptions, NOT verified facts for 106 issuers.
 default_unit_multiplier: "1"

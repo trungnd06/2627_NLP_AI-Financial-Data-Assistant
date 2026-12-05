@@ -1,0 +1,56 @@
+# Steps 06–08: risk dataset, sequential pattern mining and model selection.
+# Frozen before looking at test results. Cutoffs are information cutoffs of the backtest.
+risk_version: risk_519_v2
+feature_version: features_519_v2
+seed: 20261204
+
+protocol: before_period_end          # decision_at < target_period_end AND < label_available_at
+research_mode: retrospective_with_statutory_deadline_proxy
+window_quarters: 4
+label:
+  name: adverse_state_next_quarter
+  definition: "y=1 iff net_income < 0 AND cfo < 0 in target quarter t+1; missing -> not labelled"
+  version: label_v1
+
+# Three mined signals must be complete (no NaN) in all 4 window quarters (complete-case).
+signals:
+  cfo_negative: {column: cfo, rule: "< 0"}
+  debt_high: {column: debt_to_assets, rule: "> q_high"}
+  margin_low: {column: net_margin, rule: "< q_low"}
+encoder:
+  q_high: 0.75
+  q_low: 0.25
+  min_industry_companies: 12          # fewer train companies -> fall back to global thresholds
+
+splits:
+  train_fit_cutoff: "2024-01-01T00:00:00+07:00"      # F: decision and label known before F
+  selection_cutoff: "2025-01-01T00:00:00+07:00"      # S: validation labels known before S; test decisions after S
+  evaluation_as_of: "2026-12-04T00:00:00+07:00"      # labels matured by the snapshot date
+
+# H: identical numeric history for all model-based methods (4 lags each).
+history_features: [net_margin, debt_to_assets, roa, cfo_to_assets, accruals_to_assets, revenue_qoq,
+                   equity_ratio, is_loss, negative_cfo, negative_equity]
+
+mining:
+  min_length: 2
+  max_length: 3
+  max_gap: 1                       # contiguous quarters only (MVP)
+  max_patterns: 40
+  grid:                            # same candidate grid for every pattern method
+    min_windows: [5, 10]
+    min_companies: [3]
+    min_growth_rate: [2.0, 3.0]
+
+model:
+  type: logistic_regression
+  clip_quantiles: [0.01, 0.99]     # fitted on train only
+  grid:
+    C: [0.03, 0.1, 0.3, 1.0]
+    class_weight: [null, balanced]
+  selection_metric: average_precision   # PR-AUC on validation
+  threshold_metric: f1                  # alert threshold chosen on validation
+  tie_break: "simpler model (fewer features), then smaller C"
+
+methods: [P0, B0, B1, B2, B3, C1, B4]
+product_method: auto                    # best validation PR-AUC among registry; recorded in selected_model.json
+bootstrap: {resamples: 1000, unit: company}

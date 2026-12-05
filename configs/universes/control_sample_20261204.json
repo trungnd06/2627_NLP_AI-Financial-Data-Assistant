@@ -1,0 +1,1103 @@
+{
+  "version": "control_sample_20261204",
+  "reference_version": "vndirect_icb_20261204_v1",
+  "purpose": "Industry-matched comparison companies for risk-pattern mining; not health labels.",
+  "selection": {
+    "design": "industry-matched control group (case-control style, not outcome-labelled)",
+    "seed": 20261204,
+    "order": "sha256(f'{seed}:{ticker}') ascending within ICB L2 sector",
+    "target_per_sector": "max(3, number of case companies in the sector), capped by eligible",
+    "eligibility": {
+      "floors": [
+        "HOSE",
+        "HNX"
+      ],
+      "listing_status": "listed",
+      "listed_before": "2020-01-01",
+      "excluded_icb_l2": [
+        "8300",
+        "8500",
+        "8700"
+      ],
+      "excluded": "all case tickers (risk candidates and pilot)"
+    },
+    "strata": [
+      {
+        "icb_l2_code": "1300",
+        "icb_l2_name": "Hóa chất",
+        "cases": 5,
+        "eligible_controls": 25,
+        "selected": 5
+      },
+      {
+        "icb_l2_code": "1700",
+        "icb_l2_name": "Tài nguyên",
+        "cases": 8,
+        "eligible_controls": 28,
+        "selected": 8
+      },
+      {
+        "icb_l2_code": "2300",
+        "icb_l2_name": "Xây dựng & Vật liệu",
+        "cases": 33,
+        "eligible_controls": 58,
+        "selected": 33
+      },
+      {
+        "icb_l2_code": "2700",
+        "icb_l2_name": "Hàng hóa và dịch vụ công nghiệp",
+        "cases": 12,
+        "eligible_controls": 77,
+        "selected": 12
+      },
+      {
+        "icb_l2_code": "3300",
+        "icb_l2_name": "Ôtô & linh kiện phụ tùng",
+        "cases": 1,
+        "eligible_controls": 4,
+        "selected": 3
+      },
+      {
+        "icb_l2_code": "3500",
+        "icb_l2_name": "Thực phẩm & Đồ uống",
+        "cases": 2,
+        "eligible_controls": 35,
+        "selected": 3
+      },
+      {
+        "icb_l2_code": "3700",
+        "icb_l2_name": "Đồ dùng cá nhân và đồ gia dụng",
+        "cases": 8,
+        "eligible_controls": 21,
+        "selected": 8
+      },
+      {
+        "icb_l2_code": "4500",
+        "icb_l2_name": "Y tế",
+        "cases": 5,
+        "eligible_controls": 13,
+        "selected": 5
+      },
+      {
+        "icb_l2_code": "5300",
+        "icb_l2_name": "Dịch vụ bán lẻ",
+        "cases": 4,
+        "eligible_controls": 26,
+        "selected": 4
+      },
+      {
+        "icb_l2_code": "5500",
+        "icb_l2_name": "Phương tiện truyền thông",
+        "cases": 3,
+        "eligible_controls": 9,
+        "selected": 3
+      },
+      {
+        "icb_l2_code": "5700",
+        "icb_l2_name": "Du lịch & Giải trí",
+        "cases": 2,
+        "eligible_controls": 10,
+        "selected": 3
+      },
+      {
+        "icb_l2_code": "6500",
+        "icb_l2_name": null,
+        "cases": 1,
+        "eligible_controls": 0,
+        "selected": 0
+      },
+      {
+        "icb_l2_code": "7500",
+        "icb_l2_name": "Dịch vụ tiện ích",
+        "cases": 2,
+        "eligible_controls": 36,
+        "selected": 3
+      },
+      {
+        "icb_l2_code": "8600",
+        "icb_l2_name": "Bất động sản",
+        "cases": 12,
+        "eligible_controls": 52,
+        "selected": 12
+      },
+      {
+        "icb_l2_code": "9500",
+        "icb_l2_name": "Công nghệ",
+        "cases": 5,
+        "eligible_controls": 12,
+        "selected": 5
+      }
+    ],
+    "created_on": "2026-12-04",
+    "limitations": [
+      "Controls are currently listed issuers (survivorship); cases include delisted/restricted issuers.",
+      "Matching is on current ICB L2 sector only, not on size or exchange.",
+      "Control status is a sampling role, not evidence of financial health."
+    ]
+  },
+  "companies": [
+    {
+      "ticker": "BFC",
+      "company_name": "Công ty Cổ phần Phân bón Bình Điền ",
+      "icb_l2_code": "1300",
+      "icb_l2_name": "Hóa chất",
+      "floor": "HOSE",
+      "listed_date": "2015-10-07",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "SFG",
+      "company_name": "Công ty Cổ phần phân bón Miền Nam",
+      "icb_l2_code": "1300",
+      "icb_l2_name": "Hóa chất",
+      "floor": "HOSE",
+      "listed_date": "2014-12-01",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "DPM",
+      "company_name": "Tổng Công ty Cổ phần Phân bón và Hóa chất dầu khí",
+      "icb_l2_code": "1300",
+      "icb_l2_name": "Hóa chất",
+      "floor": "HOSE",
+      "listed_date": "2007-11-05",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "NHH",
+      "company_name": "Công ty Cổ phần Nhựa Hà Nội",
+      "icb_l2_code": "1300",
+      "icb_l2_name": "Hóa chất",
+      "floor": "HOSE",
+      "listed_date": "2019-12-12",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "BRC",
+      "company_name": "Công ty Cổ phần Cao su Bến Thành ",
+      "icb_l2_code": "1300",
+      "icb_l2_name": "Hóa chất",
+      "floor": "HOSE",
+      "listed_date": "2011-12-13",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "NSH",
+      "company_name": "Công ty Cổ phần Tập đoàn Nhôm Sông Hồng Shalumi",
+      "icb_l2_code": "1700",
+      "icb_l2_name": "Tài nguyên",
+      "floor": "HNX",
+      "listed_date": "2017-07-31",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "DHM",
+      "company_name": "Công ty Cổ phần Đầu tư và Thương mại DHM",
+      "icb_l2_code": "1700",
+      "icb_l2_name": "Tài nguyên",
+      "floor": "HOSE",
+      "listed_date": "2012-07-24",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "FCM",
+      "company_name": "Công ty Cổ phần Bê tông Phan Vũ Hà Nam ",
+      "icb_l2_code": "1700",
+      "icb_l2_name": "Tài nguyên",
+      "floor": "HOSE",
+      "listed_date": "2013-05-15",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "HLC",
+      "company_name": "Công ty Cổ phần Than Hà Lầm - Vinacomin",
+      "icb_l2_code": "1700",
+      "icb_l2_name": "Tài nguyên",
+      "floor": "HNX",
+      "listed_date": "2009-03-05",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "MEL",
+      "company_name": "Công ty Cổ phần Thép Mê Lin",
+      "icb_l2_code": "1700",
+      "icb_l2_name": "Tài nguyên",
+      "floor": "HNX",
+      "listed_date": "2017-09-27",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "TVD",
+      "company_name": "Công ty Cổ phần than Vàng Danh - Vinacomin ",
+      "icb_l2_code": "1700",
+      "icb_l2_name": "Tài nguyên",
+      "floor": "HNX",
+      "listed_date": "2011-01-11",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "THT",
+      "company_name": "Công ty Cổ phần than Hà Tu – Vinacomin",
+      "icb_l2_code": "1700",
+      "icb_l2_name": "Tài nguyên",
+      "floor": "HNX",
+      "listed_date": "2008-10-24",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "HII",
+      "company_name": "Công ty Cổ phần An Tiến Industries",
+      "icb_l2_code": "1700",
+      "icb_l2_name": "Tài nguyên",
+      "floor": "HOSE",
+      "listed_date": "2017-06-22",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "PTC",
+      "company_name": "Công ty Cổ phần Đầu tư ICAPITAL",
+      "icb_l2_code": "2300",
+      "icb_l2_name": "Xây dựng & Vật liệu",
+      "floor": "HOSE",
+      "listed_date": "2008-12-15",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "HDA",
+      "company_name": "Công ty Cổ phần Hãng sơn Đông Á",
+      "icb_l2_code": "2300",
+      "icb_l2_name": "Xây dựng & Vật liệu",
+      "floor": "HNX",
+      "listed_date": "2010-12-27",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "MCO",
+      "company_name": "Công ty cổ phần đầu tư và xây dựng BDC Việt Nam",
+      "icb_l2_code": "2300",
+      "icb_l2_name": "Xây dựng & Vật liệu",
+      "floor": "HNX",
+      "listed_date": "2006-12-21",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "CDC",
+      "company_name": "Công ty Cổ phần Chương Dương",
+      "icb_l2_code": "2300",
+      "icb_l2_name": "Xây dựng & Vật liệu",
+      "floor": "HOSE",
+      "listed_date": "2010-09-13",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "TTC",
+      "company_name": "Công ty Cổ phần Gạch men Thanh Thanh",
+      "icb_l2_code": "2300",
+      "icb_l2_name": "Xây dựng & Vật liệu",
+      "floor": "HNX",
+      "listed_date": "2010-01-07",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "ACC",
+      "company_name": "Công ty cổ phần Đầu tư và Xây dựng Bình Dương ACC",
+      "icb_l2_code": "2300",
+      "icb_l2_name": "Xây dựng & Vật liệu",
+      "floor": "HOSE",
+      "listed_date": "2011-06-30",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "HTN",
+      "company_name": "Công ty cổ phần Hưng Thịnh Incons",
+      "icb_l2_code": "2300",
+      "icb_l2_name": "Xây dựng & Vật liệu",
+      "floor": "HOSE",
+      "listed_date": "2018-11-12",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "NNC",
+      "company_name": "Công ty Cổ phần Đá Núi Nhỏ",
+      "icb_l2_code": "2300",
+      "icb_l2_name": "Xây dựng & Vật liệu",
+      "floor": "HOSE",
+      "listed_date": "2010-06-23",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "EVG",
+      "company_name": "Công ty cổ phần Tập đoàn Everland",
+      "icb_l2_code": "2300",
+      "icb_l2_name": "Xây dựng & Vật liệu",
+      "floor": "HOSE",
+      "listed_date": "2017-06-08",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "NTP",
+      "company_name": "Công ty Cổ phần Nhựa Thiếu niên Tiền Phong ",
+      "icb_l2_code": "2300",
+      "icb_l2_name": "Xây dựng & Vật liệu",
+      "floor": "HNX",
+      "listed_date": "2006-12-11",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "MBG",
+      "company_name": "Công ty Cổ phần Tập đoàn MBG",
+      "icb_l2_code": "2300",
+      "icb_l2_name": "Xây dựng & Vật liệu",
+      "floor": "HNX",
+      "listed_date": "2015-11-26",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "HTI",
+      "company_name": "Công ty Cổ phần Đầu tư Phát triển Hạ tầng IDICO",
+      "icb_l2_code": "2300",
+      "icb_l2_name": "Xây dựng & Vật liệu",
+      "floor": "HOSE",
+      "listed_date": "2010-12-20",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "DPG",
+      "company_name": "Công ty Cổ phần Tập đoàn Đạt Phương",
+      "icb_l2_code": "2300",
+      "icb_l2_name": "Xây dựng & Vật liệu",
+      "floor": "HOSE",
+      "listed_date": "2018-05-22",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "TDC",
+      "company_name": "Công ty Cổ phần Kinh doanh và Phát triển Bình Dương",
+      "icb_l2_code": "2300",
+      "icb_l2_name": "Xây dựng & Vật liệu",
+      "floor": "HOSE",
+      "listed_date": "2010-05-04",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "ICG",
+      "company_name": "Công ty Cổ phần Xây dựng sông Hồng ",
+      "icb_l2_code": "2300",
+      "icb_l2_name": "Xây dựng & Vật liệu",
+      "floor": "HNX",
+      "listed_date": "2009-04-21",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "PDB",
+      "company_name": "Công ty cố phần tập đoàn đầu tư DIN Capital",
+      "icb_l2_code": "2300",
+      "icb_l2_name": "Xây dựng & Vật liệu",
+      "floor": "HNX",
+      "listed_date": "2015-08-03",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "CTD",
+      "company_name": "Công ty Cổ phần Xây dựng Coteccons",
+      "icb_l2_code": "2300",
+      "icb_l2_name": "Xây dựng & Vật liệu",
+      "floor": "HOSE",
+      "listed_date": "2010-01-20",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "PTD",
+      "company_name": "Công ty Cổ phần Thiết kế - Xây dựng - Thương mại Phúc Thịnh",
+      "icb_l2_code": "2300",
+      "icb_l2_name": "Xây dựng & Vật liệu",
+      "floor": "HNX",
+      "listed_date": "2015-11-10",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "HUB",
+      "company_name": "Công ty Cổ phần Xây lắp Thừa Thiên Huế",
+      "icb_l2_code": "2300",
+      "icb_l2_name": "Xây dựng & Vật liệu",
+      "floor": "HOSE",
+      "listed_date": "2019-02-26",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "HCC",
+      "company_name": "Công ty Cổ phần Bê tông Hòa Cẩm - Intimex",
+      "icb_l2_code": "2300",
+      "icb_l2_name": "Xây dựng & Vật liệu",
+      "floor": "HNX",
+      "listed_date": "2007-12-24",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "DNP",
+      "company_name": "Công ty Cổ phần DNP Holding",
+      "icb_l2_code": "2300",
+      "icb_l2_name": "Xây dựng & Vật liệu",
+      "floor": "HNX",
+      "listed_date": "2009-06-29",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "UIC",
+      "company_name": "Công ty Cổ phần Đầu tư phát triển Nhà và Đô thị IDICO ",
+      "icb_l2_code": "2300",
+      "icb_l2_name": "Xây dựng & Vật liệu",
+      "floor": "HOSE",
+      "listed_date": "2007-11-12",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "MST",
+      "company_name": "Công ty cổ phần đầu tư MST",
+      "icb_l2_code": "2300",
+      "icb_l2_name": "Xây dựng & Vật liệu",
+      "floor": "HNX",
+      "listed_date": "2016-05-10",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "DNC",
+      "company_name": "Công ty Cổ phần Điện nước lắp máy Hải Phòng",
+      "icb_l2_code": "2300",
+      "icb_l2_name": "Xây dựng & Vật liệu",
+      "floor": "HNX",
+      "listed_date": "2009-12-23",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "QHD",
+      "company_name": "Công ty cổ phần que hàn điện Việt Đức",
+      "icb_l2_code": "2300",
+      "icb_l2_name": "Xây dựng & Vật liệu",
+      "floor": "HNX",
+      "listed_date": "2010-04-22",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "SCI",
+      "company_name": "Công ty cổ phần SCI E&C",
+      "icb_l2_code": "2300",
+      "icb_l2_name": "Xây dựng & Vật liệu",
+      "floor": "HNX",
+      "listed_date": "2016-01-05",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "DHA",
+      "company_name": "Công ty Cổ phần Hoá An",
+      "icb_l2_code": "2300",
+      "icb_l2_name": "Xây dựng & Vật liệu",
+      "floor": "HOSE",
+      "listed_date": "2004-04-14",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "FCN",
+      "company_name": "Công ty Cổ phần FECON",
+      "icb_l2_code": "2300",
+      "icb_l2_name": "Xây dựng & Vật liệu",
+      "floor": "HOSE",
+      "listed_date": "2012-07-24",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "HLD",
+      "company_name": "Công ty Cổ phần Đầu tư và Phát triển Bất động sản HUDLAND",
+      "icb_l2_code": "2300",
+      "icb_l2_name": "Xây dựng & Vật liệu",
+      "floor": "HNX",
+      "listed_date": "2013-03-26",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "BMP",
+      "company_name": "Công ty Cổ phần nhựa Bình Minh",
+      "icb_l2_code": "2300",
+      "icb_l2_name": "Xây dựng & Vật liệu",
+      "floor": "HOSE",
+      "listed_date": "2006-07-11",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "MDG",
+      "company_name": "Công ty Cổ phần Miền Đông",
+      "icb_l2_code": "2300",
+      "icb_l2_name": "Xây dựng & Vật liệu",
+      "floor": "HOSE",
+      "listed_date": "2011-01-12",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "IJC",
+      "company_name": "Công ty Cổ phần Phát triển Hạ tầng Kỹ thuật",
+      "icb_l2_code": "2300",
+      "icb_l2_name": "Xây dựng & Vật liệu",
+      "floor": "HOSE",
+      "listed_date": "2010-04-19",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "HCD",
+      "company_name": "Công ty cổ phần Đầu tư Sản xuất và Thương mại HCD",
+      "icb_l2_code": "2300",
+      "icb_l2_name": "Xây dựng & Vật liệu",
+      "floor": "HOSE",
+      "listed_date": "2016-07-04",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "VMS",
+      "company_name": "Công ty Cổ phần Phát triển Hàng hải",
+      "icb_l2_code": "2700",
+      "icb_l2_name": "Hàng hóa và dịch vụ công nghiệp",
+      "floor": "HNX",
+      "listed_date": "2015-10-20",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "STP",
+      "company_name": "Công ty Cổ phần công nghiệp thương mại Sông Đà",
+      "icb_l2_code": "2700",
+      "icb_l2_name": "Hàng hóa và dịch vụ công nghiệp",
+      "floor": "HNX",
+      "listed_date": "2006-10-09",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "PMP",
+      "company_name": "Công ty Cổ phần Bao bì Đạm Phú Mỹ",
+      "icb_l2_code": "2700",
+      "icb_l2_name": "Hàng hóa và dịch vụ công nghiệp",
+      "floor": "HNX",
+      "listed_date": "2015-09-22",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "DXP",
+      "company_name": "Công ty Cổ phần Cảng Đoạn Xá",
+      "icb_l2_code": "2700",
+      "icb_l2_name": "Hàng hóa và dịch vụ công nghiệp",
+      "floor": "HNX",
+      "listed_date": "2009-06-08",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "HMH",
+      "company_name": "Công ty Cổ phần Hải Minh ",
+      "icb_l2_code": "2700",
+      "icb_l2_name": "Hàng hóa và dịch vụ công nghiệp",
+      "floor": "HNX",
+      "listed_date": "2010-07-28",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "GMD",
+      "company_name": "Công Ty TNHH Vận Tải Và Công Nghiệp Hàng Hải Gemadept Holding",
+      "icb_l2_code": "2700",
+      "icb_l2_name": "Hàng hóa và dịch vụ công nghiệp",
+      "floor": "HOSE",
+      "listed_date": "2002-04-22",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "VNF",
+      "company_name": "Công ty cổ phần VINAFREIGHT",
+      "icb_l2_code": "2700",
+      "icb_l2_name": "Hàng hóa và dịch vụ công nghiệp",
+      "floor": "HNX",
+      "listed_date": "2010-12-01",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "VSM",
+      "company_name": "Công ty Cổ phần Container Miền Trung",
+      "icb_l2_code": "2700",
+      "icb_l2_name": "Hàng hóa và dịch vụ công nghiệp",
+      "floor": "HNX",
+      "listed_date": "2017-07-17",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "HTV",
+      "company_name": "Công ty cổ phần Logistics Vicem",
+      "icb_l2_code": "2700",
+      "icb_l2_name": "Hàng hóa và dịch vụ công nghiệp",
+      "floor": "HOSE",
+      "listed_date": "2006-01-05",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "DAT",
+      "company_name": "Công ty cổ phần Đầu tư Du lịch và Phát triển Thuỷ sản",
+      "icb_l2_code": "2700",
+      "icb_l2_name": "Hàng hóa và dịch vụ công nghiệp",
+      "floor": "HOSE",
+      "listed_date": "2015-11-05",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "PSC",
+      "company_name": "Công ty Cổ phần Vận tải và Dịch vụ Petrolimex Sài Gòn ",
+      "icb_l2_code": "2700",
+      "icb_l2_name": "Hàng hóa và dịch vụ công nghiệp",
+      "floor": "HNX",
+      "listed_date": "2006-12-29",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "MHC",
+      "company_name": "Công ty Cổ phần MHC",
+      "icb_l2_code": "2700",
+      "icb_l2_name": "Hàng hóa và dịch vụ công nghiệp",
+      "floor": "HOSE",
+      "listed_date": "2005-03-21",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "DRC",
+      "company_name": "Công ty Cổ phần Cao Su Đà Nẵng",
+      "icb_l2_code": "3300",
+      "icb_l2_name": "Ôtô & linh kiện phụ tùng",
+      "floor": "HOSE",
+      "listed_date": "2006-12-29",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "HHS",
+      "company_name": "Công ty Cổ phần Đầu tư - Dịch vụ Hoàng Huy ",
+      "icb_l2_code": "3300",
+      "icb_l2_name": "Ôtô & linh kiện phụ tùng",
+      "floor": "HOSE",
+      "listed_date": "2012-02-15",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "CSM",
+      "company_name": "Công ty Cổ phần Công nghiệp Cao su Miền Nam",
+      "icb_l2_code": "3300",
+      "icb_l2_name": "Ôtô & linh kiện phụ tùng",
+      "floor": "HOSE",
+      "listed_date": "2009-08-11",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "FMC",
+      "company_name": "Công ty Cổ phần Thực phẩm Sao Ta ",
+      "icb_l2_code": "3500",
+      "icb_l2_name": "Thực phẩm & Đồ uống",
+      "floor": "HOSE",
+      "listed_date": "2006-12-07",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "LSS",
+      "company_name": "Công ty Cổ phần Mía đường Lam Sơn",
+      "icb_l2_code": "3500",
+      "icb_l2_name": "Thực phẩm & Đồ uống",
+      "floor": "HOSE",
+      "listed_date": "2008-01-09",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "SAB",
+      "company_name": "Tổng Công ty Cổ phần Bia - Rượu - Nước giải khát Sài Gòn",
+      "icb_l2_code": "3500",
+      "icb_l2_name": "Thực phẩm & Đồ uống",
+      "floor": "HOSE",
+      "listed_date": "2016-12-06",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "GDT",
+      "company_name": "Công ty Cổ phần Chế biến Gỗ Đức Thành ",
+      "icb_l2_code": "3700",
+      "icb_l2_name": "Đồ dùng cá nhân và đồ gia dụng",
+      "floor": "HOSE",
+      "listed_date": "2009-11-17",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "SAV",
+      "company_name": "Công ty Cổ phần Hợp tác kinh tế và Xuất nhập khẩu SAVIMEX",
+      "icb_l2_code": "3700",
+      "icb_l2_name": "Đồ dùng cá nhân và đồ gia dụng",
+      "floor": "HOSE",
+      "listed_date": "2002-05-09",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "TLG",
+      "company_name": "Công ty Cổ phần Tập đoàn Thiên Long",
+      "icb_l2_code": "3700",
+      "icb_l2_name": "Đồ dùng cá nhân và đồ gia dụng",
+      "floor": "HOSE",
+      "listed_date": "2010-03-26",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "LIX",
+      "company_name": "Công ty Cổ phần Bột giặt Lix",
+      "icb_l2_code": "3700",
+      "icb_l2_name": "Đồ dùng cá nhân và đồ gia dụng",
+      "floor": "HOSE",
+      "listed_date": "2009-12-10",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "KMR",
+      "company_name": "Công ty Cổ phần Mirae ",
+      "icb_l2_code": "3700",
+      "icb_l2_name": "Đồ dùng cá nhân và đồ gia dụng",
+      "floor": "HOSE",
+      "listed_date": "2008-06-30",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "SHI",
+      "company_name": "Công ty Cổ phần Quốc tế Sơn Hà",
+      "icb_l2_code": "3700",
+      "icb_l2_name": "Đồ dùng cá nhân và đồ gia dụng",
+      "floor": "HOSE",
+      "listed_date": "2009-12-30",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "STK",
+      "company_name": "Công ty Cổ phần Sợi thế kỷ ",
+      "icb_l2_code": "3700",
+      "icb_l2_name": "Đồ dùng cá nhân và đồ gia dụng",
+      "floor": "HOSE",
+      "listed_date": "2015-09-30",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "NET",
+      "company_name": "Công ty Cổ phần Bột giặt Net",
+      "icb_l2_code": "3700",
+      "icb_l2_name": "Đồ dùng cá nhân và đồ gia dụng",
+      "floor": "HNX",
+      "listed_date": "2010-09-15",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "IMP",
+      "company_name": "Công ty Cổ phần dược phẩm Imexpharm",
+      "icb_l2_code": "4500",
+      "icb_l2_name": "Y tế",
+      "floor": "HOSE",
+      "listed_date": "2006-12-04",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "MKV",
+      "company_name": "Công ty Cổ phần Dược thú y Cai Lậy ",
+      "icb_l2_code": "4500",
+      "icb_l2_name": "Y tế",
+      "floor": "HNX",
+      "listed_date": "2008-11-21",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "DMC",
+      "company_name": "Công ty Cổ phần Xuất nhập khẩu Y tế Domesco",
+      "icb_l2_code": "4500",
+      "icb_l2_name": "Y tế",
+      "floor": "HOSE",
+      "listed_date": "2006-12-25",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "DHT",
+      "company_name": "Công ty Cổ phần Dược phẩm Hà Tây ",
+      "icb_l2_code": "4500",
+      "icb_l2_name": "Y tế",
+      "floor": "HNX",
+      "listed_date": "2008-12-03",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "SPM",
+      "company_name": "Công ty Cổ phần S.P.M ",
+      "icb_l2_code": "4500",
+      "icb_l2_name": "Y tế",
+      "floor": "HOSE",
+      "listed_date": "2010-05-21",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "SMN",
+      "company_name": "Công ty Cổ phần sách và thiết bị giáo dục miền Nam ",
+      "icb_l2_code": "5300",
+      "icb_l2_name": "Dịch vụ bán lẻ",
+      "floor": "HNX",
+      "listed_date": "2015-07-14",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "DGW",
+      "company_name": "Công ty Cổ phần Thế giới Số",
+      "icb_l2_code": "5300",
+      "icb_l2_name": "Dịch vụ bán lẻ",
+      "floor": "HOSE",
+      "listed_date": "2015-08-03",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "QST",
+      "company_name": "Công ty Cổ phần Sách và Thiết bị trường học Quảng Ninh",
+      "icb_l2_code": "5300",
+      "icb_l2_name": "Dịch vụ bán lẻ",
+      "floor": "HNX",
+      "listed_date": "2009-02-16",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "COM",
+      "company_name": "Công ty Cổ phần Vật Tư - Xăng Dầu",
+      "icb_l2_code": "5300",
+      "icb_l2_name": "Dịch vụ bán lẻ",
+      "floor": "HOSE",
+      "listed_date": "2006-08-07",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "INN",
+      "company_name": "Công ty Cổ phần Bao bì và In nông nghiệp ",
+      "icb_l2_code": "5500",
+      "icb_l2_name": "Phương tiện truyền thông",
+      "floor": "HNX",
+      "listed_date": "2010-01-22",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "LBE",
+      "company_name": "CÔNG TY CỔ PHẦN THƯƠNG MẠI VÀ DỊCH VỤ LVA",
+      "icb_l2_code": "5500",
+      "icb_l2_name": "Phương tiện truyền thông",
+      "floor": "HNX",
+      "listed_date": "2008-02-22",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "SVT",
+      "company_name": "Công ty Cổ phần Công nghệ Sài Gòn Viễn Đông",
+      "icb_l2_code": "5500",
+      "icb_l2_name": "Phương tiện truyền thông",
+      "floor": "HOSE",
+      "listed_date": "2011-10-05",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "VJC",
+      "company_name": "Công ty cổ phần Hàng không VIETJET",
+      "icb_l2_code": "5700",
+      "icb_l2_name": "Du lịch & Giải trí",
+      "floor": "HOSE",
+      "listed_date": "2017-02-28",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "VNS",
+      "company_name": "Công ty Cổ phần Ánh Dương Việt Nam ",
+      "icb_l2_code": "5700",
+      "icb_l2_name": "Du lịch & Giải trí",
+      "floor": "HOSE",
+      "listed_date": "2008-07-29",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "SGH",
+      "company_name": "Công ty Cổ phần Khách sạn Sài Gòn",
+      "icb_l2_code": "5700",
+      "icb_l2_name": "Du lịch & Giải trí",
+      "floor": "HNX",
+      "listed_date": "2009-07-30",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "BWE",
+      "company_name": "Công ty Cổ phần - Tổng công ty nước - Môi trường Bình Dương",
+      "icb_l2_code": "7500",
+      "icb_l2_name": "Dịch vụ tiện ích",
+      "floor": "HOSE",
+      "listed_date": "2017-07-20",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "BTP",
+      "company_name": "Công ty Cổ phần Nhiệt điện Bà Rịa",
+      "icb_l2_code": "7500",
+      "icb_l2_name": "Dịch vụ tiện ích",
+      "floor": "HOSE",
+      "listed_date": "2009-11-25",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "CNG",
+      "company_name": "Công ty Cổ phần CNG Việt Nam",
+      "icb_l2_code": "7500",
+      "icb_l2_name": "Dịch vụ tiện ích",
+      "floor": "HOSE",
+      "listed_date": "2011-11-23",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "VPH",
+      "company_name": "Công ty Cổ phần Vạn Phát Hưng ",
+      "icb_l2_code": "8600",
+      "icb_l2_name": "Bất động sản",
+      "floor": "HOSE",
+      "listed_date": "2009-09-09",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "FIT",
+      "company_name": "CTCP Tập đoàn F.I.T",
+      "icb_l2_code": "8600",
+      "icb_l2_name": "Bất động sản",
+      "floor": "HOSE",
+      "listed_date": "2015-08-19",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "SJS",
+      "company_name": "Công Ty Cổ Phần SJ Group",
+      "icb_l2_code": "8600",
+      "icb_l2_name": "Bất động sản",
+      "floor": "HOSE",
+      "listed_date": "2006-07-06",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "ASM",
+      "company_name": "Công ty Cổ phần Tập đoàn Sao Mai ",
+      "icb_l2_code": "8600",
+      "icb_l2_name": "Bất động sản",
+      "floor": "HOSE",
+      "listed_date": "2010-01-18",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "VHM",
+      "company_name": "Công ty cổ phần Vinhomes",
+      "icb_l2_code": "8600",
+      "icb_l2_name": "Bất động sản",
+      "floor": "HOSE",
+      "listed_date": "2018-05-17",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "TCH",
+      "company_name": "Công ty Cổ phần Đầu tư Dịch vụ Tài chính Hoàng Huy",
+      "icb_l2_code": "8600",
+      "icb_l2_name": "Bất động sản",
+      "floor": "HOSE",
+      "listed_date": "2016-10-05",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "NBB",
+      "company_name": "Công ty Cổ phần đầu tư Năm Bảy Bảy",
+      "icb_l2_code": "8600",
+      "icb_l2_name": "Bất động sản",
+      "floor": "HOSE",
+      "listed_date": "2009-02-18",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "VIC",
+      "company_name": "Tập đoàn VINGROUP - CTCP",
+      "icb_l2_code": "8600",
+      "icb_l2_name": "Bất động sản",
+      "floor": "HOSE",
+      "listed_date": "2007-09-19",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "CCL",
+      "company_name": "Công ty Cổ phần Đầu tư và Phát triển Đô thị Dầu khí Cửu Long",
+      "icb_l2_code": "8600",
+      "icb_l2_name": "Bất động sản",
+      "floor": "HOSE",
+      "listed_date": "2011-03-03",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "VGC",
+      "company_name": "Tổng Công ty Viglacera - CTCP",
+      "icb_l2_code": "8600",
+      "icb_l2_name": "Bất động sản",
+      "floor": "HOSE",
+      "listed_date": "2019-05-29",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "LGL",
+      "company_name": "Công ty Cổ phần Đầu tư và Phát triển Đô thị Long Giang",
+      "icb_l2_code": "8600",
+      "icb_l2_name": "Bất động sản",
+      "floor": "HOSE",
+      "listed_date": "2009-10-08",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "SZB",
+      "company_name": "Công ty cổ phần Sonadezi Long Bình",
+      "icb_l2_code": "8600",
+      "icb_l2_name": "Bất động sản",
+      "floor": "HNX",
+      "listed_date": "2019-12-20",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "ONE",
+      "company_name": "Công ty Cổ phần Công nghệ ONE",
+      "icb_l2_code": "9500",
+      "icb_l2_name": "Công nghệ",
+      "floor": "HNX",
+      "listed_date": "2008-06-25",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "SAM",
+      "company_name": "Công ty Cổ phần SAM HOLDINGS",
+      "icb_l2_code": "9500",
+      "icb_l2_name": "Công nghệ",
+      "floor": "HOSE",
+      "listed_date": "2000-07-28",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "CKV",
+      "company_name": "Công ty Cổ phần COKYVINA ",
+      "icb_l2_code": "9500",
+      "icb_l2_name": "Công nghệ",
+      "floor": "HNX",
+      "listed_date": "2010-03-11",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "PIA",
+      "company_name": "Công ty cổ phần Tin học Viễn thông Petrolimex",
+      "icb_l2_code": "9500",
+      "icb_l2_name": "Công nghệ",
+      "floor": "HNX",
+      "listed_date": "2019-09-06",
+      "role": "matched_control"
+    },
+    {
+      "ticker": "SGT",
+      "company_name": "Công ty Cổ phần Công nghệ Viễn thông Sài Gòn",
+      "icb_l2_code": "9500",
+      "icb_l2_name": "Công nghệ",
+      "floor": "HOSE",
+      "listed_date": "2008-01-18",
+      "role": "matched_control"
+    }
+  ]
+}

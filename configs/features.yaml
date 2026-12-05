@@ -1,0 +1,39 @@
+# Step 03: financial features on the 519-company market snapshot.
+# Every assumption below is recorded in outputs; none is presented as verified evidence.
+feature_version: features_519_v2
+formula_version: ratios_v1
+input_processed_version: cafef_clean_519_2021_2025_v4
+input_annual_version: cafef_annual_clean_519_2021_2025_v1   # audited annual statements for dfy
+input_collection_version: cafef_market_519_2021_2025_v3
+reference_version: vndirect_icb_20261204_v1
+universes:
+  risk_candidate: configs/universes/risk_candidates_20261130.json
+  matched_control: configs/universes/control_sample_20261204.json
+  market_control: configs/universes/market_universe_20261204.json
+pilot_tickers: [HPG, HSG, NKG, FPT, CMG, ELC]
+
+# Analytics money unit: billion VND (tỷ đồng). Decimal sources are converted once, here.
+money_unit: ty_dong
+money_divisor: 1000000000
+
+# One statement basis per company, to avoid switching consolidated/standalone inside a sequence.
+# v2: the basis that reaches the latest eligible quarter wins (16 firms stopped consolidating, e.g. DHG).
+report_type_policy: latest_coverage_then_eligible_then_consolidated
+
+# Provider year/quarter treated as calendar quarters (flag: fiscal_calendar_assumed).
+fiscal_calendar_assumption: calendar_quarter
+
+# No filing-date history exists in the snapshot. Risk experiments use a conservative proxy:
+# Circular 96/2020/TT-BTC (Art. 14) requires quarterly statements within 20 days of quarter end
+# (30 days for parent companies with consolidated statements). We add a 15-day buffer for late
+# filings/extensions and only use the data from the next calendar day (Asia/Ho_Chi_Minh).
+availability_policy:
+  mode: statutory_deadline_proxy
+  lag_days: 45
+  timezone: Asia/Ho_Chi_Minh
+  usable_from: next_day_start
+  legal_basis: "Thông tư 96/2020/TT-BTC, Điều 14 – hạn công bố BCTC quý 20/30 ngày; cộng 15 ngày đệm"
+  evidence_status: proxy_not_observed_publication
+
+# Ratio guards: undefined denominators produce null + flag, never 0.
+growth_min_base_ty_dong: 1.0

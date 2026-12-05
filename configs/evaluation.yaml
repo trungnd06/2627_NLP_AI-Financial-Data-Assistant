@@ -1,0 +1,30 @@
+# Scoring contract, frozen before comparing methods (pipeline §04).
+benchmark_version: nlp_bench_v2
+seed: 20261204
+per_family: 3
+splits: {examples: few-shot pool only, dev: method development, test: final evaluation only}
+
+numeric:
+  rtol: 0.0001          # relative tolerance on every numeric value
+  atol: 0.000001        # absolute tolerance (tỷ đồng / % / count)
+  missing_equals_missing: true
+
+tables:
+  # Keys identify rows (ticker, period/year). Extra columns in predictions are allowed.
+  key_columns_required: true
+  ordered_types: [rank_quarter, rank_industry]   # order matters; ties broken by ticker ascending
+  value_column_match: by_name_then_by_values     # same column name, else any numeric column with equal values
+
+scalars:
+  # A 1x1 table or a one-row table with exactly one numeric non-key column also counts as a scalar.
+  accept_single_cell_table: true
+
+actions:
+  labels: [execute, clarify, no_data, out_of_scope]
+  empty_table_is_valid_answer_for: [filter_negative, filter_threshold, streak]
+  note: "Lookup-style questions whose gold result is empty are relabelled no_data before scoring."
+
+metrics:
+  execution_accuracy: "correct executed results / questions with expected_action=execute"
+  action_accuracy: "predicted action == expected action, over all questions"
+  overall_accuracy: "action correct AND (result correct when expected_action=execute)"
