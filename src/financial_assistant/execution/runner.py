@@ -11,6 +11,7 @@ Isolation layers (Docker is optional and not assumed on student machines):
    cannot touch the disk.
 3. A wall-clock timeout: the worker is killed and restarted when code runs too long.
 4. Results cross the process boundary as JSON-compatible primitives, never pickles.
+5. One lock serializes request/reply exchanges and start/close/recovery for shared callers.
 """
 
 from dataclasses import dataclass, field
@@ -20,6 +21,7 @@ import math
 import multiprocessing as mp
 import os
 import time
+import threading
 
 import numpy as np
 import pandas as pd
@@ -223,7 +225,13 @@ def _worker(connection, frames):
 
 
 class SandboxRunner:
-    """Persistent worker holding read-only copies of the analytics frames."""
+    """One worker shared safely by request threads.
+
+    A lock owns the entire request/reply exchange AND worker lifecycle. Waiting
+    callers cannot consume another request's reply, close its pipe or replace
+    its worker during timeout recovery. Requests execute serially per runner;
+    ``timeout`` applies to the worker response, excluding time waiting for the lock.
+    """
 
     def __init__(self, frames: dict, timeout: float = 10.0):
         self.frames = {name: frame for name, frame in frames.items()}
@@ -231,26 +239,66 @@ class SandboxRunner:
         self._context = mp.get_context("spawn")
         self._process = None
         self._connection = None
+        self._lock = threading.Lock()
+
+    def _stop_locked(self, *, graceful: bool):
+        """Dispose of both IPC endpoints and process state; caller owns _lock."""
+        process, connection = self._process, self._connection
+        self._process = self._connection = None
+        try:
+            if process is not None:
+                try:
+                    if graceful and process.is_alive() and connection is not None:
+                        try:
+                            connection.send(None)
+                        except (OSError, ValueError):
+                            pass
+                    if graceful:
+                        process.join(timeout=2)
+                    if process.is_alive():
+                        process.kill()
+                    process.join(timeout=2)
+                finally:
+                    # Process.close releases the OS handle after the worker exits.
+                    if not process.is_alive():
+                        process.close()
+        finally:
+            if connection is not None:
+                connection.close()
+
+    def _start_locked(self):
+        """Create at most one worker, including simultaneous first requests."""
+        if self._process is not None and self._process.is_alive():
+            return
+        self._stop_locked(graceful=False)
+        parent, child = self._context.Pipe()
+        process = None
+        try:
+            process = self._context.Process(target=_worker, args=(child, self.frames), daemon=True)
+            process.start()
+        except BaseException:
+            parent.close()
+            if process is not None:
+                if process.pid is not None:
+                    if process.is_alive():
+                        process.kill()
+                    process.join(timeout=2)
+                process.close()
+            raise
+        finally:
+            # The child owns its copy after spawn; retaining it here masks EOF.
+            child.close()
+        self._process, self._connection = process, parent
 
     def start(self):
-        if self._process is not None and self._process.is_alive():
-            return self
-        parent, child = self._context.Pipe()
-        self._process = self._context.Process(target=_worker, args=(child, self.frames), daemon=True)
-        self._process.start()
-        self._connection = parent
+        with self._lock:
+            self._start_locked()
         return self
 
     def close(self):
-        if self._process is not None:
-            try:
-                self._connection.send(None)
-            except (OSError, BrokenPipeError):
-                pass
-            self._process.join(timeout=2)
-            if self._process.is_alive():
-                self._process.kill()
-        self._process = None
+        # An in-flight request finishes (or times out) before shutdown touches IPC.
+        with self._lock:
+            self._stop_locked(graceful=True)
 
     def __enter__(self):
         return self.start()
@@ -264,25 +312,31 @@ class SandboxRunner:
             validate_code(code)
         except CodeValidationError as exc:
             return ExecutionResult(False, error=str(exc), error_type="validation")
-        self.start()
-        self._connection.send(code)
-        if not self._connection.poll(self.timeout):
-            self._process.kill()
-            self._process.join(timeout=2)
-            self._process = None
-            return ExecutionResult(False, error=f"Quá thời gian {self.timeout:g}s.", error_type="timeout",
-                                   elapsed_ms=(time.perf_counter() - started) * 1000)
-        try:
-            reply = self._connection.recv()
-        except (EOFError, OSError):
-            self._process = None
-            return ExecutionResult(False, error="Tiến trình thực thi dừng bất thường.", error_type="runtime")
-        if not reply["ok"]:
-            return ExecutionResult(False, error=reply["error"], error_type=reply["error_type"],
-                                   elapsed_ms=reply["elapsed_ms"])
-        envelope = reply["envelope"]
-        return ExecutionResult(True, value=decode_value(envelope), elapsed_ms=reply["elapsed_ms"],
-                               truncated=bool(envelope.get("truncated")), meta={"envelope": envelope})
+        with self._lock:
+            try:
+                self._start_locked()
+                self._connection.send(code)
+                if not self._connection.poll(self.timeout):
+                    # Discard the whole pipe: no late reply can reach a queued caller.
+                    self._stop_locked(graceful=False)
+                    return ExecutionResult(False, error=f"Quá thời gian {self.timeout:g}s.", error_type="timeout",
+                                           elapsed_ms=(time.perf_counter() - started) * 1000)
+                reply = self._connection.recv()
+            except (EOFError, OSError, ValueError, RuntimeError):
+                self._stop_locked(graceful=False)
+                return ExecutionResult(False, error="Tiến trình thực thi dừng bất thường.", error_type="runtime",
+                                       elapsed_ms=(time.perf_counter() - started) * 1000)
+            except BaseException:
+                # Also invalidate an interrupted exchange (e.g. KeyboardInterrupt),
+                # otherwise its unread reply could be mistaken for the next request.
+                self._stop_locked(graceful=False)
+                raise
+            if not reply["ok"]:
+                return ExecutionResult(False, error=reply["error"], error_type=reply["error_type"],
+                                       elapsed_ms=reply["elapsed_ms"])
+            envelope = reply["envelope"]
+            return ExecutionResult(True, value=decode_value(envelope), elapsed_ms=reply["elapsed_ms"],
+                                   truncated=bool(envelope.get("truncated")), meta={"envelope": envelope})
 
 
 def run_inline(code: str, frames: dict) -> ExecutionResult:
