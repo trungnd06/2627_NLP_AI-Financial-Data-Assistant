@@ -77,7 +77,7 @@ def synthetic():
 @pytest.fixture(autouse=True)
 def no_real_llm_keys(monkeypatch):
     """Tests never see the developer's real keys (.env) and so never call a paid/free-tier API."""
-    for name in ("GEMINI_API_KEYS", "GEMINI_API_KEY", "GOOGLE_API_KEY", "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"):
+    for name in ("GEMINI_API_KEYS", "GEMINI_API_KEY", "GOOGLE_API_KEY"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr("financial_assistant.nlp.llm.load_local_env", lambda root: [])
     monkeypatch.setattr("financial_assistant.assistant.service.load_local_env", lambda root: [])

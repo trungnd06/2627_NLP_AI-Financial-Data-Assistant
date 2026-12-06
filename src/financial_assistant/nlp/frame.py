@@ -2,8 +2,8 @@
 
 from dataclasses import asdict, dataclass, field
 
-ACTIONS = ("execute", "clarify", "no_data", "out_of_scope")
-INTENTS = ("lookup", "compare", "rank", "filter", "count", "streak", "trend", "growth",
+ACTIONS = ("explain", "execute", "clarify", "no_data", "out_of_scope")
+INTENTS = ("explain_metric", "lookup", "compare", "rank", "filter", "count", "streak", "trend", "growth",
            "compare_periods", "industry_agg", "industry_rank", "vs_industry", "best_period", "company_count",
            "risk", "risk_explain", "none")
 

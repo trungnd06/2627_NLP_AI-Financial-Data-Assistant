@@ -65,7 +65,7 @@ def classify_error(row) -> str:
     expected, predicted = row.expected_action, row.predicted_action
     error = str(row.error or "")
     if predicted == "error":
-        if any(k in error for k in ("Gemini", "Claude", "LLM", "xác thực", "hạn mức")):
+        if any(k in error for k in ("Gemini", "LLM", "xác thực", "hạn mức")):
             return "llm_unavailable"
         return "runtime_error"
     if expected == "execute" and predicted in REFUSALS:

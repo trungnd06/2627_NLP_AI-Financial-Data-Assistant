@@ -145,14 +145,16 @@ class FinancialAssistant:
         answer = self.nlp.answer(question, method)
         value = answer.value
         payload = {
-            "question": question, "type": "analytics", "action": answer.action, "method": method,
+            "question": question, "type": "knowledge" if answer.action == "explain" else "analytics", "action": answer.action, "method": method,
             "source": answer.source, "understood": answer.understood, "frame": answer.frame, "code": answer.code,
             "assumptions": answer.assumptions, "message": answer.message, "error": answer.error,
             "attempts": answer.attempts, "llm_tokens": answer.llm_input_tokens + answer.llm_output_tokens,
             "result": encode_value(value) if value is not None else None,
-            "explanation": narrate(answer.frame, value, answer.understood) if answer.action == "execute" else None,
+            "explanation": answer.explanation if answer.action == "explain" else narrate(answer.frame, value, answer.understood) if answer.action == "execute" else None,
             "chart": chart_hint(answer.frame, value) if answer.action == "execute" else None,
-            "provenance": self._provenance(answer.frame),
+            "provenance": ({"data": "Từ điển chỉ số tài chính và quy ước tính của dự án.",
+                            "industry": "Phần giải thích khái niệm không khẳng định số liệu của một doanh nghiệp.",
+                            "companies": []} if answer.action == "explain" else self._provenance(answer.frame)),
         }
         if answer.action == "error":
             payload["message"] = "Không thực thi được truy vấn. " + (answer.error or "")

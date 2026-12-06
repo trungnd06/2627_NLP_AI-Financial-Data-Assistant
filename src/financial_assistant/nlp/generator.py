@@ -3,7 +3,7 @@
 Methods (registered in ``configs/nlp.yaml``):
 
 * ``rule_based``  – Vietnamese semantic parser + deterministic code generator (offline).
-* ``llm_schema``  – LLM (Claude or Gemini) with schema and rules only.
+* ``llm_schema``  – LLM (Gemini) with schema and rules only.
 * ``llm_dict``    – + financial dictionary and formulas.
 * ``llm_full``    – + retrieved few-shot examples + up to 2 execution-feedback repairs.
 * ``hybrid``      – rule-based first; the LLM (``llm_full``) only when the parser cannot
@@ -19,8 +19,9 @@ import pandas as pd
 
 from ..execution.runner import ExecutionResult
 from .codegen import generate
+from .knowledge import explain, explanation_prompt, label as knowledge_label
 from .frame import QueryFrame, condition_text
-from .llm import ClaudeClient, LLMReply
+from .llm import LLMClient, LLMReply
 from .prompts import ExampleRetriever, build_system_prompt, format_example
 from .schema_linking.catalog import Catalog
 from .semantic_parser import parse
@@ -38,6 +39,7 @@ class Answer:
     error: str | None = None
     message: str | None = None
     understood: str = ""
+    explanation: str | None = None
     assumptions: list = field(default_factory=list)
     frame: dict | None = None
     source: str = ""                    # rule | llm | none
@@ -80,9 +82,10 @@ def describe_frame(frame: QueryFrame) -> str:
              "streak": "Chuỗi quý liên tiếp", "trend": "Diễn biến", "growth": "Tăng trưởng",
              "compare_periods": "So sánh hai kỳ", "industry_agg": "Tổng hợp ngành", "industry_rank": "Xếp hạng ngành", "vs_industry": "So với ngành",
              "best_period": "Kỳ cao/thấp nhất", "company_count": "Đếm doanh nghiệp"}
+    names["explain_metric"] = "Giải thích chỉ số tài chính"
     parts.append(names.get(frame.intent, frame.intent))
     if frame.metrics:
-        parts.append(", ".join(metric_label(m) for m in frame.metrics))
+        parts.append(", ".join(knowledge_label(m) for m in frame.metrics))
     if frame.tickers:
         parts.append(", ".join(frame.tickers))
     if frame.excluded_tickers:
@@ -102,7 +105,7 @@ def describe_frame(frame: QueryFrame) -> str:
 
 class TextToPandas:
     def __init__(self, frames: dict, catalog: Catalog, runner, *, dictionary: dict | None = None,
-                 examples: list | None = None, llm: ClaudeClient | None = None, max_repairs: int = 2):
+                 examples: list | None = None, llm: LLMClient | None = None, max_repairs: int = 2):
         self.frames, self.catalog, self.runner = frames, catalog, runner
         self.dictionary = dictionary or {}
         self.retriever = ExampleRetriever(examples or [])
@@ -119,6 +122,9 @@ class TextToPandas:
         answer = Answer(question, "rule_based", frame.action, frame=frame.to_dict(), source="rule",
                         message=frame.message, assumptions=list(frame.assumptions), intent=frame.intent,
                         understood=describe_frame(frame) if frame.action == "execute" else "")
+        if frame.action == "explain":
+            answer.explanation, answer.message = frame.message, None
+            answer.understood, answer.source = describe_frame(frame), "knowledge"
         if frame.action != "execute" or frame.intent in ("risk", "risk_explain"):
             answer.latency_ms = (time.perf_counter() - started) * 1000
             return answer
@@ -153,7 +159,7 @@ class TextToPandas:
         started = time.perf_counter()
         answer = Answer(question, method, "error", source="llm")
         if self.llm is None:
-            answer.error = "LLM (Gemini/Claude) chưa được cấu hình cho phương pháp này."
+            answer.error = "Gemini chưa được cấu hình cho phương pháp này."
             return answer
         with_dict = method in ("llm_dict", "llm_full")
         system = self._system_prompt(with_dict)
@@ -183,6 +189,12 @@ class TextToPandas:
             answer.message = data.get("message") or None
             answer.action = data.get("action", "execute")
             answer.code = data.get("code", "") if answer.action == "execute" else ""
+            if answer.action == "explain":
+                answer.intent = "explain_metric"
+                answer.frame = QueryFrame(question, action="explain", intent="explain_metric").to_dict()
+                answer.explanation, answer.message = answer.message, None
+                if not answer.explanation:
+                    answer.action, answer.message = "clarify", "Bạn muốn tìm hiểu khái niệm tài chính nào?"
             if answer.action != "execute":
                 break
             result = self._run(answer)
@@ -195,10 +207,35 @@ class TextToPandas:
         answer.latency_ms = (time.perf_counter() - started) * 1000 - live_api_ms + answer.llm_latency_ms
         return answer
 
+    def _explain(self, question: str, frame: QueryFrame, method: str) -> Answer:
+        """A text-only path: a model reply can never execute code here."""
+        started = time.perf_counter()
+        answer = Answer(question, method, "explain", explanation=explain(frame.metrics),
+                        understood=describe_frame(frame), frame=frame.to_dict(),
+                        source="knowledge", intent="explain_metric")
+        if method != "rule_based" and self.llm is not None:
+            reply = self.llm.complete_json(explanation_prompt(frame.metrics),
+                                          [{"role": "user", "content": question}])
+            answer.attempts = 1
+            answer.llm_input_tokens, answer.llm_output_tokens = reply.input_tokens, reply.output_tokens
+            answer.llm_cache_read_tokens, answer.llm_latency_ms = reply.cache_read_tokens, reply.latency_ms
+            data = reply.data if reply.ok and isinstance(reply.data, dict) else {}
+            text = data.get("message")
+            if data.get("action") == "explain" and isinstance(text, str) and text.strip():
+                answer.explanation, answer.source = text.strip(), "llm"
+                answer.understood = data.get("understood") or answer.understood
+            else:
+                answer.assumptions.append("Phần giải thích được cung cấp từ từ điển chỉ số của dự án.")
+        answer.latency_ms = (time.perf_counter() - started) * 1000
+        return answer
+
     # -- public ---------------------------------------------------------------------------
     def answer(self, question: str, method: str = "hybrid") -> Answer:
         if method not in METHODS:
             raise ValueError(f"Phương pháp không hỗ trợ: {method}")
+        frame = self.parse(question)
+        if frame.action == "explain":
+            return self._explain(question, frame, method)
         if method == "rule_based":
             return self._rule(question)
         if method != "hybrid":
@@ -213,5 +250,8 @@ class TextToPandas:
         if llm.action == "error" and llm.error and "xác thực" in llm.error:
             return rule
         llm.frame = rule.frame
+        if llm.action == "explain":
+            llm.frame = {**(rule.frame or {}), "action": "explain", "intent": "explain_metric", "period": None}
+            llm.intent = "explain_metric"
         llm.latency_ms += rule.latency_ms
         return llm

@@ -14,11 +14,11 @@ from .terms import METRICS
 OUTPUT_SCHEMA = {
     "type": "object",
     "properties": {
-        "action": {"type": "string", "enum": ["execute", "clarify", "no_data", "out_of_scope"]},
+        "action": {"type": "string", "enum": ["execute", "explain", "clarify", "no_data", "out_of_scope"]},
         "understood": {"type": "string", "description": "Câu hỏi đã hiểu, diễn đạt lại ngắn gọn bằng tiếng Việt"},
         "code": {"type": "string", "description": "Mã Pandas gán kết quả vào biến result; rỗng nếu không thực thi"},
         "assumptions": {"type": "array", "items": {"type": "string"}},
-        "message": {"type": "string", "description": "Câu hỏi lại/thông báo khi action khác execute"},
+        "message": {"type": "string", "description": "Câu trả lời kiến thức khi explain; câu hỏi lại/thông báo cho các hành động khác execute"},
     },
     "required": ["action", "understood", "code", "assumptions", "message"],
     "additionalProperties": False,
@@ -43,7 +43,10 @@ RULES = """Quy tắc bắt buộc:
     Nếu chưa hiểu một điều kiện thì hỏi lại; không thực thi phần điều kiện còn lại.
 13. "Loại trừ/ngoại trừ/không tính HPG" là bỏ HPG khỏi phạm vi, KHÔNG phải tra cứu riêng HPG. Lọc ~df['ticker'].isin([...]) trước khi tổng hợp/đếm/xếp hạng/head, giữ đủ k doanh nghiệp nếu còn đủ ứng viên. Tách mã cần xem với mã bị loại trừ.
 14. "Diễn biến lợi nhuận" là xu hướng số lợi nhuận net_income (tỷ đồng). Chỉ dùng net_margin (%) khi câu hỏi nêu rõ biên/tỷ suất lợi nhuận; "diễn biến biên lợi nhuận" vẫn là net_margin.
-15. action='no_data' nếu mã/kỳ không có trong dữ liệu ({years}); action='clarify' nếu thiếu thông tin để trả lời (không rõ chỉ tiêu hoặc đối tượng);
+15. Câu hỏi khái niệm, ý nghĩa, công thức hoặc phân biệt chỉ số dùng action='explain', code='', message chứa câu trả lời đầy đủ.
+    Ví dụ 'giải thích các chỉ số' cần giới thiệu các nhóm chỉ số, không hỏi chọn chỉ số trước. Khái niệm không cần mã/kỳ; phân biệt ví dụ giả định với số liệu thật.
+    Không khẳng định giá trị doanh nghiệp nếu chưa truy vấn. Câu hỏi cần tính số liệu vẫn dùng execute và sandbox.
+16. action='no_data' nếu mã/kỳ không có trong dữ liệu ({years}); action='clarify' nếu thiếu thông tin để trả lời (không rõ chỉ tiêu hoặc đối tượng);
     action='out_of_scope' với giá cổ phiếu, khuyến nghị mua/bán, thông tin ngoài báo cáo tài chính. Khi đó code để rỗng.
 """
 
@@ -84,7 +87,7 @@ def dictionary_text() -> str:
 
 def build_system_prompt(df, dfy, dictionary: dict, latest: str, years: list, *, with_dictionary: bool) -> str:
     header = ("Bạn là trợ lý phân tích báo cáo tài chính doanh nghiệp niêm yết Việt Nam. Nhiệm vụ: chuyển câu hỏi "
-              "tiếng Việt thành mã Pandas chính xác trên dữ liệu đã cho, hoặc chọn hành động hỏi lại/không có dữ liệu/"
+              "tiếng Việt thành mã Pandas chính xác trên dữ liệu đã cho, giải thích kiến thức tài chính, hoặc chọn hành động hỏi lại/không có dữ liệu/"
               "ngoài phạm vi. Trả lời đúng định dạng JSON được yêu cầu.")
     parts = [header, schema_text(df, dfy, dictionary),
              RULES.format(latest=latest, years=f"{years[0]}–{years[-1]}")]

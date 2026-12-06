@@ -167,14 +167,48 @@ def test_load_local_env_does_not_override(monkeypatch, tmp_path):
 
 
 def test_settings_and_factory(monkeypatch, tmp_path):
-    nlp = {"llm_provider": "gemini", "llm_models": {"gemini": "gemini-x", "claude": "claude-opus-5-5"},
+    nlp = {"llm_provider": "gemini", "llm_models": {"gemini": "gemini-x"},
            "gemini_min_interval_seconds": 2}
     assert llm_settings(nlp) == ("gemini", "gemini-x")
-    assert llm_settings({}) == ("claude", llm.DEFAULT_MODEL)
+    assert llm_settings({}) == ("gemini", llm.DEFAULT_GEMINI_MODEL)
     assert make_llm(nlp) is None                              # no key -> rule-based fallback
     monkeypatch.setenv("GEMINI_API_KEY", "k")
     g = make_llm(nlp, cache_dir=tmp_path)
     assert isinstance(g, GeminiClient) and g.min_interval == 2 and g.cache_dir == tmp_path / "gemini-x"
     with pytest.raises(ValueError):
-        monkeypatch.setattr(llm, "credentials_present", lambda provider: True)
         make_llm({"llm_provider": "other"})
+
+
+def test_default_factory_uses_gemini_and_environment_key(monkeypatch):
+    assert make_llm({}) is None
+    monkeypatch.setenv("GEMINI_API_KEY", "offline-test-key")
+    result = make_llm({})
+    assert isinstance(result, GeminiClient) and result.model == llm.DEFAULT_GEMINI_MODEL
+    assert llm.credentials_present()
+    assert llm_settings({"llm_model": "gemini-custom"}) == ("gemini", "gemini-custom")
+
+
+def test_unsupported_provider_is_rejected_without_credentials():
+    with pytest.raises(ValueError, match="Gemini"):
+        make_llm({"llm_provider": "unsupported"})
+
+
+def test_gemini_transport_integrates_with_text_to_pandas(monkeypatch, synthetic):
+    from financial_assistant.execution import run_inline
+    from financial_assistant.nlp.generator import TextToPandas
+    from financial_assistant.nlp.schema_linking.catalog import Catalog
+
+    class Runner:
+        def run(self, code):
+            return run_inline(code, {"df": synthetic["df"], "dfy": synthetic["dfy"]})
+
+    payload = {"action": "execute", "code": "result = df[df.ticker == 'HPG'].revenue.sum()",
+               "understood": "Tổng doanh thu HPG", "assumptions": [], "message": ""}
+    transport = FakeTransport(ok_response(data=payload))
+    gemini, _ = client(monkeypatch, transport)
+    frames = {"df": synthetic["df"], "dfy": synthetic["dfy"]}
+    catalog = Catalog.from_frames(synthetic["df"], synthetic["companies"])
+    answer = TextToPandas(frames, catalog, Runner(), llm=gemini).answer("Tổng doanh thu HPG", "llm_full")
+    assert answer.action == "execute" and answer.source == "llm"
+    assert answer.value == pytest.approx(synthetic["df"].loc[lambda d: d.ticker == "HPG", "revenue"].sum())
+    assert len(transport.keys) == 1 and answer.llm_input_tokens == 100

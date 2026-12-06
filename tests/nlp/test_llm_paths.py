@@ -1,13 +1,11 @@
 """LLM code paths exercised offline with API-shaped fakes (no credentials, no network)."""
 
-import json
-from types import SimpleNamespace
 
 import pytest
 
 from financial_assistant.execution import run_inline
 from financial_assistant.nlp.generator import TextToPandas
-from financial_assistant.nlp.llm import ClaudeClient, LLMReply, final_text
+from financial_assistant.nlp.llm import LLMReply
 from financial_assistant.nlp.schema_linking.catalog import Catalog
 
 
@@ -96,68 +94,6 @@ def test_hybrid_uses_llm_only_when_parser_is_not_confident(build):
 
 
 def test_hybrid_returns_rule_answer_when_credentials_are_missing(build):
-    llm = ScriptedLLM(LLMReply(False, error="Chưa cấu hình thông tin xác thực Claude (ant auth login)."))
+    llm = ScriptedLLM(LLMReply(False, error="Chưa cấu hình thông tin xác thực Gemini (GEMINI_API_KEY)."))
     answer = build(llm).answer("doanh thu bao nhiêu", "hybrid")
     assert answer.source == "rule" and answer.action == "clarify"
-
-
-# ---- ClaudeClient response handling, with an SDK-shaped fake client -------------------------
-
-def response(content, stop_reason="end_turn"):
-    usage = SimpleNamespace(input_tokens=50, output_tokens=10, cache_read_input_tokens=40)
-    return SimpleNamespace(content=content, stop_reason=stop_reason, usage=usage, model="claude-opus-5-5")
-
-
-def text(t):
-    return SimpleNamespace(type="text", text=t)
-
-
-class FakeSDK:
-    def __init__(self, resp):
-        self.kwargs = None
-        create = self._create
-        self.beta = SimpleNamespace(messages=SimpleNamespace(create=create))
-        self.messages = SimpleNamespace(create=create)
-        self.resp = resp
-
-    def _create(self, **kwargs):
-        self.kwargs = kwargs
-        return self.resp
-
-
-def client_with(resp, **kw):
-    client = ClaudeClient(**kw)
-    client._client = FakeSDK(resp)
-    return client
-
-
-def test_client_sends_schema_effort_cache_and_fallbacks():
-    payload = reply("result = 1")
-    client = client_with(response([text(json.dumps(payload))]), effort="low")
-    out = client.complete_json("SYSTEM", [{"role": "user", "content": "q"}])
-    assert out.ok and out.data == payload and out.cache_read_tokens == 40
-    kwargs = client._client.kwargs
-    assert kwargs["model"] == "claude-opus-5-5"
-    assert kwargs["output_config"]["effort"] == "low"
-    assert kwargs["output_config"]["format"]["type"] == "json_schema"
-    assert kwargs["system"][0]["cache_control"] == {"type": "ephemeral"}
-    assert kwargs["fallbacks"] == "default" and kwargs["betas"] == ["server-side-fallback-2026-07-01"]
-
-
-def test_client_reads_only_text_after_a_fallback_block():
-    payload = reply("result = 2")
-    content = [text('{"action": "exe'), SimpleNamespace(type="fallback"), text(json.dumps(payload))]
-    out = client_with(response(content)).complete_json("S", [])
-    assert out.ok and out.data == payload
-    assert final_text([text("a"), text("b")]) == "ab"
-
-
-@pytest.mark.parametrize("stop_reason, fragment", [("refusal", "từ chối"), ("max_tokens", "max_tokens")])
-def test_client_reports_refusal_and_truncation(stop_reason, fragment):
-    out = client_with(response([text("{")], stop_reason)).complete_json("S", [])
-    assert not out.ok and fragment in out.error
-
-
-def test_client_rejects_invalid_json():
-    out = client_with(response([text("not json")])).complete_json("S", [])
-    assert not out.ok and "JSON" in out.error

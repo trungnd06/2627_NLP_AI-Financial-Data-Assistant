@@ -1,9 +1,7 @@
-"""LLM clients for Text-to-Pandas with structured JSON output: Claude (Anthropic SDK) or Gemini (REST).
+"""Gemini REST client for structured Text-to-Pandas responses.
 
-Credentials come from the environment only: Claude via the SDK (ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN
-or an ``ant auth login`` profile), Gemini via GEMINI_API_KEYS (comma-separated), GEMINI_API_KEY or
-GOOGLE_API_KEY, optionally read from the git-ignored ``.env`` by ``load_local_env``. Keys are never written
-to notebooks, logs, caches or the sandbox.
+Keys come from GEMINI_API_KEYS, GEMINI_API_KEY or GOOGLE_API_KEY, optionally
+loaded from the git-ignored .env. Keys never enter notebooks, logs or caches.
 """
 
 from dataclasses import dataclass, field
@@ -15,10 +13,10 @@ import re
 import time
 import urllib.error
 import urllib.request
+from typing import Protocol
 
 from .prompts import OUTPUT_SCHEMA
 
-DEFAULT_MODEL = "claude-opus-5-5"
 DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 # Error texts that must stop a whole evaluation run (no point in sending the remaining questions).
@@ -36,6 +34,12 @@ class LLMReply:
     latency_ms: float = 0.0
     model: str | None = None
     cached: bool = False
+
+
+class LLMClient(Protocol):
+    """Structured completion interface shared by Gemini and offline test doubles."""
+
+    def complete_json(self, system: str, messages: list[dict]) -> LLMReply: ...
 
 
 def load_local_env(root) -> list[str]:
@@ -66,108 +70,28 @@ def gemini_keys() -> list[str]:
     return list(dict.fromkeys(k.strip() for k in raw if k and k.strip()))
 
 
-def credentials_present(provider: str = "claude") -> bool:
-    if provider == "gemini":
-        return bool(gemini_keys())
-    if os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"):
-        return True
-    home = os.path.expanduser("~")
-    return any(os.path.isdir(os.path.join(home, p)) for p in (".config/anthropic", "AppData/Roaming/anthropic"))
+def credentials_present(provider: str = "gemini") -> bool:
+    if provider != "gemini":
+        raise ValueError(f"Unsupported LLM provider {provider!r}; this project uses Gemini.")
+    return bool(gemini_keys())
 
 
 def llm_settings(nlp_config: dict) -> tuple[str, str]:
-    """(provider, model) from the ``nlp`` block of configs/app.yaml."""
-    provider = nlp_config.get("llm_provider", "claude")
+    """Resolve Gemini model settings and reject unsupported providers early."""
+    provider = nlp_config.get("llm_provider", "gemini")
+    if provider != "gemini":
+        raise ValueError(f"Unsupported LLM provider {provider!r}; this project uses Gemini.")
     models = nlp_config.get("llm_models") or {}
-    default = DEFAULT_GEMINI_MODEL if provider == "gemini" else DEFAULT_MODEL
-    return provider, models.get(provider) or nlp_config.get("llm_model") or default
+    return provider, models.get(provider) or nlp_config.get("llm_model") or DEFAULT_GEMINI_MODEL
 
 
 def make_llm(nlp_config: dict, cache_dir=None):
-    """The configured client, or None when its credentials are absent (the assistant then uses rules)."""
+    """Create Gemini when a key is configured; otherwise keep rule-based operation."""
     provider, model = llm_settings(nlp_config)
     if not credentials_present(provider):
         return None
-    if provider == "gemini":
-        return GeminiClient(model, cache_dir=cache_dir,
-                            min_interval=float(nlp_config.get("gemini_min_interval_seconds", 4.5)))
-    if provider == "claude":
-        return ClaudeClient(model, nlp_config.get("llm_effort", "low"))
-    raise ValueError(f"Unknown llm_provider {provider!r} (claude | gemini)")
-
-
-def final_text(content) -> str:
-    """Text written by the model that finished the turn.
-
-    With server-side fallbacks, a model that declines mid-answer leaves its partial text before a
-    ``fallback`` block; only the text after the last such block belongs to the final answer.
-    """
-    blocks = list(content or [])
-    last_fallback = max((i for i, b in enumerate(blocks) if getattr(b, "type", None) == "fallback"), default=-1)
-    return "".join(b.text for b in blocks[last_fallback + 1:] if getattr(b, "type", None) == "text")
-
-
-class ClaudeClient:
-    def __init__(self, model: str = DEFAULT_MODEL, effort: str = "low", max_tokens: int = 8000,
-                 use_fallbacks: bool = True, timeout: float = 120.0):
-        self.model, self.effort, self.max_tokens = model, effort, max_tokens
-        self.use_fallbacks, self.timeout = use_fallbacks, timeout
-        self._client = None
-
-    @property
-    def client(self):
-        if self._client is None:
-            import anthropic
-
-            self._client = anthropic.Anthropic(timeout=self.timeout)
-        return self._client
-
-    def complete_json(self, system: str, messages: list[dict]) -> LLMReply:
-        import anthropic
-
-        started = time.perf_counter()
-        params = dict(
-            model=self.model, max_tokens=self.max_tokens,
-            # Stable schema/rules prefix: cache it across questions.
-            system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
-            messages=messages,
-            output_config={"effort": self.effort, "format": {"type": "json_schema", "schema": OUTPUT_SCHEMA}},
-        )
-        try:
-            if self.use_fallbacks:
-                response = self.client.beta.messages.create(
-                    betas=["server-side-fallback-2026-07-01"], fallbacks="default", **params)
-            else:
-                response = self.client.messages.create(**params)
-        except TypeError as exc:  # the SDK raises TypeError when no credential source resolves
-            if "authentication" not in str(exc).lower():
-                raise
-            return LLMReply(False, error="Chưa cấu hình thông tin xác thực Claude (ant auth login hoặc ANTHROPIC_API_KEY).")
-        except anthropic.AuthenticationError:
-            return LLMReply(False, error="Chưa cấu hình thông tin xác thực Claude (ant auth login hoặc ANTHROPIC_API_KEY).")
-        except anthropic.RateLimitError:
-            return LLMReply(False, error="Claude API đang giới hạn tốc độ; thử lại sau.")
-        except anthropic.BadRequestError as exc:
-            return LLMReply(False, error=f"Yêu cầu không hợp lệ: {exc.message}"[:400])
-        except anthropic.APIStatusError as exc:
-            return LLMReply(False, error=f"Lỗi Claude API {exc.status_code}.")
-        except anthropic.APIConnectionError:
-            return LLMReply(False, error="Không kết nối được Claude API.")
-        latency = (time.perf_counter() - started) * 1000
-        usage = response.usage
-        meta = dict(input_tokens=usage.input_tokens or 0, output_tokens=usage.output_tokens or 0,
-                    cache_read_tokens=getattr(usage, "cache_read_input_tokens", 0) or 0,
-                    latency_ms=latency, model=response.model)
-        if response.stop_reason == "refusal":
-            return LLMReply(False, error="Mô hình từ chối yêu cầu.", **meta)
-        if response.stop_reason == "max_tokens":
-            return LLMReply(False, error="Phản hồi bị cắt do vượt max_tokens.", **meta)
-        text = final_text(response.content)
-        try:
-            data = json.loads(text)
-        except json.JSONDecodeError:
-            return LLMReply(False, error="Phản hồi không phải JSON hợp lệ.", **meta)
-        return LLMReply(True, data=data, **meta)
+    return GeminiClient(model, cache_dir=cache_dir,
+                        min_interval=float(nlp_config.get("gemini_min_interval_seconds", 4.5)))
 
 
 def _retry_seconds(error: dict) -> float | None:

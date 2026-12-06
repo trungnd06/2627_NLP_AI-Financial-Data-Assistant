@@ -54,7 +54,7 @@
   const SOURCE = { audited_annual: "BCTC năm kiểm toán", annual_statement: "BCTC năm", quarterly_sum: "Cộng 4 quý", mixed: "Kết hợp", missing: "Thiếu" };
   const ROLE = { pilot: "Mẫu thử", risk_candidate: "Ứng viên rủi ro", matched_control: "Đối chứng cùng ngành", market_control: "Tổng thể thị trường" };
   const label = (c) => state.labels[c] || EXTRA_LABELS[c] || c;
-  const llmName = (m) => ({ gemini: "Gemini", claude: "Claude" }[m.llm_provider] || "LLM");
+  const llmName = (m) => (m.llm_provider === "gemini" ? "Gemini" : "LLM");
   const unitOf = (c) => state.units[c] || "";
   const nfmt = (v, d) => (v === null || v === undefined || Number.isNaN(v)) ? "–" : new Intl.NumberFormat("vi-VN", { maximumFractionDigits: d, minimumFractionDigits: d }).format(v);
   function fmtCell(col, v) {
@@ -294,8 +294,8 @@
     }
   }
 
-  const ACTION_TEXT = { execute: ["Đã thực thi", "good"], clarify: ["Cần làm rõ", "watch"], no_data: ["Không có dữ liệu", "neutral"], out_of_scope: ["Ngoài phạm vi", "neutral"], error: ["Lỗi thực thi", "critical"], not_configured: ["Chưa cấu hình", "watch"] };
-  const INTENT_TEXT = { lookup: "tra cứu", compare: "so sánh", rank: "xếp hạng", filter: "lọc", count: "đếm", trend: "xu hướng", growth: "tăng trưởng", streak: "chuỗi quý", industry_agg: "tổng hợp ngành", vs_industry: "so với ngành", best_period: "kỳ cực trị", compare_periods: "so sánh kỳ", company_count: "đếm DN", risk: "cảnh báo rủi ro", risk_explain: "giải thích rủi ro" };
+  const ACTION_TEXT = { explain: ["Giải thích", "good"], execute: ["Đã thực thi", "good"], clarify: ["Cần làm rõ", "watch"], no_data: ["Không có dữ liệu", "neutral"], out_of_scope: ["Ngoài phạm vi", "neutral"], error: ["Lỗi thực thi", "critical"], not_configured: ["Chưa cấu hình", "watch"] };
+  const INTENT_TEXT = { explain_metric: "kiến thức tài chính", lookup: "tra cứu", compare: "so sánh", rank: "xếp hạng", filter: "lọc", count: "đếm", trend: "xu hướng", growth: "tăng trưởng", streak: "chuỗi quý", industry_agg: "tổng hợp ngành", vs_industry: "so với ngành", best_period: "kỳ cực trị", compare_periods: "so sánh kỳ", company_count: "đếm DN", risk: "cảnh báo rủi ro", risk_explain: "giải thích rủi ro" };
 
   function renderAnswer(box, r) {
     const [atext, atone] = ACTION_TEXT[r.action] || [r.action, "neutral"];
@@ -334,7 +334,7 @@
     if ((r.assumptions || []).length) html += `<div class="assumptions"><b>Giả định đã áp dụng</b><ul>${r.assumptions.map((a) => `<li>${esc(a)}</li>`).join("")}</ul></div>`;
     html += `<div class="meta">
       <span class="chip">${esc(methodLabel(r.method))}</span>
-      ${r.source ? `<span class="chip">Nguồn mã: ${esc(r.source === "rules" ? "luật" : r.source)}</span>` : ""}
+      ${r.source ? `<span class="chip">Nguồn trả lời: ${esc(({ rule: "luật", rules: "luật", knowledge: "từ điển chỉ số", llm: "Gemini" })[r.source] || r.source)}</span>` : ""}
       ${r.attempts > 1 ? `<span class="chip">${r.attempts} lần thử</span>` : ""}
       ${r.llm_tokens ? `<span class="chip">${nfmt(r.llm_tokens, 0)} token</span>` : ""}
       <span class="chip">${nfmt(r.latency_ms, 0)} ms</span></div>`;
@@ -822,7 +822,7 @@
         ["Chuẩn hóa", "Ánh xạ chỉ tiêu, kiểm tra cân đối kế toán, chọn một cơ sở báo cáo cho mỗi DN, đánh dấu chất lượng."],
         ["Đặc trưng", "Bảng df (quý) và dfy (năm), tỷ số tài chính, độ trễ theo period_index, ngày khả dụng ước tính."],
         ["Benchmark NLP", "180 câu hỏi từ 60 họ mẫu, 20 loại truy vấn; mã vàng độc lập; tách examples/dev/test theo họ."],
-        ["Text-to-Pandas", "Hiểu câu hỏi (luật + schema linking) và/hoặc LLM (Gemini/Claude) với schema, từ điển, ví dụ truy hồi, tự sửa lỗi."],
+        ["Text-to-Pandas", "Hiểu câu hỏi (luật + schema linking) và/hoặc LLM (Gemini) với schema, từ điển, ví dụ truy hồi, tự sửa lỗi."],
         ["Tập rủi ro", "Cửa sổ 4 quý, nhãn LNST<0 và CFO<0 quý sau; chia theo thời gian với embargo."],
         ["Khai phá mẫu", "Mã hóa 3 bit theo phân vị ngành; liệt kê mẫu liên tiếp dài 2–3; growth rate rủi ro/bình thường."],
         ["Chọn mô hình", "P0, B0–B4, C1: hồi quy logistic + đặc trưng mẫu; chọn bằng PR-AUC validation; ngưỡng F1."],

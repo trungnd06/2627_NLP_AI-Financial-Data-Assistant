@@ -11,6 +11,7 @@ import re
 from .frame import Period, QueryFrame, condition_leaves
 from .conditions import extract_conditions, normalize_comparison_operators
 from .exclusions import extract_exclusions
+from .knowledge import explanation_request, explain
 from .messages import UNAVAILABLE_METRICS, industry_rank_assumption, unavailable_metric_message
 from .schema_linking.catalog import ACRONYMS, COMMON_SYLLABLES, Catalog
 from .spelling import VI_LOWER_TICKER_GUARD, catalog_vocabulary, correct_folded, expand_abbreviations
@@ -160,6 +161,13 @@ def parse(question: str, catalog: Catalog) -> QueryFrame:
             "Trợ lý chỉ phân tích số liệu báo cáo tài chính và cảnh báo rủi ro; "
             "không cung cấp giá cổ phiếu, khuyến nghị đầu tư hay thông tin ngoài phạm vi dữ liệu.")
         return frame
+    concept_metrics = explanation_request(f)
+    if concept_metrics is not None:
+        scoped_tickers, _ = extract_tickers(question, f, catalog)
+        if not scoped_tickers and extract_industry(f, catalog) is None:
+            frame.action, frame.intent = "explain", "explain_metric"
+            frame.metrics, frame.message = concept_metrics, explain(concept_metrics)
+            return frame
     missing = list(dict.fromkeys(label for word, label in UNAVAILABLE_METRICS.items() if has_any(f, [word])))
     if missing:
         frame.action, frame.message = "no_data", unavailable_metric_message(missing)

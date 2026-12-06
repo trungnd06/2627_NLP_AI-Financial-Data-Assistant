@@ -106,9 +106,9 @@ class SetupTests(unittest.TestCase):
     def test_llm_status_never_returns_secrets(self):
         secret = "test-private-key-do-not-log"
         endpoint = "https://user:password@example.invalid/api"
-        with patch.dict(os.environ, {"LLM_API_KEY": secret, "LLM_BASE_URL": endpoint}):
+        with patch.dict(os.environ, {"GEMINI_API_KEY": secret, "GOOGLE_API_KEY": endpoint}):
             result = llm_configuration_status()
-        self.assertTrue(result["variables_present"]["LLM_API_KEY"])
+        self.assertTrue(result["variables_present"]["GEMINI_API_KEY"])
         serialized = json.dumps(result)
         self.assertNotIn(secret, serialized)
         self.assertNotIn(endpoint, serialized)

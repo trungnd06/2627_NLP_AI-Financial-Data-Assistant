@@ -21,7 +21,6 @@ optional_packages:
   - matplotlib
   - seq2pat
   - joblib
-  - anthropic
   - fastapi
   - uvicorn
 

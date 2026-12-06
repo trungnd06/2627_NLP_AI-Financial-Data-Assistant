@@ -44,6 +44,8 @@ METHOD_TEXT = {
 }
 
 SUGGESTIONS = [
+    {"group": "Hiểu chỉ số", "items": ["Giải thích các chỉ số tài chính", "ROA và ROE khác nhau thế nào?",
+                                        "CFO âm có ý nghĩa gì?"]},
     {"group": "Tra cứu", "items": ["Doanh thu của HPG quý 3 năm 2024 là bao nhiêu?",
                                      "ROE của FPT năm 2024", "Biên lợi nhuận ròng mới nhất của VNM"]},
     {"group": "So sánh & xếp hạng", "items": ["So sánh lợi nhuận ròng của HPG và HSG năm 2024",
