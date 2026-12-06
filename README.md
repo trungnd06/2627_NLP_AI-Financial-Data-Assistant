@@ -47,7 +47,7 @@ python -m pip install -e ".[all]"
 Bản zip nộp bài có sẵn toàn bộ `data/`: trang nguồn thô đã lưu, metadata kèm checksum, bảng đã chuẩn hóa, đặc trưng và bộ đệm câu trả lời Gemini (`data/llm_cache/`). Vì vậy mọi bước đều chạy offline và kết quả LLM được phát lại từ bộ đệm.
 
 ```powershell
-python -m pytest -q                       # 195 tests
+python -m pytest -q                       # 347 tests
 python scripts/check_notebooks.py         # chạy lại notebook 00–11 bằng kernel mới (01–02 chặn HTTP)
 python scripts/collect_data.py --config configs/data_market.yaml   # bước 01: kiểm checksum snapshot, không gọi mạng
 python scripts/normalize_data.py --config configs/normalization_market.yaml  # bước 02: tái lập đúng bản v4
@@ -82,7 +82,7 @@ python scripts/package_reports.py                                 # gói báo c�
 
 Báo cáo ACL (`reports/paper/main.tex`), slide (`reports/slides/slides.tex`, ≤20 trang) và kịch bản video (`reports/demo/demo_script.md`): xem [reports/paper/README.md](reports/paper/README.md).
 
-Hoặc dùng `make all` (xem [Makefile](Makefile)). Kiểm thử: `python -m pytest -q` (195 tests); chạy lại toàn bộ notebook 00–11 bằng kernel mới (01–02 offline, chặn HTTP): `python scripts/check_notebooks.py`.
+Hoặc dùng `make all` (xem [Makefile](Makefile)). Kiểm thử: `python -m pytest -q` (347 tests); chạy lại toàn bộ notebook 00–11 bằng kernel mới (01–02 offline, chặn HTTP): `python scripts/check_notebooks.py`.
 
 ### Web app
 
@@ -93,6 +93,42 @@ python app/server.py          # http://127.0.0.1:8000
 Bảy trang: **Tổng quan** · **Trợ lý hỏi đáp** (cách hiểu câu hỏi, mã Pandas, bảng, biểu đồ, giả định, nguồn) · **Doanh nghiệp** (hồ sơ, biểu đồ quý, thẻ cảnh báo có chuỗi trạng thái và yếu tố đóng góp) · **Cảnh báo sớm** (xếp hạng quý tới theo ngành) · **Mẫu tuần tự** (mẫu emerging chung/theo ngành) · **Đánh giá** (benchmark NLP, PR-AUC kèm KTC, ablation) · **Phương pháp & dữ liệu**. Có giao diện sáng/tối, tìm mã bằng phím `/`, và đường dẫn chia sẻ câu hỏi `#/assistant?q=...`.
 
 Trợ lý xếp hạng được cả **ngành** ("Top 5 ngành có ROE cao nhất 2024": trung vị theo ngành, chỉ xét ngành có ≥ 5 doanh nghiệp, hoặc trung bình nếu câu hỏi nói "trung bình"). Với chỉ tiêu nguồn dữ liệu không có (lợi nhuận gộp, giá vốn, EBITDA, EPS), trợ lý trả lời *chưa có dữ liệu* thay vì thay bằng một chỉ tiêu gần nghĩa. Hai nhánh này được thêm sau khi đóng băng đánh giá: parser cũ và mới cho cùng frame và cùng mã trên cả 1.402 câu đã chấm, nên mọi kết quả trong báo cáo không đổi.
+
+### Sandbox khi có nhiều truy vấn đồng thời
+
+Các request dùng chung một `SandboxRunner` được xử lý lần lượt bằng một khóa bao trọn gửi–nhận và vòng đời worker. Một request không thể đọc kết quả của request khác hoặc thay worker đang được sử dụng. Khi timeout, kết nối hỏng hay truy vấn bị ngắt, worker và pipe cũ được hủy trước khi xử lý request tiếp theo. `close()` chờ lượt đang chạy kết thúc/timeout rồi mới đóng tài nguyên.
+
+Timeout là thời gian chờ phản hồi worker sau khi gửi yêu cầu; không tính thời gian chờ lấy khóa. Cách này ưu tiên kết quả đúng với worker dùng chung; không thực thi song song nhiều truy vấn trong cùng runner. Regression tests bao phủ khởi động đồng thời, kết quả scalar/bảng, timeout có request đang đợi, lỗi send/poll/recv, đóng trong lúc chạy, worker chết và lỗi khởi tạo process: `python -m pytest tests/execution/test_sandbox_concurrency.py -q`.
+
+### Lọc đồng thời nhiều điều kiện
+
+Parser giữ một cây điều kiện trong `QueryFrame.condition_expression`, gắn từng ngưỡng với đúng chỉ tiêu, hỗ trợ VÀ/đồng thời/nhưng, HOẶC và nhóm ngoặc (VÀ được ưu tiên trước HOẶC). Trường `condition` giữ điều kiện đầu tiên để tương thích; phần sinh mã và giao diện đọc toàn bộ cây điều kiện. Giữ đúng `>`, `<`, `>=`, `<=`, `=`, dấu âm, tỷ/nghìn tỷ, tỷ lệ %, và so sánh chỉ tiêu với chỉ tiêu. Dữ liệu thiếu không thỏa điều kiện tương ứng.
+
+Ví dụ: **“Doanh thu trên 1000 tỷ và lợi nhuận âm quý 4/2024”** áp dụng đồng thời `(revenue > 1000) & (net_income < 0)`. Trên bộ dữ liệu `features_519_v2`, kết quả đúng là **9 doanh nghiệp**: HII, HSG, KHP, PGD, SHN, SMC, THT, TLH, VOS. Trước khi sửa, chỉ lọc doanh thu nên trả về 99 doanh nghiệp. Điều kiện được áp dụng trước khi đếm hoặc lấy top; cũng được kiểm tra ở từng quý của truy vấn chuỗi liên tiếp. Phạm vi mã, ngành và quý/năm được giữ lại.
+
+Nếu chưa hiểu đầy đủ một mệnh đề, toán tử hoặc nhóm ngoặc, nhánh luật yêu cầu làm rõ thay vì chạy một phần điều kiện. Truy vấn lọc hiện chọn một quý hoặc một năm; lọc theo khoảng nhiều năm hoặc kết hợp tổng hợp ngành cần tách thành câu hỏi rõ hơn. Trong chế độ hybrid, câu hỏi parser đã hiểu được thực thi bằng luật; với câu hỏi cần làm rõ, LLM vẫn có thể được dùng theo cơ chế hiện có.
+
+Kiểm tra hồi quy: `python -m pytest tests/nlp/test_compound_conditions.py -q` (52 trường hợp). Toàn bộ 347 tests qua; bộ benchmark đóng băng 60 câu test được chạy lại trên dữ liệu thật đạt 60/60. Các kết quả benchmark lịch sử trong báo cáo chưa được tính lại toàn bộ sau thay đổi này.
+
+### Loại trừ doanh nghiệp và nhận diện chỉ tiêu xu hướng
+
+Mã cần tra cứu nằm trong `tickers`; mã cần bỏ khỏi phạm vi nằm trong `excluded_tickers`. Các cụm “loại trừ”, “ngoại trừ”, “trừ”, “không tính”, “không bao gồm”, “bỏ qua” được nhận diện riêng, hỗ trợ nhiều mã/tên doanh nghiệp và mã có chữ số. Phạm vi loại trừ được áp dụng **trước** khi lấy top, đếm, tổng hợp, xét chuỗi liên tiếp hoặc xếp hạng rủi ro. Giao diện và phần diễn giải hiển thị rõ mã bị loại trừ. Mã không xác định, danh sách chưa đầy đủ hoặc yêu cầu loại toàn bộ mã đang so sánh sẽ được hỏi lại.
+
+Ví dụ **“Top 3 doanh nghiệp doanh thu cao nhất năm 2024, loại trừ HPG”** vẫn là xếp hạng ba doanh nghiệp, không chuyển thành tra cứu HPG. Bộ lọc chỉ tạo phạm vi cục bộ cho từng truy vấn, không thay đổi dữ liệu nguồn hay ảnh hưởng câu hỏi tiếp theo.
+
+**“Diễn biến lợi nhuận của HPG từ 2021 đến 2025”** trả cột `net_income`, đơn vị tỷ đồng. Tín hiệu xu hướng được tách khỏi tên chỉ tiêu trước khi so khớp vì “diễn biến” bỏ dấu có thể chồng lên “biên lợi nhuận”. Câu **“diễn biến biên lợi nhuận”** vẫn trả `net_margin` (%); có thể hỏi cả hai chỉ tiêu cùng lúc hoặc xem theo năm. Diễn giải và biểu đồ tự chọn cột `period`/`year` tương ứng, tránh lỗi web khi xem xu hướng theo năm.
+
+Kiểm thử: `python -m pytest tests/nlp/test_exclusions_and_trends.py -q` (56 trường hợp), gồm loại trừ trước top-k, điều kiện kết hợp, kiểm tra giá trị lợi nhuận trực tiếp, giữ đúng biên lợi nhuận và dữ liệu không bị thay đổi giữa các câu hỏi. Bộ benchmark 60 câu test được kiểm tra lại trên dữ liệu thật; kết quả báo cáo lịch sử không tự cập nhật.
+
+### Dấu so sánh, nguồn import notebook 00 và dependency CI
+
+Nhánh luật giữ nguyên `>=`/`<=` từ câu hỏi đến mã Pandas, bao gồm giá trị đúng bằng ngưỡng. `LNST >= 0` gồm cả lợi nhuận bằng 0; `LNST <= 0` cũng gồm lợi nhuận bằng 0; dữ liệu thiếu không được coi là 0. Hỗ trợ thêm `≥`, `≤`, `> =`, `< =` và cách nói lớn/cao hơn hoặc bằng, nhỏ/thấp hơn hoặc bằng. Toán tử được chuẩn hóa trước khi nhận diện kỳ để ngưỡng tiền như `≥ 2024 tỷ` không bị hiểu thành năm.
+
+Cell 1 của notebook 00 tìm gốc repo từ thư mục làm việc **trước khi import package**, luôn đưa `src/` hiện tại lên đầu `sys.path`, xóa mọi module `financial_assistant` và `financial_assistant.*` đã cache, rồi kiểm tra `Package file` thuộc repo đó. Cách này xử lý cả editable install trỏ repo cũ và kernel đã import module cũ. Cell dừng nếu thư mục làm việc không thuộc một repo hợp lệ. Chọn kernel Conda `data_processing`, mở notebook trong repo hiện tại và **Run All**; manifest ghi thêm `project_root`, `package_file`, `import_mode`. Thay đổi chỉ áp dụng cho kernel, không cài lại hoặc sửa cấu hình Conda.
+
+Workflow CI cài `.[data,ml,app,llm,dev]`, trong đó extra `llm` cung cấp Claude SDK `anthropic`, rồi chạy `pip check` và toàn bộ pytest. Claude được kiểm tra bằng đối tượng giả lập API, không cần khóa và không gửi yêu cầu LLM. Ma trận GitHub Actions vẫn là Ubuntu/Windows với Python 3.11 và 3.13. Kiểm tra cục bộ dùng một venv sạch với đúng các extra này, tách khỏi Conda và các thư viện bổ sung của máy.
+
+Kiểm thử riêng: `python -m pytest tests/nlp/test_inclusive_comparisons.py tests/test_setup_import_origin.py -q` (33 trường hợp), bao gồm giá trị bằng ngưỡng, đếm theo quý/năm, so sánh hai chỉ tiêu, dữ liệu thiếu và kernel có cache module cũ. Kiểm tra notebook thật: `python scripts/check_notebooks.py 00`; bản có output nằm trong `evaluation/results/notebook_checks/`.
 
 ### Bật các phương pháp LLM (Gemini mặc định, hoặc Claude)
 
@@ -108,7 +144,7 @@ Không có khóa, trợ lý chạy chế độ luật (`rule_based`/`hybrid`) v�
 | Thư mục | Nội dung |
 | --- | --- |
 | `src/financial_assistant/data/` | Thu thập (CafeF, VNDirect ICB), chuẩn hóa, đặc trưng `features.py` |
-| `src/financial_assistant/nlp/` | `terms` (từ vựng tài chính), `spelling` (sửa lỗi gõ có kiểm soát, viết tắt chat), `schema_linking/catalog`, `semantic_parser`, `codegen`, `prompts`, `llm` (Gemini REST / Claude SDK, lưu đệm, xoay khóa), `generator`, `benchmark`, `experiment` |
+| `src/financial_assistant/nlp/` | `terms` (từ vựng tài chính), `spelling` (sửa lỗi gõ có kiểm soát, viết tắt chat), `schema_linking/catalog`, `semantic_parser`, `conditions` (cây điều kiện VÀ/HOẶC), `exclusions` (phạm vi loại trừ), `codegen`, `prompts`, `llm` (Gemini REST / Claude SDK, lưu đệm, xoay khóa), `generator`, `benchmark`, `experiment` |
 | `src/financial_assistant/execution/` | `validator` (AST allow-list, chặn cả tên hàm dạng chuỗi), `runner` (sandbox tiến trình riêng, timeout, không mạng, tắt I/O pandas, audit hook PEP 578) |
 | `src/financial_assistant/mining/` | `encode` (trạng thái 3 bit theo ngành), `miner` (mẫu liên tiếp, support, growth rate) |
 | `src/financial_assistant/risk/` | `dataset` (cửa sổ, nhãn, chia theo thời gian, embargo), `models` (P0, B0–B4, C1), `pipeline` |
