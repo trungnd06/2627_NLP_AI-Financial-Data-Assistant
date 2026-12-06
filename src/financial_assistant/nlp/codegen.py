@@ -4,7 +4,7 @@ The generated code only uses ``df`` (quarterly), ``dfy`` (annual), ``pd`` and ``
 assign ``result``. It is shown to the user verbatim, so it is formatted for readability.
 """
 
-from .frame import QueryFrame
+from .frame import Condition, QueryFrame, condition_text
 from .schema_linking.catalog import Catalog
 
 ID_COLS = ["ticker", "short_name"]
@@ -55,8 +55,24 @@ def _cmp(metric: str, op: str, value: float, src: str, other: str | None = None)
     return f"({src}[{_lit(metric)}] {op} {number})"
 
 
-def _cond_text(c) -> str:
-    return f"{c.metric} {c.op} {c.other if c.other else format(c.value, 'g')}"
+def _condition_mask(expression, src: str) -> str:
+    if isinstance(expression, Condition):
+        comparison = _cmp(expression.metric, expression.op, expression.value, src, expression.other)
+        valid = f"{src}[{_lit(expression.metric)}].notna()"
+        if expression.other:
+            valid += f" & {src}[{_lit(expression.other)}].notna()"
+        return f"({valid} & {comparison})"
+    operator = " & " if expression.operator == "and" else " | "
+    return "(" + operator.join(_condition_mask(c, src) for c in expression.children) + ")"
+
+
+def _filter_mask(frame: QueryFrame, src: str) -> str:
+    expression = frame.condition_expression or frame.condition
+    return " & " + _condition_mask(expression, src) if expression is not None else ""
+
+
+def _ticker_mask(frame: QueryFrame, src: str) -> str:
+    return f" & {src}['ticker'].isin({_lit(frame.tickers)})" if frame.tickers else ""
 
 
 def generate(frame: QueryFrame, catalog: Catalog) -> str:
@@ -64,6 +80,10 @@ def generate(frame: QueryFrame, catalog: Catalog) -> str:
     m = frame.metrics
     src = _source(frame)
     lines = []
+    if frame.excluded_tickers:
+        lines += [f"# Loại trừ {', '.join(frame.excluded_tickers)} trước khi lọc, tổng hợp hoặc xếp hạng",
+                  f"df = df[~df['ticker'].isin({_lit(frame.excluded_tickers)})]",
+                  f"dfy = dfy[~dfy['ticker'].isin({_lit(frame.excluded_tickers)})]"]
     if intent == "lookup":
         tick = frame.tickers
         sel = f"({src}['ticker'] == {_lit(tick[0])})" if len(tick) == 1 else f"({src}['ticker'].isin({_lit(tick)}))"
@@ -90,7 +110,7 @@ def generate(frame: QueryFrame, catalog: Catalog) -> str:
         pmask, label = _period_mask(frame, catalog, src)
         asc = frame.order == "asc"
         lines += [f"# Xếp hạng theo {m[0]} – {frame.period.label}",
-                  f"data = {src}[{pmask}{_industry_mask(frame, src)} & {src}[{_lit(m[0])}].notna()]",
+                  f"data = {src}[{pmask}{_industry_mask(frame, src)}{_ticker_mask(frame, src)}{_filter_mask(frame, src)} & {src}[{_lit(m[0])}].notna()]",
                   f"result = data.sort_values([{_lit(m[0])}, 'ticker'], ascending=[{asc}, True]).head({frame.k})",
                   f"result = result{_sel(ID_COLS + ['industry', label] + m)}"]
     elif intent == "industry_rank":
@@ -105,26 +125,26 @@ def generate(frame: QueryFrame, catalog: Catalog) -> str:
                   f"stats = stats[stats['companies'] >= {MIN_INDUSTRY_FIRMS}]",
                   f"result = stats.sort_values([{_lit(m[0])}, 'industry'], ascending=[{asc}, True]).head({frame.k})"]
     elif intent in ("filter", "count"):
-        c = frame.condition
+        expression = frame.condition_expression or frame.condition
         pmask, label = _period_mask(frame, catalog, src)
-        lines += [f"# Lọc doanh nghiệp: {_cond_text(c)} – {frame.period.label}",
-                  f"data = {src}[{pmask}{_industry_mask(frame, src)} & {_cmp(c.metric, c.op, c.value, src, c.other)}]"]
+        lines += [f"# Lọc doanh nghiệp: {condition_text(expression)} – {frame.period.label}",
+                  f"data = {src}[{pmask}{_industry_mask(frame, src)}{_ticker_mask(frame, src)}{_filter_mask(frame, src)}]"]
         if intent == "count":
             lines.append("result = data['ticker'].nunique()")
         else:
             lines.append(f"result = data.sort_values('ticker'){_sel(ID_COLS + ['industry', label] + m)}")
     elif intent == "streak":
-        c, n = frame.condition, frame.n_consecutive
+        expression, n = frame.condition_expression or frame.condition, frame.n_consecutive
         end_code = frame.period.code if frame.period.kind == "quarter" else catalog.latest_period
         end = catalog.period_index[end_code]
-        lines += [f"# {n} quý liên tiếp đến {end_code} thỏa {_cond_text(c)}",
+        lines += [f"# {n} quý liên tiếp đến {end_code} thỏa {condition_text(expression)}",
                   f"end = {end}  # period_index của {end_code}",
-                  f"window = df[(df['period_index'] > end - {n}) & (df['period_index'] <= end){_industry_mask(frame, 'df')}]",
-                  f"window = window.assign(hit={_cmp(c.metric, c.op, c.value, 'window', c.other)})",
-                  f"stat = window.groupby('ticker').agg(quarters=({_lit(c.metric)}, 'count'), hits=('hit', 'sum'))",
+                  f"window = df[(df['period_index'] > end - {n}) & (df['period_index'] <= end){_industry_mask(frame, 'df')}{_ticker_mask(frame, 'df')}]",
+                  f"window = window.assign(hit={_condition_mask(expression, 'window')})",
+                  "stat = window.groupby('ticker').agg(quarters=('period_index', 'nunique'), hits=('hit', 'sum'))",
                   f"tickers = stat[(stat['quarters'] == {n}) & (stat['hits'] == {n})].index",
                   "result = df[df['ticker'].isin(tickers) & (df['period_index'] == end)]",
-                  f"result = result.sort_values('ticker'){_sel(ID_COLS + ['industry', 'period', c.metric])}"]
+                  f"result = result.sort_values('ticker'){_sel(ID_COLS + ['industry', 'period'] + m)}"]
     elif intent == "trend" and frame.granularity == "year":
         p = frame.period
         rng = (f" & dfy['year'].between({p.year}, {p.end_year})" if p.kind == "range"

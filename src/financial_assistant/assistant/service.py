@@ -113,10 +113,12 @@ class FinancialAssistant:
                         "kết quả là backtest hồi cứu, không phải xác suất đã hiệu chỉnh.",
         }
 
-    def risk_ranking(self, industry=None, split="inference", top=None) -> pd.DataFrame:
+    def risk_ranking(self, industry=None, split="inference", top=None, excluded_tickers=None) -> pd.DataFrame:
         if not self.risk.ready:
             return pd.DataFrame()
         s = self.risk.scores
+        if excluded_tickers:
+            s = s.loc[~s.ticker.isin(excluded_tickers)]
         if split == "latest":
             s = s.sort_values("decision_at").groupby("ticker").tail(1)
         else:
@@ -172,6 +174,8 @@ class FinancialAssistant:
             return None
         year = (frame.get("period") or {}).get("year")
         rows = self.dfy.loc[self.dfy.year.eq(year)]
+        if frame.get("excluded_tickers"):
+            rows = rows.loc[~rows.ticker.isin(frame["excluded_tickers"])]
         scope = "toàn thị trường"
         if frame.get("industry"):
             fieldname, value = frame["industry"]
@@ -238,15 +242,19 @@ class FinancialAssistant:
                     "message": None if cards else "Chưa đủ dữ liệu 4 quý liên tiếp cho doanh nghiệp này.",
                     "provenance": self._provenance(frame.to_dict()),
                     "latency_ms": round((time.perf_counter() - started) * 1000, 1)}
-        ranking = self.risk_ranking(frame.industry, split="inference", top=frame.k or 10)
+        ranking = self.risk_ranking(frame.industry, split="inference", top=frame.k or 10,
+                                    excluded_tickers=frame.excluded_tickers)
         cols = ["ticker", "short_name", "industry", "score", "alert", "window_end_period", "target_period"]
         table = ranking[cols] if len(ranking) else pd.DataFrame(columns=cols)
         scope = f"ngành {frame.industry[1]}" if frame.industry else "toàn thị trường"
+        if frame.excluded_tickers:
+            scope += "; loại trừ " + ", ".join(frame.excluded_tickers)
         explanation = (f"Top {len(table)} doanh nghiệp ({scope}) có điểm rủi ro cao nhất cho {table.target_period.iloc[0]} "
                        f"(dữ liệu đến {table.window_end_period.iloc[0]}). {int(table.alert.sum())} mã vượt ngưỡng cảnh báo."
                        if len(table) else "Không có doanh nghiệp đủ dữ liệu.")
         code = ("# Xếp hạng điểm rủi ro mới nhất (tập suy luận, nhãn chưa biết)\n"
                 f"result = risk_scores[risk_scores.split == 'inference']" +
+                (f"[lambda d: ~d.ticker.isin({frame.excluded_tickers!r})]" if frame.excluded_tickers else "") +
                 (f"[lambda d: d.industry == {frame.industry[1]!r}]" if frame.industry else "") +
                 f".sort_values('score', ascending=False).head({frame.k or 10})")
         return {**base, "understood": f"Xếp hạng cảnh báo rủi ro – {scope}", "code": code,

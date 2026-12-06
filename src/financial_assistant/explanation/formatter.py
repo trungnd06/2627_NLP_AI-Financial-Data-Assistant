@@ -106,9 +106,10 @@ def narrate(frame: dict | None, value, understood: str = "") -> str:
         if len(s) >= 2:
             first, last = s.iloc[0], s.iloc[-1]
             peak = s.loc[s[c].idxmax()]
-            return (f"{metric_label(c)} của {', '.join(table.ticker.unique())} từ {first['period']} "
-                    f"({with_unit(first[c], c)}) đến {last['period']} ({with_unit(last[c], c)}); "
-                    f"cao nhất {peak['period']} ({with_unit(peak[c], c)}).")
+            time_col = "period" if "period" in table.columns else "year"
+            return (f"{metric_label(c)} của {', '.join(table.ticker.unique())} từ {first[time_col]} "
+                    f"({with_unit(first[c], c)}) đến {last[time_col]} ({with_unit(last[c], c)}); "
+                    f"cao nhất {peak[time_col]} ({with_unit(peak[c], c)}).")
     if intent == "best_period" and cols:
         r = table.iloc[0]
         return f"{name(r)} đạt {_low(metric_label(cols[0]))} cực trị vào {r['period']}: {with_unit(r[cols[0]], cols[0])}."
@@ -132,8 +133,9 @@ def chart_hint(frame: dict | None, value) -> dict | None:
     cols = _metric_cols(value)
     if not cols:
         return None
-    if intent == "trend" and "period" in value.columns:
-        return {"type": "line", "x": "period", "series": "ticker", "y": cols[:2],
+    if intent == "trend" and ("period" in value.columns or "year" in value.columns):
+        time_col = "period" if "period" in value.columns else "year"
+        return {"type": "line", "x": time_col, "series": "ticker", "y": cols[:2],
                 "unit": metric_unit(cols[0]), "title": metric_label(cols[0])}
     if intent == "industry_rank" and "industry" in value.columns:
         return {"type": "bar", "x": "industry", "series": None, "y": cols[:1], "unit": metric_unit(cols[0]),

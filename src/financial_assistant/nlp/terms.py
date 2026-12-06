@@ -154,3 +154,15 @@ def metric_unit(metric: str) -> str:
 
 def metric_kind(metric: str) -> str:
     return METRICS[metric][1]
+
+
+def mask_trend_cues(text: str) -> str:
+    """Mask intent phrases only for metric matching, retaining character positions.
+
+    After accent folding, 'diễn biến lợi nhuận' contains 'biên lợi nhuận'.
+    Recognize the whole trend cue first so its second word cannot become part
+    of a ratio name. Explicit 'diễn biến biên lợi nhuận' still keeps the ratio.
+    """
+    cues = sorted({fold(word) for word in TREND_WORDS}, key=len, reverse=True)
+    pattern = r"(?<![a-z0-9])(?:" + "|".join(map(re.escape, cues)) + r")(?![a-z0-9])"
+    return re.sub(pattern, lambda match: " " * len(match[0]), text)

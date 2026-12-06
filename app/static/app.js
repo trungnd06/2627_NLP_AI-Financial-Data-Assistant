@@ -357,11 +357,16 @@
     const u = m ? unitOf(m) : "";
     return `${nfmt(v, u === "%" || u === "lần" ? 2 : 1)} <span class="subtle" style="font-size:16px">${esc(u)}</span>`;
   }
+  function conditionText(c) {
+    if (!c) return null;
+    if (c.children) return `(${c.children.map(conditionText).join(c.operator === "and" ? " VÀ " : " HOẶC ")})`;
+    return `${label(c.metric)} ${c.op} ${c.other ? label(c.other) : c.value}`;
+  }
   function frameRows(f, r) {
     const rows = [
-      ["Hành động", r.action], ["Ý định", f.intent], ["Mã", (f.tickers || []).join(", ")], ["Chỉ tiêu", (f.metrics || []).map(label).join(", ")],
+      ["Hành động", r.action], ["Ý định", f.intent], ["Mã", (f.tickers || []).join(", ")], ["Chỉ tiêu", (f.metrics || []).map(label).join(", ")], ["Mã loại trừ", (f.excluded_tickers || []).join(", ")],
       ["Kỳ", f.period && f.period.label], ["Ngành", f.industry && f.industry[1]], ["Top k", f.k], ["Thứ tự", f.order === "asc" ? "tăng dần" : f.order === "desc" ? "giảm dần" : null],
-      ["Điều kiện", f.condition ? `${label(f.condition.metric)} ${f.condition.op} ${f.condition.value}` : null], ["Số quý liên tiếp", f.n_consecutive],
+      ["Điều kiện", conditionText(f.condition_expression || f.condition)], ["Số quý liên tiếp", f.n_consecutive],
       ["Tổng hợp", f.agg], ["Mã không tồn tại", (f.unknown_tickers || []).join(", ")],
     ];
     return rows.filter(([, v]) => v !== null && v !== undefined && v !== "").map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");

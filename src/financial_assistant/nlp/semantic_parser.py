@@ -8,15 +8,17 @@ no_data / out_of_scope) following the benchmark contract in ``configs/evaluation
 
 import re
 
-from .frame import Condition, Period, QueryFrame
+from .frame import Period, QueryFrame, condition_leaves
+from .conditions import extract_conditions, normalize_comparison_operators
+from .exclusions import extract_exclusions
 from .messages import UNAVAILABLE_METRICS, industry_rank_assumption, unavailable_metric_message
 from .schema_linking.catalog import ACRONYMS, COMMON_SYLLABLES, Catalog
 from .spelling import VI_LOWER_TICKER_GUARD, catalog_vocabulary, correct_folded, expand_abbreviations
 from .terms import (
     ASC_WORDS, AVG_WORDS, BEST_PERIOD_WORDS, COMPARE_WORDS, CONSECUTIVE_WORDS, COUNT_WORDS,
     DESC_WORDS, GROWTH_WORDS, INDUSTRY_AVG_WORDS, LATEST_WORDS, LIST_WORDS, MEDIAN_WORDS, METRICS,
-    OUT_OF_SCOPE, RISK_WORDS, ROMAN, SUM_WORDS, TREND_WORDS, WHY_WORDS, YEARLY_WORDS, ANNUAL_ONLY, CHANGE_METRICS,
-    fold, has_any, metric_kind,
+    OUT_OF_SCOPE, RISK_WORDS, ROMAN, SUM_WORDS, TREND_WORDS, WHY_WORDS, YEARLY_WORDS, ANNUAL_ONLY,
+    fold, has_any, metric_kind, mask_trend_cues,
     metric_lexicon,
 )
 
@@ -24,7 +26,7 @@ NUMBER_WORDS = {"hai": 2, "ba": 3, "bon": 4, "tu": 4, "nam": 5, "sau": 6, "bay":
                 "muoi": 10}
 LEXICON = metric_lexicon()
 Q = r"(?:quy|q)\s*\.?\s*([1-4]|iv|iii|ii|i)"
-YEAR = r"(20\d{2})"
+YEAR = r"(?<!\d)(20\d{2})(?!\d)"
 # "ngành nào ... cao nhất", "top 5 ngành", "các ngành có ...": rank industries, not firms.
 INDUSTRY_RANK = re.compile(r"(?<![a-z])(nganh nao|(top|\d+) nganh|(cac|nhung) nganh|xep hang (cac )?nganh"
                            r"|^nganh co)(?![a-z])")
@@ -52,9 +54,18 @@ def extract_periods(f: str):
     if m:
         rng = (int(m.group(1)), int(m.group(2)))
         text = text.replace(m.group(0), " ")
+    bare_years = []
     for m in re.finditer(YEAR, text):
-        mentions.append((int(m.group(1)), None, m.start()))
-    text = re.sub(YEAR, " ", text)
+        # A threshold such as "tren 2000 ty" is an amount, never a fiscal year.
+        before, after = text[:m.start()], text[m.end():]
+        is_amount = (re.match(r"\s*(ty|nghin ty|ngan ty|trieu|phan tram|%|lan)(?![a-z])", after)
+                     or re.search(r"(tren|duoi|hon|qua|bang|it nhat|toi thieu|toi da|nhieu nhat|[<>=])\s*$", before)
+                     or re.search(r"\btu\s*[+-]?\d+(?:[.,]\d+)*\s*(?:ty|nghin ty)?\s*(?:den|toi|-)\s*$", before))
+        if not is_amount:
+            mentions.append((int(m.group(1)), None, m.start()))
+            bare_years.append((m.start(), m.end()))
+    for start, end in reversed(bare_years):
+        text = text[:start] + " " + text[end:]
     mentions.sort(key=lambda x: x[2])
     return [(y, q) for y, q, _ in mentions], rng, text
 
@@ -63,6 +74,8 @@ def extract_tickers(original: str, f: str, catalog: Catalog):
     found, unknown, lower_unknown = [], [], []
     # Tickers are 3 characters starting with a letter (HPG, VC2, L14); roman quarter numerals are not tickers.
     for token in re.findall(r"(?<![A-Za-z0-9À-ỹ])([A-Za-z][A-Za-z0-9]{2})(?![A-Za-z0-9À-ỹ])", original):
+        if not re.search(rf"(?<![a-z0-9]){re.escape(fold(token))}(?![a-z0-9])", f):
+            continue
         upper = token.upper()
         if upper in ACRONYMS or (upper not in catalog.tickers and re.fullmatch(r"[IVX]+", upper)):
             continue
@@ -102,63 +115,11 @@ def extract_industry(f: str, catalog: Catalog):
 
 
 def extract_metrics(f: str):
-    text, found = f" {f} ", []
-    for phrase, metric in LEXICON:
-        pattern = rf"(?<![a-z0-9]){re.escape(phrase)}(?![a-z0-9])"
-        m = re.search(pattern, text)
-        if m:
-            found.append((m.start(), metric))
-            text = re.sub(pattern, " # ", text)
-    found.sort()
-    metrics = []
-    for _, metric in found:
-        if metric not in metrics:
-            metrics.append(metric)
-    return metrics, text
-
-
-def _number(text: str) -> float:
-    text = text.replace(" ", "")
-    if re.fullmatch(r"\d{1,3}(\.\d{3})+", text):
-        return float(text.replace(".", ""))
-    return float(text.replace(",", "."))
-
-
-LESS_OPS = ("duoi", "nho hon", "thap hon", "it hon", "khong qua", "<=", "<")
-
-
-def extract_condition(f: str, metrics: list):
-    """Return (metric, op, value, other_metric) or None. ``f`` has matched metrics replaced by ``#``."""
-    # Metric against metric: "nợ phải trả lớn hơn vốn chủ sở hữu".
-    m = re.search(r"#\s*(lon hon|cao hon|vuot|nho hon|thap hon|it hon)\s*#", f)
-    if m and len(metrics) >= 2:
-        return metrics[0], "<" if m.group(1) in LESS_OPS else ">", 0.0, metrics[1]
-    m = re.search(r"(tren|lon hon|cao hon|vuot qua|vuot|qua|hon|>=|>|duoi|nho hon|thap hon|it hon|khong qua|<=|<)"
-                  r"\s*(\d+(?:[.,]\d+)*)\s*(%|phan tram|nghin ty|ngan ty|ty|lan)?", f)
-    if m:
-        op = "<" if m.group(1) in LESS_OPS else ">"
-        value = _number(m.group(2))
-        if m.group(3) in ("nghin ty", "ngan ty"):
-            value *= 1000
-        metric = metrics[0] if metrics else None
-        # "giảm (hơn|quá) 20%" on a change metric: the change is below −20 %.
-        if metric in CHANGE_METRICS and op == ">" and re.search(r"(?<![a-z])giam(?![a-z])", f[:m.start()]):
-            op, value = "<", -value
-        return metric, op, value, None
-    negative = (re.search(r"#\s*(?:[a-z]+\s+)?(am)(?![a-z])", f)
-                or re.search(r"(?<![a-z])(am)\s+#", f)
-                or re.search(r"(?<![a-z])(thua lo|bi lo|lo rong|lo)(?![a-z])", f))
-    if negative:
-        word = negative.group(1)
-        if word != "am":
-            # "lỗ" refers to profit unless another metric is explicitly negative ("dòng tiền âm").
-            return (metrics[0] if metrics and metric_kind(metrics[0]) == "flow" and "net_income" in metrics
-                    else "net_income"), "<", 0.0, None
-        return (metrics[0] if metrics else None), "<", 0.0, None
-    # "dương" must follow a metric (folded "duong" is also "đường"/road, sugar).
-    if re.search(r"#\s*(duong)(?![a-z])", f) or re.search(r"(?<![a-z])co lai(?![a-z])", f):
-        return (metrics[0] if metrics else "net_income"), ">", 0.0, None
-    return None
+    f = mask_trend_cues(f)
+    aliases = dict(LEXICON)
+    pattern = re.compile(r"(?<![a-z0-9])(?:" + "|".join(map(re.escape, aliases)) + r")(?![a-z0-9])")
+    metrics = list(dict.fromkeys(aliases[match[0]] for match in pattern.finditer(f)))
+    return metrics, pattern.sub(" # ", f)
 
 
 def extract_k(f: str):
@@ -185,10 +146,15 @@ def parse(question: str, catalog: Catalog) -> QueryFrame:
     frame = QueryFrame(question=question)
     f, abbreviations = expand_abbreviations(fold(question))
     f, typos = correct_folded(f, catalog_vocabulary(catalog))
+    f = normalize_comparison_operators(f)
     if abbreviations:
         frame.assumptions.append("Đã hiểu viết tắt: " + ", ".join(abbreviations) + ".")
     if typos:
         frame.assumptions.append("Đã hiểu lỗi gõ: " + ", ".join(f"“{a}” → “{b}”" for a, b in typos) + ".")
+    f, frame.excluded_tickers, exclusion_error = extract_exclusions(f, catalog)
+    if exclusion_error:
+        frame.action, frame.message = "clarify", exclusion_error
+        return frame
     if has_any(f, OUT_OF_SCOPE):
         frame.action, frame.message = "out_of_scope", (
             "Trợ lý chỉ phân tích số liệu báo cáo tài chính và cảnh báo rủi ro; "
@@ -200,8 +166,16 @@ def parse(question: str, catalog: Catalog) -> QueryFrame:
         return frame
     mentions, rng, residual = extract_periods(f)
     tickers, unknown = extract_tickers(question, f, catalog)
+    included = list(tickers)
+    tickers = [ticker for ticker in tickers if ticker not in frame.excluded_tickers]
+    if included and not tickers:
+        frame.action, frame.message = "clarify", "Các mã được yêu cầu đều nằm trong danh sách loại trừ. Hãy chọn lại phạm vi doanh nghiệp."
+        return frame
+    if len(included) >= 2 and len(tickers) < 2 and has_any(f, COMPARE_WORDS):
+        frame.action, frame.message = "clarify", "Sau khi loại trừ cần ít nhất hai doanh nghiệp để so sánh."
+        return frame
     industry = extract_industry(residual, catalog)
-    metrics, metric_residual = extract_metrics(residual)
+    metrics, _ = extract_metrics(residual)
     frame.tickers, frame.unknown_tickers, frame.industry = tickers, unknown, industry
     # Periods
     years = [y for y, _ in mentions] + (list(rng) if rng else [])
@@ -220,6 +194,7 @@ def parse(question: str, catalog: Catalog) -> QueryFrame:
         frame.period = Period("latest")
     is_risk = has_any(f, RISK_WORDS)
     if is_risk:
+        frame.k = extract_k(f)
         frame.intent = "risk_explain" if has_any(f, WHY_WORDS) else "risk"
         return frame
     if unknown and not tickers:
@@ -236,9 +211,10 @@ def parse(question: str, catalog: Catalog) -> QueryFrame:
         if p is not None and p.kind == "quarter" and not catalog.has_period(p.year, p.quarter):
             frame.action, frame.message = "no_data", f"Chưa có dữ liệu {p.label}."
             return frame
-    cond = extract_condition(metric_residual if metrics else f, metrics)
-    if cond and cond[0] is None and not metrics:
-        cond = None
+    expression, condition_error = extract_conditions(residual, LEXICON)
+    if condition_error:
+        frame.action, frame.message = "clarify", condition_error
+        return frame
     frame.k = extract_k(f)
     frame.n_consecutive = extract_consecutive(f)
     if has_any(f, ASC_WORDS):
@@ -246,24 +222,36 @@ def parse(question: str, catalog: Catalog) -> QueryFrame:
     wants_count = has_any(f, COUNT_WORDS)
     wants_list = has_any(f, LIST_WORDS)
     # "lỗ nặng nhất" ranks by profit (lowest first); it is not the filter "net_income < 0".
-    if cond is not None and cond[3] is None and re.search(r"(?<![a-z])lo\s+(nang|nhieu|lon|manh)\s+nhat", f):
-        cond, frame.order = None, "asc"
+    if expression is not None and len(condition_leaves(expression)) == 1 and re.search(r"(?<![a-z])lo\s+(nang|nhieu|lon|manh)\s+nhat", f):
+        expression, frame.order = None, "asc"
         metrics = metrics if "net_income" in metrics else ["net_income"] + metrics
-    if cond is not None:
-        metric = cond[0] or (metrics[0] if metrics else "net_income")
-        frame.condition = Condition(metric, cond[1], cond[2], cond[3])
-        if metric not in metrics:
-            metrics = [metric] + metrics
+    if expression is not None:
+        leaves = condition_leaves(expression)
+        frame.condition_expression, frame.condition = expression, leaves[0]
+        for leaf in leaves:
+            for metric in (leaf.metric, leaf.other):
+                if metric and metric not in metrics:
+                    metrics.append(metric)
     frame.metrics = metrics
     # Intent selection --------------------------------------------------------------------
-    if wants_count and not metrics and not cond and frame.industry is not None:
+    if wants_count and not metrics and frame.condition is None and frame.industry is not None:
         frame.intent = "company_count"
-    elif wants_count and not metrics and not cond and not tickers and re.search(r"(bo du lieu|du lieu|tong cong)", f):
+    elif wants_count and not metrics and frame.condition is None and not tickers and (frame.excluded_tickers or re.search(r"(bo du lieu|du lieu|tong cong)", f)):
         frame.intent = "company_count"
     elif frame.condition is not None and frame.n_consecutive:
+        if frame.period is not None and frame.period.kind not in ("quarter", "latest"):
+            frame.action, frame.message = "clarify", "Hãy chọn quý kết thúc để kiểm tra chuỗi quý liên tiếp."
+            return frame
         frame.intent = "streak"
-    elif frame.condition is not None and not tickers:
-        frame.intent = "count" if wants_count else "filter"
+    elif frame.condition is not None:
+        if frame.periods or (frame.period and frame.period.kind in ("range", "all")):
+            frame.action, frame.message = "clarify", "Hãy chọn một quý hoặc một năm để lọc đồng thời các điều kiện."
+            return frame
+        if has_any(f, AVG_WORDS + MEDIAN_WORDS) or INDUSTRY_RANK.search(f) or has_any(f, BEST_PERIOD_WORDS):
+            frame.action, frame.message = "clarify", "Hãy tách câu hỏi tổng hợp hoặc so sánh kỳ khỏi câu hỏi lọc doanh nghiệp theo điều kiện."
+            return frame
+        ranking_text = re.sub(r"\b(it nhat|nhieu nhat)\s*(?=[+-]?\d)", "", f)
+        frame.intent = "count" if wants_count else "rank" if frame.k or has_any(ranking_text, DESC_WORDS + ASC_WORDS) else "filter"
     elif has_any(f, INDUSTRY_AVG_WORDS) and tickers:
         frame.intent = "vs_industry"
     elif has_any(f, BEST_PERIOD_WORDS) and tickers and metrics:
@@ -271,7 +259,7 @@ def parse(question: str, catalog: Catalog) -> QueryFrame:
     elif not tickers and metrics and frame.industry is None and INDUSTRY_RANK.search(f) \
             and (has_any(f, DESC_WORDS + ASC_WORDS) or frame.k):
         frame.intent = "industry_rank"
-    elif not tickers and metrics and (has_any(f, DESC_WORDS + ASC_WORDS) or frame.k):
+    elif metrics and (not tickers or frame.excluded_tickers) and (has_any(f, DESC_WORDS + ASC_WORDS) or frame.k):
         frame.intent = "rank"
     elif not tickers and metrics and (frame.industry is not None or has_any(f, AVG_WORDS + MEDIAN_WORDS))\
             and (not wants_list or has_any(f, AVG_WORDS + MEDIAN_WORDS)):

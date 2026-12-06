@@ -19,7 +19,7 @@ import pandas as pd
 
 from ..execution.runner import ExecutionResult
 from .codegen import generate
-from .frame import QueryFrame
+from .frame import QueryFrame, condition_text
 from .llm import ClaudeClient, LLMReply
 from .prompts import ExampleRetriever, build_system_prompt, format_example
 from .schema_linking.catalog import Catalog
@@ -85,14 +85,14 @@ def describe_frame(frame: QueryFrame) -> str:
         parts.append(", ".join(metric_label(m) for m in frame.metrics))
     if frame.tickers:
         parts.append(", ".join(frame.tickers))
+    if frame.excluded_tickers:
+        parts.append("loại trừ " + ", ".join(frame.excluded_tickers))
     if frame.industry:
         parts.append(f"ngành {frame.industry[1]}")
     if frame.period:
         parts.append(frame.period.label)
     if frame.condition:
-        c = frame.condition
-        rhs = metric_label(c.other) if c.other else f"{c.value:g}"
-        parts.append(f"điều kiện {metric_label(c.metric)} {c.op} {rhs}")
+        parts.append("điều kiện " + condition_text(frame.condition_expression or frame.condition, metric_label))
     if frame.n_consecutive:
         parts.append(f"{frame.n_consecutive} quý liên tiếp")
     if frame.k and frame.intent in ("rank", "industry_rank"):

@@ -37,7 +37,13 @@ RULES = """Quy tắc bắt buộc:
 9. Tăng trưởng (%) = (kỳ hiện tại / kỳ gốc − 1) × 100, chỉ tính khi kỳ gốc > 0; cùng kỳ = cùng quý năm trước.
 10. N quý liên tiếp: xét đúng N quý liền nhau theo period_index kết thúc tại kỳ được hỏi (hoặc {latest}), đủ dữ liệu cả N quý.
 11. Trung bình ngành của tỷ lệ = trung bình cộng giá trị của các doanh nghiệp trong ngành.
-12. action='no_data' nếu mã/kỳ không có trong dữ liệu ({years}); action='clarify' nếu thiếu thông tin để trả lời (không rõ chỉ tiêu hoặc đối tượng);
+12. Giữ TẤT CẢ điều kiện trong câu hỏi, gắn đúng chỉ tiêu cho từng ngưỡng. VÀ/đồng thời dùng &, HOẶC dùng |; đặt ngoặc từng phép so sánh và tôn trọng nhóm ngoặc.
+    Ví dụ doanh thu > 1000 tỷ VÀ lợi nhuận âm: (df['revenue'] > 1000) & (df['net_income'] < 0). Giữ nguyên >=, <= và đơn vị.
+    Thiếu dữ liệu của một chỉ tiêu không được coi là thỏa điều kiện đó. Lọc đủ điều kiện trước khi đếm/xếp hạng.
+    Nếu chưa hiểu một điều kiện thì hỏi lại; không thực thi phần điều kiện còn lại.
+13. "Loại trừ/ngoại trừ/không tính HPG" là bỏ HPG khỏi phạm vi, KHÔNG phải tra cứu riêng HPG. Lọc ~df['ticker'].isin([...]) trước khi tổng hợp/đếm/xếp hạng/head, giữ đủ k doanh nghiệp nếu còn đủ ứng viên. Tách mã cần xem với mã bị loại trừ.
+14. "Diễn biến lợi nhuận" là xu hướng số lợi nhuận net_income (tỷ đồng). Chỉ dùng net_margin (%) khi câu hỏi nêu rõ biên/tỷ suất lợi nhuận; "diễn biến biên lợi nhuận" vẫn là net_margin.
+15. action='no_data' nếu mã/kỳ không có trong dữ liệu ({years}); action='clarify' nếu thiếu thông tin để trả lời (không rõ chỉ tiêu hoặc đối tượng);
     action='out_of_scope' với giá cổ phiếu, khuyến nghị mua/bán, thông tin ngoài báo cáo tài chính. Khi đó code để rỗng.
 """
 
