@@ -145,6 +145,9 @@ def summarize_pilot(coverage, companies, checks, config):
 def collect_pilot(root: Path, config_path: Path, *, allow_network=False, session=None,
                   progress=None) -> dict:
     """Collect the configured universe; report each completed company via progress(dict)."""
+    # Match project_path(): Windows 8.3 aliases and relative inputs must have
+    # one canonical spelling before relative manifest paths are calculated.
+    root, config_path = Path(root).resolve(), Path(config_path).resolve()
     config = load_collection_config(config_path)
     version = config["dataset_version"]
     raw_root = project_path(root, f"data/raw/{version}")

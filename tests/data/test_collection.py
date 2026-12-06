@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 import json
+import os
 from pathlib import Path
 import tempfile
 from types import SimpleNamespace
@@ -296,6 +297,81 @@ class CollectionTests(unittest.TestCase):
             self.assertEqual(result["network_requests"], 0)
             self.assertTrue(result["collection_log"]["status"].eq("failed").all())
             self.assertTrue(result["inventory"].empty)
+
+    def test_collection_canonicalizes_root_and_config_paths(self):
+        # project_path() resolves output directories. The caller's root/config
+        # must use the same spelling before paths are stored in the manifest.
+        for mode in ("relative_root", "relative_config", "dot_root", "dot_config"):
+            for allow_network in (False, True):
+                with self.subTest(mode=mode, online=allow_network), tempfile.TemporaryDirectory() as temp:
+                    project = Path(temp).resolve()
+                    config_path, _ = fixture_config(project)
+                    root_arg, config_arg = project, config_path
+                    if mode == "relative_root":
+                        root_arg = Path(".")
+                    elif mode == "relative_config":
+                        config_arg = Path("configs/data.yaml")
+                    elif mode == "dot_root":
+                        root_arg = project / "configs" / ".."
+                    else:
+                        config_arg = project / "configs" / ".." / "configs" / "data.yaml"
+                    previous_cwd = Path.cwd()
+                    try:
+                        os.chdir(project)
+                        with patch("financial_assistant.data.storage.time.sleep"):
+                            result = collect_pilot(
+                                root_arg, config_arg, allow_network=allow_network, session=FakeSession()
+                            )
+                            checked = verify_collection_snapshot(root_arg, result["manifest_path"])
+                    finally:
+                        os.chdir(previous_cwd)
+                    self.assertEqual(checked["status"], "verified")
+                    manifest = json.loads(result["manifest_path"].read_text(encoding="utf-8"))
+                    self.assertEqual(manifest["config_file"], "configs/data.yaml")
+                    self.assertEqual(result["manifest_path"].parent.parent.parent.parent, project)
+                    for record in manifest["outputs"]:
+                        self.assertFalse(Path(record["path"]).is_absolute())
+                        self.assertNotIn("\\", record["path"])
+                        self.assertNotIn("..", Path(record["path"]).parts)
+                    self.assertEqual(result["feasibility"]["ready_for_step02"], allow_network)
+
+    @unittest.skipUnless(os.name == "nt", "Windows 8.3 path aliases only")
+    def test_collection_accepts_windows_short_path_alias_and_replays_long_path(self):
+        import ctypes
+        from ctypes import wintypes
+
+        # Force a long leaf name instead of relying on this runner's TEMP spelling.
+        with tempfile.TemporaryDirectory(prefix="financial-collection-path-") as temp:
+            project = Path(temp).resolve() / "financial project with a long directory name"
+            project.mkdir()
+            config_path, _ = fixture_config(project)
+            short_name = ctypes.WinDLL("kernel32", use_last_error=True).GetShortPathNameW
+            short_name.argtypes = [wintypes.LPCWSTR, wintypes.LPWSTR, wintypes.DWORD]
+            short_name.restype = wintypes.DWORD
+            buffer = ctypes.create_unicode_buffer(32768)
+            length = short_name(str(project), buffer, len(buffer))
+            if not length:
+                self.skipTest("8.3 path lookup is unavailable on this filesystem")
+            self.assertLess(length, len(buffer))
+            alias = Path(buffer.value)
+            if alias == project:
+                self.skipTest("8.3 name generation is disabled on this filesystem")
+            self.assertTrue(alias.samefile(project))
+            self.assertEqual(alias.resolve(), project)
+            # Both arguments use the short spelling, exactly as on Windows CI.
+            with patch("financial_assistant.data.storage.time.sleep"):
+                result = collect_pilot(
+                    alias, alias / "configs/data.yaml", allow_network=True, session=FakeSession()
+                )
+            manifest_path = result["manifest_path"]
+            original_bytes = manifest_path.read_bytes()
+            manifest = json.loads(original_bytes)
+            self.assertEqual(manifest["config_file"], "configs/data.yaml")
+            self.assertEqual(verify_collection_snapshot(alias, manifest_path)["status"], "verified")
+            replay = collect_pilot(project, config_path, allow_network=False)
+            self.assertTrue(replay["replayed"])
+            self.assertEqual(replay["network_requests"], 0)
+            self.assertEqual(manifest_path.read_bytes(), original_bytes)
 
     def test_html_error_page_is_not_cached_as_json_or_pdf(self):
         for kind in ("json", "pdf"):

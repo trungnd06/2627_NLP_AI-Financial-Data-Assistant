@@ -47,7 +47,7 @@ python -m pip install -e ".[all]"
 Bản zip nộp bài có sẵn toàn bộ `data/`: trang nguồn thô đã lưu, metadata kèm checksum, bảng đã chuẩn hóa, đặc trưng và bộ đệm câu trả lời Gemini (`data/llm_cache/`). Vì vậy mọi bước đều chạy offline và kết quả LLM được phát lại từ bộ đệm.
 
 ```powershell
-python -m pytest -q                       # 347 tests
+python -m pytest -q                       # 349 tests
 python scripts/check_notebooks.py         # chạy lại notebook 00–11 bằng kernel mới (01–02 chặn HTTP)
 python scripts/collect_data.py --config configs/data_market.yaml   # bước 01: kiểm checksum snapshot, không gọi mạng
 python scripts/normalize_data.py --config configs/normalization_market.yaml  # bước 02: tái lập đúng bản v4
@@ -82,7 +82,7 @@ python scripts/package_reports.py                                 # gói báo c�
 
 Báo cáo ACL (`reports/paper/main.tex`), slide (`reports/slides/slides.tex`, ≤20 trang) và kịch bản video (`reports/demo/demo_script.md`): xem [reports/paper/README.md](reports/paper/README.md).
 
-Hoặc dùng `make all` (xem [Makefile](Makefile)). Kiểm thử: `python -m pytest -q` (347 tests); chạy lại toàn bộ notebook 00–11 bằng kernel mới (01–02 offline, chặn HTTP): `python scripts/check_notebooks.py`.
+Hoặc dùng `make all` (xem [Makefile](Makefile)). Kiểm thử: `python -m pytest -q` (349 tests); chạy lại toàn bộ notebook 00–11 bằng kernel mới (01–02 offline, chặn HTTP): `python scripts/check_notebooks.py`.
 
 ### Web app
 
@@ -108,7 +108,7 @@ Ví dụ: **“Doanh thu trên 1000 tỷ và lợi nhuận âm quý 4/2024”** 
 
 Nếu chưa hiểu đầy đủ một mệnh đề, toán tử hoặc nhóm ngoặc, nhánh luật yêu cầu làm rõ thay vì chạy một phần điều kiện. Truy vấn lọc hiện chọn một quý hoặc một năm; lọc theo khoảng nhiều năm hoặc kết hợp tổng hợp ngành cần tách thành câu hỏi rõ hơn. Trong chế độ hybrid, câu hỏi parser đã hiểu được thực thi bằng luật; với câu hỏi cần làm rõ, LLM vẫn có thể được dùng theo cơ chế hiện có.
 
-Kiểm tra hồi quy: `python -m pytest tests/nlp/test_compound_conditions.py -q` (52 trường hợp). Toàn bộ 347 tests qua; bộ benchmark đóng băng 60 câu test được chạy lại trên dữ liệu thật đạt 60/60. Các kết quả benchmark lịch sử trong báo cáo chưa được tính lại toàn bộ sau thay đổi này.
+Kiểm tra hồi quy: `python -m pytest tests/nlp/test_compound_conditions.py -q` (52 trường hợp). Toàn bộ 349 tests qua; bộ benchmark đóng băng 60 câu test được chạy lại trên dữ liệu thật đạt 60/60. Các kết quả benchmark lịch sử trong báo cáo chưa được tính lại toàn bộ sau thay đổi này.
 
 ### Loại trừ doanh nghiệp và nhận diện chỉ tiêu xu hướng
 
@@ -127,6 +127,8 @@ Nhánh luật giữ nguyên `>=`/`<=` từ câu hỏi đến mã Pandas, bao g�
 Cell 1 của notebook 00 tìm gốc repo từ thư mục làm việc **trước khi import package**, luôn đưa `src/` hiện tại lên đầu `sys.path`, xóa mọi module `financial_assistant` và `financial_assistant.*` đã cache, rồi kiểm tra `Package file` thuộc repo đó. Cách này xử lý cả editable install trỏ repo cũ và kernel đã import module cũ. Cell dừng nếu thư mục làm việc không thuộc một repo hợp lệ. Chọn kernel Conda `data_processing`, mở notebook trong repo hiện tại và **Run All**; manifest ghi thêm `project_root`, `package_file`, `import_mode`. Thay đổi chỉ áp dụng cho kernel, không cài lại hoặc sửa cấu hình Conda.
 
 Workflow CI cài `.[data,ml,app,llm,dev]`, trong đó extra `llm` cung cấp Claude SDK `anthropic`, rồi chạy `pip check` và toàn bộ pytest. Claude được kiểm tra bằng đối tượng giả lập API, không cần khóa và không gửi yêu cầu LLM. Ma trận GitHub Actions vẫn là Ubuntu/Windows với Python 3.11 và 3.13. Kiểm tra cục bộ dùng một venv sạch với đúng các extra này, tách khỏi Conda và các thư viện bổ sung của máy.
+
+Trên Windows, đường dẫn ngắn 8.3 như `C:/Users/RUNNER~1/...` và đường dẫn dài `C:/Users/runneradmin/...` có thể trỏ cùng thư mục nhưng khác nhau khi so sánh bằng `relative_to()`. Hàm thu thập chuẩn hóa cả `root` và `config_path` bằng `Path.resolve()` ngay từ đầu, đồng nhất với `project_path()`, rồi mới tạo đường dẫn tương đối trong manifest. Kiểm thử `tests/data/test_collection.py` bao phủ đường dẫn tương đối, `..`, thu thập online/offline và tên ngắn Windows thực qua `GetShortPathNameW`; phát lại bằng tên dài vẫn kiểm tra đúng checksum và giữ nguyên manifest. Test 8.3 chỉ chạy trên Windows khi hệ thống tệp hỗ trợ tên ngắn.
 
 Kiểm thử riêng: `python -m pytest tests/nlp/test_inclusive_comparisons.py tests/test_setup_import_origin.py -q` (33 trường hợp), bao gồm giá trị bằng ngưỡng, đếm theo quý/năm, so sánh hai chỉ tiêu, dữ liệu thiếu và kernel có cache module cũ. Kiểm tra notebook thật: `python scripts/check_notebooks.py 00`; bản có output nằm trong `evaluation/results/notebook_checks/`.
 
