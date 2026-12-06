@@ -249,7 +249,8 @@ result = result[['ticker', 'short_name',
       \hl{Generators} (same interface)
       \begin{itemize}
         \item \textbf{rule\_based}: parser + deterministic codegen
-        \item \textbf{llm\_schema}: Claude + schema/rules
+
+        \item \textbf{llm\_schema}: Gemini + schema/rules
         \item \textbf{llm\_dict}: + financial dictionary, formulas
         \item \textbf{llm\_full}: + retrieved few-shot, 2 repairs
         \item \textbf{hybrid}: rules first, LLM as fallback
@@ -298,7 +299,7 @@ result = result[['ticker', 'short_name',
       \centering
       \kpi{100\%}{template test (upper bound)}\hfill\kpi{91.7\%}{hand-written stress}\\[8pt]
       \raggedright\scriptsize
-      Stress: EX 89.7\%, action 94.4\%.\\ hybrid = rule\_based (no Claude key yet).
+      Stress: EX 89.7\%, action 94.4\%.\\ hybrid uses rule\_based when LLM credentials are unavailable.
     \column{0.62\textwidth}
       \scriptsize
       \begin{tabular}{lrrr}
@@ -450,7 +451,7 @@ result = result[['ticker', 'short_name',
   \small
   \begin{itemize}
     \item Template benchmark shares authors with the parser $\Rightarrow$ 100\% is an upper bound
-    \item Claude variants implemented, not yet evaluated (no API credentials during the study)
+    \item LLM evaluation uses frozen question splits and an execution-based contract
     \item Availability dates are a statutory proxy; ICB is current; fiscal calendars not fully verified
     \item 2024Q2 source gap: not imputed (would push audit adjustments into Q2)
     \item Risk scores rank firms, they are not calibrated probabilities and \hl{not investment advice}
@@ -473,7 +474,7 @@ result = result[['ticker', 'short_name',
     \column{0.48\textwidth}
       \hl{Next}
       \begin{itemize}
-        \item Evaluate Claude variants on the same contract
+        \item Expand Gemini evaluation with additional handwritten questions
         \item Fill 2024Q2 from audited annual / semi-annual reports
         \item Real publication dates $\Rightarrow$ point-in-time warnings
         \item Gapped patterns (Seq2Pat) and more signals

@@ -623,7 +623,7 @@ Notebook này chỉ tổng hợp tệp kết quả, không gọi lại LLM, mô 
 ├── src/financial_assistant/   # package dùng chung (notebook, script, web app cùng import)
 │   ├── utils/                 # đường dẫn, cấu hình, chẩn đoán môi trường, seed
 │   ├── data/                  # thu thập (collect, adapters/cafef), ICB (reference), chuẩn hóa, BCTC năm, đặc trưng
-│   ├── nlp/                   # semantic parser, sửa lỗi gõ/viết tắt, sinh Pandas, LLM (Gemini/Claude), benchmark
+│   ├── nlp/                   # semantic parser, sửa lỗi gõ/viết tắt, sinh Pandas, LLM (Gemini), benchmark
 │   │   └── schema_linking/    # catalog cột, doanh nghiệp, ngành
 │   ├── execution/             # kiểm tra AST + sandbox tiến trình riêng
 │   ├── mining/                # mã hóa chuỗi sự kiện, khai phá mẫu nổi bật theo ngành

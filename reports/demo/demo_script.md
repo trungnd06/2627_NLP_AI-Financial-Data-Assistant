@@ -7,7 +7,7 @@ Quay màn hình 1440×900 trở lên, trình duyệt toàn màn hình, chế đ�
 python app/server.py            # mở http://127.0.0.1:8000
 ```
 
-Mở sẵn trang Tổng quan và tắt thông báo hệ thống. Nếu đã đăng nhập Claude (`ant auth login`), chọn phương pháp *hybrid*; nếu chưa thì dùng chế độ luật (mặc định), vẫn quay được đầy đủ.
+Mở sẵn trang Tổng quan và tắt thông báo hệ thống. Nếu đã cấu hình khóa Gemini trong `.env`, chọn phương pháp *hybrid*; nếu chưa thì dùng chế độ luật (mặc định), vẫn quay được đầy đủ.
 
 | Thời điểm | Màn hình / thao tác | Lời thoại (gợi ý) |
 | --- | --- | --- |

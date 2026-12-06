@@ -38,7 +38,7 @@ Each line below is what to *say*; the slide carries the numbers.
 
 16. **Demo.** Either play the video or describe the screenshots: the chips show what was understood, and there are tabs for the code and sources, a coverage note, and the warning card with the state chain and factors.
 17. **Limitations.** Read them plainly. These scores are not investment advice.
-18. **Conclusion.** Three findings, then the next steps (evaluate Claude, fill 2024Q2, use real publication dates).
+18. **Conclusion.** Three findings, then the next steps (expand Gemini evaluation, fill 2024Q2, use real publication dates).
 19. **Q&A.** Likely questions and short answers:
    - *Why not just use an LLM?* It is implemented (hybrid/llm_*). The rules make answers deterministic and auditable, and the LLM handles phrasings the rules cannot parse.
    - *Why PR-AUC?* At a 5% positive rate, ROC-AUC looks good even for weak models. PR-AUC measures alert quality.
