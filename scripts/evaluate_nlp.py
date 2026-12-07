@@ -3,8 +3,7 @@
   python scripts/evaluate_nlp.py --split dev  --methods rule_based hybrid
   python scripts/evaluate_nlp.py --split test --final            # step 09, all methods
 
-LLM methods use the provider in configs/app.yaml (nlp.llm_provider): Gemini needs GEMINI_API_KEY, Claude needs
-`ant auth login` or ANTHROPIC_API_KEY; without credentials they are skipped. Gemini answers are cached in
+LLM methods use the provider in configs/app.yaml (nlp.llm_provider): Gemini needs GEMINI_API_KEY (or GEMINI_API_KEYS); without credentials the LLM methods are skipped. Gemini answers are cached in
 data/llm_cache, so a run stopped by the free-tier daily quota resumes the next day at no extra cost.
 """
 
