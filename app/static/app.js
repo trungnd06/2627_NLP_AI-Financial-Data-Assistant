@@ -86,11 +86,12 @@
     const rows = env.rows;
     if (!rows.length) return `<div class="empty">Không có dòng nào.</div>`;
     const numeric = cols.map((_, i) => isNum(rows, i));
-    const head = cols.map((c, i) => `<th class="sortable ${numeric[i] ? "num" : ""}" data-i="${i}">${headLabel(c)}</th>`).join("");
+    const orderHead = opts.companyOrder ? `<th title="Thứ tự doanh nghiệp trong bảng gốc dùng để hỏi tiếp">Thứ tự DN</th>` : "";
+    const head = orderHead + cols.map((c, i) => `<th class="sortable ${numeric[i] ? "num" : ""}" data-i="${i}">${headLabel(c)}</th>`).join("");
     const body = rows.map((r, ri) => {
       const tk = cols.indexOf("ticker");
       const attrs = opts.link && tk >= 0 ? ` class="clickable" data-ticker="${esc(r[tk])}"` : "";
-      return `<tr${attrs}>${r.map((v, i) => `<td class="${numeric[i] ? "num" : ""} ${cols[i] === "ticker" ? "tk" : ""}">${opts.cell ? opts.cell(cols[i], v, r, cols) ?? fmtCell(cols[i], v) : fmtCell(cols[i], v)}</td>`).join("")}</tr>`;
+      return `<tr${attrs}>${opts.companyOrder ? `<td>${esc(opts.companyOrder.get(r[tk]) ?? "–")}</td>` : ""}${r.map((v, i) => `<td class="${numeric[i] ? "num" : ""} ${cols[i] === "ticker" ? "tk" : ""}">${opts.cell ? opts.cell(cols[i], v, r, cols) ?? fmtCell(cols[i], v) : fmtCell(cols[i], v)}</td>`).join("")}</tr>`;
     }).join("");
     const more = env.truncated ? `<div class="small muted" style="padding:8px 12px">Đã cắt bớt, chỉ hiển thị ${rows.length} dòng đầu.</div>` : "";
     return `<table class="data"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>${more}`;
@@ -325,6 +326,10 @@
     ].join("");
     let html = `<div class="understood">${chips}</div>`;
     if (r.conversation?.used_context) html += `<div class="message">Đã hiểu theo hội thoại: ${esc(r.conversation.resolved_question)}</div>`;
+    if (r.conversation?.result_scope) {
+      const scope = r.conversation.result_scope;
+      html += `<div class="message">Đang xét ${esc(scope.count)} doanh nghiệp từ kết quả lượt ${esc(scope.source_turn)}: ${esc(scope.tickers.join(", "))}${scope.period ? ` · ${esc(scope.period)}` : ""}. Thứ tự tham chiếu theo bảng gốc do máy chủ trả về.</div>`;
+    }
     if (r.conversation?.reset) html += `<div class="message">Phiên trước đã kết thúc. Câu hỏi này bắt đầu một phiên mới.</div>`;
     if (r.understood) html += `<div class="small muted" style="margin-bottom:6px">Hiểu là: ${esc(r.understood)}</div>`;
     if (r.explanation) html += `<div class="explanation">${esc(r.explanation)}</div>`;
@@ -356,7 +361,12 @@
       ${r.llm_tokens ? `<span class="chip">${nfmt(r.llm_tokens, 0)} token</span>` : ""}
       <span class="chip">${nfmt(r.latency_ms, 0)} ms</span></div>`;
     box.innerHTML = html;
-    if (r.result && r.result.kind === "table") wireTable($(".table-wrap", box), r.result, { link: true });
+    if (r.result && r.result.kind === "table") {
+      const tickerIndex = r.result.columns.indexOf("ticker");
+      const ordered = r.conversation?.result_available && tickerIndex >= 0
+        ? new Map([...new Set(r.result.rows.map((row) => row[tickerIndex]))].map((ticker, i) => [ticker, i + 1])) : null;
+      wireTable($(".table-wrap", box), r.result, { link: true, companyOrder: ordered });
+    }
     $$(".tabs button", box).forEach((b) => b.addEventListener("click", () => {
       $$(".tabs button", box).forEach((x) => x.classList.toggle("active", x === b));
       $$(".pane", box).forEach((p) => p.classList.toggle("active", p.dataset.pane === b.dataset.tab));

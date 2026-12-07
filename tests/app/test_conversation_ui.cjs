@@ -63,5 +63,18 @@ vm.runInContext(lifecycle, context);
   assert(box.innerHTML.includes("&lt;script&gt;"));
   assert(!box.innerHTML.includes("<script>"));
   assert(box.innerHTML.includes("Phiên trước đã kết thúc"));
+  context.renderAnswer(box, { action: "clarify", frame: {}, method: "rule_based", latency_ms: 0,
+    conversation: { result_scope: { count: 1, source_turn: 2, tickers: ["<img onerror=bad()>"], period: "2024" } } });
+  assert(box.innerHTML.includes("Đang xét 1 doanh nghiệp"));
+  assert(box.innerHTML.includes("&lt;img"));
+  assert(!box.innerHTML.includes("<img"));
+  const tableRenderer = source.slice(source.indexOf("  function tableHTML("), source.indexOf("  function wireTable("));
+  Object.assign(context, { isNum: () => false, headLabel: (x) => x, fmtCell: (col, x) => String(x) });
+  vm.runInContext(tableRenderer, context);
+  const originalOrder = new Map([["HPG", 1], ["FPT", 2]]);
+  const reversed = context.tableHTML({ kind: "table", columns: ["ticker"], rows: [["FPT"], ["HPG"]] },
+    { companyOrder: originalOrder });
+  assert(reversed.includes("Thứ tự DN"));
+  assert(reversed.indexOf("<td>2</td>") < reversed.indexOf("<td>1</td>"), "Original company positions must survive table sorting");
   console.log("Conversation UI: session continuity, reset, busy guard, and escaping passed.");
 })().catch((error) => { console.error(error); process.exitCode = 1; });
