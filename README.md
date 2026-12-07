@@ -207,3 +207,9 @@ PandasAI (luồng hỏi đáp dữ liệu, làm sạch mã), DIN-SQL / DAIL-SQL 
 ## Deploy Render Free
 
 Xem [hướng dẫn Render Free](docs/render-free.md) để đưa web lên mạng, cấu hình Gemini và tải gói dữ liệu mà không commit `data/` vào Git.
+
+## Website
+
+Bản demo: **https://ai-financial-assistant-us.onrender.com/** (Render Free, Oregon).
+
+Xem [ghi nhận bản US vào GitHub Deployments](docs/github-deployments.md).

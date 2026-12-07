@@ -1,0 +1,32 @@
+name: Register Render US
+
+on:
+  workflow_dispatch:
+    inputs:
+      deployed_sha:
+        description: "Full 40-character commit SHA of the Live deploy in Render US"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  deployments: write
+
+concurrency:
+  group: register-render-us
+  cancel-in-progress: false
+
+jobs:
+  register:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Verify live service and register its deployed commit
+        env:
+          DEPLOYED_SHA: ${{ inputs.deployed_sha }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/register_render_deployment.py

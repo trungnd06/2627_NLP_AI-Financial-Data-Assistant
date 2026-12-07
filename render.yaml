@@ -1,9 +1,9 @@
 services:
   - type: web
-    name: ai-financial-data-assistant
+    name: ai-financial-assistant-us
     runtime: python
     plan: free
-    region: singapore
+    region: oregon
     buildCommand: pip install ".[data,ml,app]" && python scripts/render_data.py restore
     startCommand: uvicorn app.server:app --host 0.0.0.0 --port $PORT --workers 1
     healthCheckPath: /api/meta

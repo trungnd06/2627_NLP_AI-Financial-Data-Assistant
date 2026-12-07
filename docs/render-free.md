@@ -65,9 +65,9 @@ Get-Content dist/render-runtime.sha256
 
 | Trường | Giá trị |
 | --- | --- |
-| Name | `ai-financial-data-assistant` hoặc tên còn trống |
+| Name | `ai-financial-assistant-us` hoặc tên còn trống |
 | Branch | `main` |
-| Region | Singapore nếu có thể chọn |
+| Region | Oregon, USA (US West) |
 | Language / Runtime | Python 3 |
 | Root Directory | Để trống |
 | Build Command | `pip install ".[data,ml,app]" && python scripts/render_data.py restore` |
@@ -133,3 +133,5 @@ Tôi đã kiểm tra gói dữ liệu ở môi trường local; chưa xác nhậ
 
 Dữ liệu được restore trong **build** nên có trong bản triển khai để khởi động lại; không phụ thuộc vào file bạn tải lên khi app đang chạy.
 Cache Gemini tạo lúc chạy có thể mất khi restart/ngủ/redeploy do filesystem tạm của Render Free. Dịch vụ Free cũng có giới hạn giờ chạy dùng chung cho workspace và băng thông/build; xem [giới hạn hiện hành](https://render.com/docs/free).
+
+Dịch vụ đang dùng là bản Oregon: **https://ai-financial-assistant-us.onrender.com/**. Nếu cần cập nhật mục Deployments trên GitHub, xem [hướng dẫn ghi nhận bản US](github-deployments.md).
