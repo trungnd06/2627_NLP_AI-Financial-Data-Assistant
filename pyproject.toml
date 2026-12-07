@@ -27,7 +27,13 @@ mining = ["seq2pat==2.0.0"]
 ml = ["scikit-learn>=1.4,<2", "joblib>=1.3,<2", "scipy>=1.11,<2"]
 report = ["matplotlib>=3.8,<4"]
 app = ["fastapi>=0.110", "uvicorn>=0.29"]
-dev = ["pytest>=8", "nbclient>=0.10,<0.11", "ipykernel>=6.29,<7"]
+dev = [
+    "pytest>=8",
+    "httpx>=0.27,<0.29",  # Legacy Starlette and Python 3.10 TestClient compatibility.
+    "httpx2>=2,<3; python_version >= '3.11'",  # Preferred by current Starlette TestClient.
+    "nbclient>=0.10,<0.11",
+    "ipykernel>=6.29,<7",
+]
 all = ["financial-data-assistant[notebook,data,ml,report,app,dev]"]
 
 [tool.setuptools.packages.find]
