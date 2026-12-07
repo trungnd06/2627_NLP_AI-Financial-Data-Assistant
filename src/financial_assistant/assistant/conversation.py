@@ -95,14 +95,16 @@ class ConversationalAssistant:
                            "assumptions": [], "code": "", "result": None, "chart": None,
                            "llm_tokens": 0, "attempts": 0, "error": None}
             else:
-                payload = self.assistant.ask(resolution.question, method)
-            remember(session.memory, resolution, payload, self.assistant.catalog)
+                payload = self.assistant.ask(resolution.question, "rule_based" if resolution.result_scope else method)
+            remember(session.memory, resolution, payload, self.assistant.catalog, turn=session.turns + 1)
             session.turns += 1
             payload["question"] = question
             payload["conversation"] = {"id": identifier, "turn": session.turns,
                                        "used_context": resolution.used, "inherited": resolution.inherited,
                                        "resolved_question": resolution.question if resolution.used else None,
-                                       "reset": reset, "cleared": resolution.clear}
+                                       "reset": reset, "cleared": resolution.clear, "result_scope": resolution.result_scope}
+            result_context = session.memory.result_context
+            payload["conversation"]["result_available"] = bool(result_context and not result_context.reason)
             if reset:
                 payload.setdefault("assumptions", []).append("Phiên trước đã kết thúc hoặc máy chủ khởi động lại; câu hỏi này dùng phiên mới.")
             payload["latency_ms"] = round((time.perf_counter() - started) * 1000, 1)

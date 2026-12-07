@@ -162,7 +162,9 @@ def test_reset_and_standalone_new_topic(chat):
 def test_result_set_reference_is_not_treated_as_whole_market(chat):
     first = turn(chat, "Top 3 doanh nghiệp doanh thu cao nhất năm 2024")
     result = turn(chat, "CFO của những công ty đó?", first)
-    assert result["action"] == "clarify" and not result["code"]
+    assert result["action"] == "execute", result
+    assert set(result["frame"]["tickers"]) == set(row[0] for row in first["result"]["rows"])
+    assert result["conversation"]["result_scope"]["count"] == 3
 
 
 def test_latest_context_pins_returned_company_quarter(chat):

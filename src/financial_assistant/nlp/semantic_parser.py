@@ -267,7 +267,7 @@ def parse(question: str, catalog: Catalog) -> QueryFrame:
     elif not tickers and metrics and frame.industry is None and INDUSTRY_RANK.search(f) \
             and (has_any(f, DESC_WORDS + ASC_WORDS) or frame.k):
         frame.intent = "industry_rank"
-    elif metrics and (not tickers or frame.excluded_tickers) and (has_any(f, DESC_WORDS + ASC_WORDS) or frame.k):
+    elif metrics and (not tickers or frame.excluded_tickers or frame.k is not None) and (has_any(f, DESC_WORDS + ASC_WORDS) or frame.k):
         frame.intent = "rank"
     elif not tickers and metrics and (frame.industry is not None or has_any(f, AVG_WORDS + MEDIAN_WORDS))\
             and (not wants_list or has_any(f, AVG_WORDS + MEDIAN_WORDS)):

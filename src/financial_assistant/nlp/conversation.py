@@ -11,6 +11,7 @@ import re
 from .frame import Period, QueryFrame, Condition, ConditionGroup, condition_leaves
 from .semantic_parser import (extract_industry, extract_metrics, extract_periods,
                               extract_tickers, parse)
+from .result_context import ResultContext, capture_result, resolve_reference
 from .spelling import expand_abbreviations
 from .terms import METRICS, fold
 
@@ -19,6 +20,7 @@ from .terms import METRICS, fold
 class Memory:
     frame: QueryFrame | None = None
     pending: str | None = None
+    result_context: ResultContext | None = None
 
 
 @dataclass
@@ -30,6 +32,7 @@ class Resolution:
     social: bool = False
     pending: str | None = None
     clear: bool = False
+    result_scope: dict | None = None
 
 
 def metric_name(metric):
@@ -115,6 +118,13 @@ def resolve(question, memory, catalog):
             return Resolution(question, message="Đã xóa ngữ cảnh. Bạn muốn tìm hiểu doanh nghiệp hoặc chỉ tiêu nào?",
                               social=True, clear=True)
         return Resolution(remaining, clear=True)
+    reference = resolve_reference(question, memory.result_context, catalog)
+    if reference is not None:
+        if reference.message:
+            return Resolution(question, message=reference.message)
+        return Resolution(reference.question, used=True, inherited=["doanh nghiệp từ kết quả trước"],
+                          result_scope={"tickers": list(reference.tickers), "count": len(reference.tickers),
+                                        "period": reference.period, "source_turn": reference.turn})
     current = parse(question, catalog)
     # "nó" and "nợ" collapse to the same folded token; remove only explicit pronouns.
     metric_text = fold(re.sub(r"\bnó\b", " ", question, flags=re.IGNORECASE))
@@ -263,9 +273,9 @@ def resolve(question, memory, catalog):
     return Resolution(expanded, used=True, inherited=inherited or ["yêu cầu trước"])
 
 
-def remember(memory, resolution, payload, catalog):
+def remember(memory, resolution, payload, catalog, *, turn=0):
     if resolution.clear:
-        memory.frame, memory.pending = None, None
+        memory.frame, memory.pending, memory.result_context = None, None, None
     if resolution.social:
         return
     if resolution.message:
@@ -277,6 +287,10 @@ def remember(memory, resolution, payload, catalog):
         memory.pending = resolution.question if frame.metrics or frame.tickers else None
         return
     memory.pending = None
+    if action == "execute":
+        memory.result_context = capture_result(payload, catalog, turn=turn)
+    elif action not in ("explain",):
+        memory.result_context = ResultContext(reason="not_table", turn=turn)
     if action not in ("execute", "explain") or frame.action not in ("execute", "explain"):
         if not resolution.used:
             memory.frame = None
