@@ -26,6 +26,7 @@ from fastapi.staticfiles import StaticFiles  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
 
 from financial_assistant.assistant.service import FinancialAssistant  # noqa: E402
+from financial_assistant.assistant.conversation import ConversationalAssistant, ConversationStore, ConversationCapacityError  # noqa: E402
 from financial_assistant.execution.runner import encode_value  # noqa: E402
 from financial_assistant.mining.encode import token_meaning  # noqa: E402
 from financial_assistant.nlp.generator import METHODS  # noqa: E402
@@ -111,6 +112,9 @@ async def lifespan(_app):
     config = yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8"))
     STATE["config"] = config
     STATE["assistant"] = FinancialAssistant(ROOT, config)
+    settings = config.get("conversation", {})
+    STATE["conversation"] = ConversationalAssistant(STATE["assistant"], store=ConversationStore(
+        max_sessions=settings.get("max_sessions", 128), ttl_seconds=settings.get("ttl_seconds", 1800)))
     try:
         yield
     finally:
@@ -127,6 +131,7 @@ def fa() -> FinancialAssistant:
 class AskBody(BaseModel):
     question: str = Field(min_length=1, max_length=500)
     method: str | None = None
+    conversation_id: str | None = Field(default=None, min_length=20, max_length=80, pattern=r"^[A-Za-z0-9_-]+$")
 
 
 @app.get("/api/meta")
@@ -152,7 +157,19 @@ def overview():
 @app.post("/api/ask")
 @safe
 def ask(body: AskBody):
-    return SafeJSON(fa().ask(body.question.strip(), body.method))
+    question = body.question.strip()
+    if not question:
+        raise HTTPException(422, "Câu hỏi không được để trống.")
+    try:
+        return SafeJSON(STATE["conversation"].ask(question, body.method, conversation_id=body.conversation_id))
+    except ConversationCapacityError as exc:
+        raise HTTPException(429, str(exc)) from exc
+
+
+@app.delete("/api/conversations/{conversation_id}")
+def reset_conversation(conversation_id: str):
+    STATE["conversation"].store.delete(conversation_id)
+    return Response(status_code=204)
 
 
 @app.get("/api/companies")

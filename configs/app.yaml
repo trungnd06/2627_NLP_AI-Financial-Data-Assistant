@@ -13,3 +13,8 @@ nlp:
 server:
   host: 127.0.0.1
   port: 8000
+
+# Conversation memory is per browser tab and expires after 30 minutes of inactivity.
+conversation:
+  max_sessions: 128
+  ttl_seconds: 1800
