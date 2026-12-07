@@ -203,3 +203,7 @@ Bước 00–02 (môi trường, thu thập, chuẩn hóa) được mô tả chi
 ## Tham khảo
 
 PandasAI (luồng hỏi đáp dữ liệu, làm sạch mã), DIN-SQL / DAIL-SQL (schema linking, chọn ví dụ few-shot), Vanna (truy hồi ví dụ), Spider / BIRD (execution accuracy), Dong & Li 1999 (emerging patterns), Seq2Pat (khai phá chuỗi có ràng buộc).
+
+## Deploy Render Free
+
+Xem [hướng dẫn Render Free](docs/render-free.md) để đưa web lên mạng, cấu hình Gemini và tải gói dữ liệu mà không commit `data/` vào Git.

@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: ai-financial-data-assistant
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install ".[data,ml,app]" && python scripts/render_data.py restore
+    startCommand: uvicorn app.server:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /api/meta
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: RUNTIME_DATA_URL
+        sync: false
+      - key: RUNTIME_DATA_SHA256
+        sync: false
+      - key: GEMINI_API_KEYS
+        sync: false
