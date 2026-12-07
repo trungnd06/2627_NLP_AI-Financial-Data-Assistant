@@ -47,8 +47,8 @@ python -m pip install -e ".[all]"
 Bản zip nộp bài có sẵn toàn bộ `data/`: trang nguồn thô đã lưu, metadata kèm checksum, bảng đã chuẩn hóa, đặc trưng và bộ đệm câu trả lời Gemini (`data/llm_cache/`). Vì vậy mọi bước đều chạy offline và kết quả LLM được phát lại từ bộ đệm.
 
 ```powershell
-python -m pytest -q                       # 393 tests
-python scripts/check_notebooks.py         # chạy lại notebook 00–11 bằng kernel mới (01–02 chặn HTTP)
+python -m pytest -q                       # 435 tests
+python scripts/check_notebooks.py         # chạy lại notebook 00–12 bằng kernel mới (01–02 chặn HTTP)
 python scripts/collect_data.py --config configs/data_market.yaml   # bước 01: kiểm checksum snapshot, không gọi mạng
 python scripts/normalize_data.py --config configs/normalization_market.yaml  # bước 02: tái lập đúng bản v4
 python app/server.py                      # web app: http://127.0.0.1:8000
@@ -82,7 +82,7 @@ python scripts/package_reports.py                                 # gói báo c�
 
 Báo cáo ACL (`reports/paper/main.tex`), slide (`reports/slides/slides.tex`, ≤20 trang) và kịch bản video (`reports/demo/demo_script.md`): xem [reports/paper/README.md](reports/paper/README.md).
 
-Hoặc dùng `make all` (xem [Makefile](Makefile)). Kiểm thử: `python -m pytest -q` (393 tests); chạy lại toàn bộ notebook 00–11 bằng kernel mới (01–02 offline, chặn HTTP): `python scripts/check_notebooks.py`.
+Hoặc dùng `make all` (xem [Makefile](Makefile)). Kiểm thử: `python -m pytest -q` (435 tests); chạy lại toàn bộ notebook 00–12 bằng kernel mới (01–02 offline, chặn HTTP): `python scripts/check_notebooks.py`.
 
 ### Web app
 
@@ -138,7 +138,7 @@ App tách câu hỏi **khái niệm** khỏi câu hỏi **tính số liệu doan
 
 Luồng này dùng `action=explain`, `intent=explain_metric`, trả nội dung văn bản và nguồn từ điển. Khi có Gemini (các phương pháp LLM hoặc hybrid), app gửi prompt giải thích gọn với các định nghĩa liên quan, không kèm toàn bộ schema/bảng mẫu của luồng Pandas. Thiếu khóa hoặc phản hồi không phù hợp thì dùng phần giải thích được biên soạn trong `nlp/knowledge.py`. Luồng kiến thức không chạy code do mô hình sinh. Công thức phản ánh quy ước thực tế của dự án, như ROA/ROE dùng số dư cuối kỳ và ROA/ROE quý chưa quy đổi thành năm.
 
-Câu hỏi “ROE của HPG năm 2024 là bao nhiêu?” vẫn truy vấn số liệu và được kiểm tra trong sandbox. Hệ thống chưa lưu ngữ cảnh hội thoại để hiểu các câu như “còn nó thì sao?”; hãy nêu tên chỉ số trong câu hỏi tiếp theo. Các kết quả benchmark đóng băng trước đây chỉ đánh giá luồng phân tích số liệu. Luồng kiến thức có 46 trường hợp kiểm thử riêng: `python -m pytest tests/nlp/test_knowledge.py -q`.
+Câu hỏi “ROE của HPG năm 2024 là bao nhiêu?” vẫn truy vấn số liệu và được kiểm tra trong sandbox. Web đã có hội thoại theo phiên: “còn lợi nhuận?”, “so với năm trước tăng bao nhiêu?”, “so sánh thêm HSG”. Với đại từ mơ hồ sau khi so sánh nhiều công ty, trợ lý hỏi lại. Xem [hội thoại có ngữ cảnh](docs/conversation.md) và [notebook 12](notebooks/12_conversation.ipynb). Các kết quả benchmark đóng băng trước đây chỉ đánh giá luồng phân tích số liệu. Luồng kiến thức có 46 trường hợp kiểm thử riêng: `python -m pytest tests/nlp/test_knowledge.py -q`.
 
 ### Bật các phương pháp LLM với Gemini
 

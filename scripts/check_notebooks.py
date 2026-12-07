@@ -1,6 +1,6 @@
 """Execute the notebooks in a fresh kernel (current interpreter) and save executed copies.
 
-  python scripts/check_notebooks.py            # all, 00-11
+  python scripts/check_notebooks.py            # all, 00-12
   python scripts/check_notebooks.py 05 09      # a subset
 
 Source notebooks stay clean; executed copies go to evaluation/results/notebook_checks/. Steps 01-02 run
@@ -21,7 +21,7 @@ from financial_assistant.utils.paths import get_project_root
 
 ORDER = ["00_setup", "01_collect_data", "02_clean_standardize", "03_features", "04_nlp_benchmark",
          "05_text_to_pandas", "06_risk_dataset", "07_pattern_mining", "08_model_selection",
-         "09_final_evaluation", "10_assistant_demo", "11_report_export"]
+         "09_final_evaluation", "10_assistant_demo", "11_report_export", "12_conversation"]
 OFFLINE = {"01_collect_data", "02_clean_standardize"}
 NETWORK_GUARD = ("from unittest.mock import patch\n"
                  "network_guard = patch('requests.sessions.Session.request', "
