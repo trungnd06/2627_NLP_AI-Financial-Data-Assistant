@@ -212,4 +212,4 @@ Xem [hướng dẫn Render Free](docs/render-free.md) để đưa web lên mạn
 
 Bản demo: **https://ai-financial-assistant-us.onrender.com/** (Render Free, Oregon).
 
-Xem [ghi nhận bản US vào GitHub Deployments](docs/github-deployments.md).
+Xem [GitHub Deployments tự động từ Render](docs/github-deployments.md).
