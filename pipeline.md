@@ -1,6 +1,6 @@
 # Pipeline phát triển theo module và notebook
 
-> Cập nhật ngày 07/12/2026. **Đã triển khai 13 notebook `00–12`** và web app. Dữ liệu mở rộng lên **519 doanh nghiệp** (6 pilot + 100 ứng viên rủi ro + 107 đối chứng cùng ngành + 306 tổng thể thị trường), 9.489 doanh nghiệp–quý 2021Q1–2025Q4, 17 ngành ICB cấp 2 (VNDirect). Ngày công bố thật chưa có nên phần rủi ro là backtest hồi cứu với proxy hạn công bố (+45 ngày, `point_in_time_eligible=False`).
+> Cập nhật ngày 07/12/2026. **Đã triển khai 14 notebook `00–13`** và web app. Dữ liệu mở rộng lên **519 doanh nghiệp** (6 pilot + 100 ứng viên rủi ro + 107 đối chứng cùng ngành + 306 tổng thể thị trường), 9.489 doanh nghiệp–quý 2021Q1–2025Q4, 17 ngành ICB cấp 2 (VNDirect). Ngày công bố thật chưa có nên phần rủi ro là backtest hồi cứu với proxy hạn công bố (+45 ngày, `point_in_time_eligible=False`).
 >
 > Kết quả đã khóa (dữ liệu `cafef_clean_519_2021_2025_v4` + BCTC năm `cafef_annual_clean_519_2021_2025_v1`, đặc trưng `features_519_v2`): bước 02 coi khối số liệu toàn 0 của nguồn và tổng lưu chuyển tiền = 0 cạnh các dòng khác 0 là **thiếu** (7.607 quan sát; trước đây làm sai CFO quý). Bảng năm `dfy` lấy BCTC năm đã kiểm toán (cùng cơ sở hợp nhất/riêng lẻ), thiếu mới cộng đủ 4 quý, kèm cột chênh lệch LNST sau kiểm toán; năm 2024 có 504 doanh nghiệp (trước 234). Text-to-Pandas `rule_based` đạt 100% trên test của benchmark khuôn mẫu `nlp_bench_v2` (180 câu, 60 họ mẫu); bộ 38 câu viết tay `nlp_stress_v2`, khóa trước khi sửa parser, đạt **71,1%** (ước lượng held-out); sau khi sửa các lỗi tổng quát, `nlp_stress_v1` và `nlp_stress_v2` đều 100% (không còn held-out). Các phương pháp `llm_*` chạy bằng Gemini 3.5 Flash-Lite (784 lượt gọi, có lưu đệm): trên test `llm_schema` 65,0%, `llm_dict` 65,0%, `llm_full` 96,7%, `hybrid` 100%; trên v2 (LLM chưa từng thấy) `llm_full` 89,5%, `hybrid` 97,4%; thiếu từ điển/ví dụ thì LLM chủ yếu lấy sai tập dòng, còn lỗi của `llm_full` gần như toàn là từ chối sai. Bộ chat viết tay `nlp_stress_v3` (29 câu, khóa trước khi chạy): luật 96,6%, `llm_full` 89,7%. Kiểm tra độ bền (`run_robustness.py`): trước khi thêm sửa chính tả/viết tắt, một lỗi gõ làm luật còn 66,7% và kiểu chat + lỗi gõ còn 53,3%; sau khi sửa, trên bản rút nhiễu mới, 100% và 99,2%. Phân tích ghép cặp (`analyze_nlp.py`: McNemar chính xác + Holm, Wilson, phân loại lỗi, chi phí) và bộ kiểm thử tấn công sandbox (đã vá lỗ hổng ghi file qua tên hàm dạng chuỗi của pandas) được thêm vào. Ablation từ điển (`run_lexicon_ablation.py`): bỏ đồng nghĩa/viết tắt làm giảm 28–40 điểm (McNemar p<0,01). Cảnh báo sớm `risk_519_v2` (test 297 mẫu, 156 doanh nghiệp, tỷ lệ nền 6,7%; mẫu nhỏ vì CFO quý thiếu ở 31% doanh nghiệp–quý): B1 PR-AUC 0,228 [0,094; 0,381] so với persistence 0,111, B1 − P0 = +0,117 [+0,018; +0,227]; mô hình chọn trên validation là B2 (0,373) nhưng trên test các khối mẫu tuần tự không cải thiện so với B1. Giao diện là **FastAPI + SPA tĩnh** (`app/`) thay cho Streamlit trong thiết kế ban đầu; cùng gọi `assistant.service`. Khai phá mẫu dùng bộ khai phá mẫu liên tiếp tự viết (`mining/miner.py`), Seq2Pat là tùy chọn. Các mô tả bên dưới giữ thiết kế gốc; chỗ nào khác bản cài đặt được ghi chú trong README.
 
@@ -619,7 +619,7 @@ Notebook này chỉ tổng hợp tệp kết quả, không gọi lại LLM, mô 
 
 ```text
 .
-├── notebooks/                 # 00–12, mỗi notebook một bước; chạy lại: python scripts/check_notebooks.py
+├── notebooks/                 # 00–13, mỗi notebook một bước; chạy lại: python scripts/check_notebooks.py
 ├── src/financial_assistant/   # package dùng chung (notebook, script, web app cùng import)
 │   ├── utils/                 # đường dẫn, cấu hình, chẩn đoán môi trường, seed
 │   ├── data/                  # thu thập (collect, adapters/cafef), ICB (reference), chuẩn hóa, BCTC năm, đặc trưng
@@ -750,3 +750,8 @@ Các mục trên là yêu cầu kiểm chứng khi triển khai, chưa phải c�
 ## 12 — Hội thoại có ngữ cảnh
 
 Notebook `12_conversation.ipynb` gọi module `nlp/conversation.py` và `assistant/conversation.py` dùng chung với web: bổ sung mã/chỉ tiêu/kỳ cho câu nối tiếp, xử lý kỳ trước, thêm doanh nghiệp, hỏi lại khi đại từ mơ hồ và xóa phiên. Dùng dữ liệu hiện có, chạy demo bằng luật, không gọi Gemini hoặc train lại. Mỗi cell có markdown mô tả mục tiêu. Kiểm thử số liệu và cách ly phiên nằm ở `tests/nlp/test_conversation.py`; kiểm thử giao diện ở `tests/app/test_conversation_ui.cjs`. Xem [thiết kế và giới hạn](docs/conversation.md).
+
+
+## 13 — Hỏi tiếp trên bảng kết quả
+
+Notebook `13_result_context.ipynb` gọi module `nlp/result_context.py` dùng chung với web để kiểm tra tham chiếu `trong số đó`, `những công ty trên`, chọn công ty theo thứ tự, giữ đúng kỳ và phạm vi. Mỗi phiên chỉ giữ tối đa 100 mã và metadata kỳ/thứ tự/chỉ tiêu, không sao chép bảng số liệu; bảng rỗng, bị cắt hoặc quá lớn được hỏi lại. Có markdown trước từng cell; chạy offline với dữ liệu hiện có. Xem [thiết kế và giới hạn](docs/result-context.md).

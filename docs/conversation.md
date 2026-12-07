@@ -68,7 +68,7 @@ Phiên đang xử lý không bị đẩy khỏi bộ nhớ; nếu mọi phiên �
 Giữ một Uvicorn worker như cấu hình Render hiện tại vì bộ nhớ phiên nằm trong tiến trình server.
 Câu bổ sung dài hơn 2.000 ký tự được yêu cầu viết lại, tránh ngữ cảnh tăng không giới hạn.
 
-Phiên bản đầu hỗ trợ sửa phạm vi và tính toán kế tiếp, chưa tự suy ra tập mã từ câu `những công ty đó` hoặc nhớ một câu bất kỳ ở xa trong lịch sử.
+Trợ lý đã hỗ trợ tham chiếu `những công ty đó`, `trong số đó` và chọn công ty theo thứ tự từ bảng gần nhất, tối đa 100 mã; xem [hỏi tiếp trên kết quả](result-context.md). Chưa nhớ một câu bất kỳ ở xa trong lịch sử.
 Đổi chỉ tiêu xếp hạng trong một truy vấn có nhiều điều kiện có thể cần hỏi lại để tránh thay nhầm điều kiện.
 Các số liệu benchmark và báo cáo nghiên cứu cũ không được sửa để coi đó là kết quả đánh giá hội thoại.
 
