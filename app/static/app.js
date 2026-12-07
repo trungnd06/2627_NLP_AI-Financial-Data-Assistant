@@ -5,7 +5,7 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const state = { meta: null, cache: {}, labels: {}, units: {}, chatBusy: false };
+  const state = { meta: null, cache: {}, labels: {}, units: {}, chatBusy: false, conversationId: null, chatWelcome: "" };
 
   // ------------------------------------------------------------------ api
   async function api(path, opts = {}) {
@@ -15,7 +15,7 @@
       try { detail = (await res.json()).detail || detail; } catch (_) { /* ignore */ }
       throw new Error(detail);
     }
-    return res.json();
+    return res.status === 204 ? null : res.json();
   }
   async function cached(key, path) {
     if (!state.cache[key]) state.cache[key] = api(path).catch((e) => { delete state.cache[key]; throw e; });
@@ -264,6 +264,18 @@
     ta.addEventListener("input", () => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 140) + "px"; });
     ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(ta.value); } });
     $("#chat-send").addEventListener("click", () => ask(ta.value));
+    state.chatWelcome = $("#chat-scroll").innerHTML;
+    $("#chat-reset").addEventListener("click", resetChat);
+  }
+
+  function resetChat() {
+    if (state.chatBusy) return;
+    const previous = state.conversationId;
+    state.conversationId = null;
+    $("#chat-scroll").innerHTML = state.chatWelcome;
+    $("#chat-text").value = "";
+    $("#chat-text").focus();
+    if (previous) api(`/api/conversations/${encodeURIComponent(previous)}`, { method: "DELETE" }).catch(() => {});
   }
 
   async function ask(question) {
@@ -272,6 +284,7 @@
     if (!rendered.assistant) { rendered.assistant = true; renderAssistant(); }
     state.chatBusy = true;
     $("#chat-send").disabled = true;
+    $("#chat-reset").disabled = true;
     const scroll = $("#chat-scroll");
     $("#welcome")?.remove();
     scroll.insertAdjacentHTML("beforeend", `<div class="msg user"><div class="bubble">${esc(question)}</div></div>`);
@@ -282,13 +295,15 @@
     scroll.scrollTop = scroll.scrollHeight;
     $("#chat-text").value = ""; $("#chat-text").style.height = "auto";
     try {
-      const res = await api("/api/ask", { method: "POST", body: JSON.stringify({ question, method: $("#chat-method").value }) });
+      const res = await api("/api/ask", { method: "POST", body: JSON.stringify({ question, method: $("#chat-method").value, conversation_id: state.conversationId }) });
+      state.conversationId = res.conversation?.id || null;
       renderAnswer($(".answer", holder), res);
     } catch (e) {
       $(".answer", holder).innerHTML = `<div class="message err">Lỗi máy chủ: ${esc(e.message)}</div>`;
     } finally {
       state.chatBusy = false;
       $("#chat-send").disabled = false;
+      $("#chat-reset").disabled = false;
       const pane = $("#chat-scroll");          // scroll the chat pane only, never the page around it
       pane.scrollTo({ top: holder.offsetTop - pane.offsetTop - 12, behavior: "smooth" });
     }
@@ -309,6 +324,8 @@
       f.industry ? `<span class="chip">Ngành: ${esc(f.industry[1])}</span>` : "",
     ].join("");
     let html = `<div class="understood">${chips}</div>`;
+    if (r.conversation?.used_context) html += `<div class="message">Đã hiểu theo hội thoại: ${esc(r.conversation.resolved_question)}</div>`;
+    if (r.conversation?.reset) html += `<div class="message">Phiên trước đã kết thúc. Câu hỏi này bắt đầu một phiên mới.</div>`;
     if (r.understood) html += `<div class="small muted" style="margin-bottom:6px">Hiểu là: ${esc(r.understood)}</div>`;
     if (r.explanation) html += `<div class="explanation">${esc(r.explanation)}</div>`;
     if (r.message) html += `<div class="message ${r.action === "error" ? "err" : ""}">${esc(r.message)}</div>`;
@@ -334,7 +351,7 @@
     if ((r.assumptions || []).length) html += `<div class="assumptions"><b>Giả định đã áp dụng</b><ul>${r.assumptions.map((a) => `<li>${esc(a)}</li>`).join("")}</ul></div>`;
     html += `<div class="meta">
       <span class="chip">${esc(methodLabel(r.method))}</span>
-      ${r.source ? `<span class="chip">Nguồn trả lời: ${esc(({ rule: "luật", rules: "luật", knowledge: "từ điển chỉ số", llm: "Gemini" })[r.source] || r.source)}</span>` : ""}
+      ${r.source ? `<span class="chip">Nguồn trả lời: ${esc(({ rule: "luật", rules: "luật", knowledge: "từ điển chỉ số", llm: "Gemini", conversation: "hội thoại" })[r.source] || r.source)}</span>` : ""}
       ${r.attempts > 1 ? `<span class="chip">${r.attempts} lần thử</span>` : ""}
       ${r.llm_tokens ? `<span class="chip">${nfmt(r.llm_tokens, 0)} token</span>` : ""}
       <span class="chip">${nfmt(r.latency_ms, 0)} ms</span></div>`;

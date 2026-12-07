@@ -24,3 +24,6 @@ jobs:
         run: python -m pip check
       - name: Unit tests (synthetic data only, no network, no credentials)
         run: python -m pytest -q
+
+      - name: Conversation UI checks (offline)
+        run: node tests/app/test_conversation_ui.cjs
