@@ -1,0 +1,96 @@
+\section{Mẫu tuần tự và cảnh báo sớm}
+% 13
+\begin{frame}{Bài toán dự báo: khởi phát suy giảm ở quý tới}
+\[
+  X_{\le t}\longrightarrow\hat p(y_{t+1}=1),\qquad
+  y_{t+1}=\mathbb{1}\big[\mathrm{LNST}^{\mathrm{TTM}}_{t+1}<0\ \lor\ \mathrm{VCSH}_{t+1}\le 0\big]
+\]
+\small
+\begin{itemize}
+  \item Chỉ xét DN \key{chưa suy giảm} tại $t$ (LNST 4 quý $\ge0$, VCSH $>0$): không còn là bài toán ``lỗ thì lỗ tiếp''; DN đã suy giảm được hiển thị riêng.
+  \item Thiếu dữ liệu không loại cửa sổ: cần quý $t$ và $\ge3/4$ quý lịch sử; ô thiếu được đánh dấu \texttt{x} và biến chỉ báo thiếu.
+  \item Ngày khả dụng: cuối quý + 45 ngày (\key{mốc ước tính}); tách theo thời gian, có embargo; horizon 1 quý.
+\end{itemize}
+\vspace{0.05cm}
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule Tập & Cửa sổ & Doanh nghiệp & Ca khởi phát\\\midrule
+Train & 2.876 & 480 & 108 (3,8\%)\\
+Validation & 812 & 431 & 36 (4,4\%)\\
+Test & 1.216 & 455 & 33 (2,7\%)\\\bottomrule
+\end{tabular}
+
+\end{frame}
+% 14
+\begin{frame}{Industry-aware emerging patterns được xây như thế nào?}
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}
+\small
+\textbf{Mỗi quý $\rightarrow$ 6 tín hiệu (1 / 0 / \texttt{x} thiếu):}
+\begin{itemize}
+  \item \texttt{L} lỗ, \texttt{C} CFO âm, \texttt{N} nợ/tài sản $>Q_{0.75}$.
+  \item \texttt{B} biên LN $<Q_{0.25}$, \texttt{D} doanh thu YoY $<Q_{0.25}$, \texttt{A} dồn tích $>Q_{0.75}$.
+\end{itemize}
+Ngưỡng học trên train theo ngành ICB2 $\rightarrow$ lĩnh vực ICB1 $\rightarrow$ toàn thị trường (cần $\ge12$ DN). Ví dụ nợ cao: BĐS 66,8\%, y tế 39,1\%.
+\begin{block}{Mẫu mạnh nhất trên train}
+\small
+\texttt{B}$\,\rightarrow\,$\texttt{L}: biên thấp rồi lỗ, 63,9\% ca khởi phát so với 13,9\% ca bình thường, GR 4,55, 65 DN.
+\end{block}
+\column{0.47\textwidth}
+\small
+\textbf{Mẫu 2--3 phần tử trên chuỗi 8 quý:}
+\[
+ \operatorname{GR}(p)=\frac{(c_1+1)/(n_1+2)}{(c_0+1)/(n_0+2)}
+\]
+\begin{itemize}
+  \item Mỗi phần tử gồm 1--2 tín hiệu cùng quý; hai phần tử cách nhau $\le2$ quý.
+  \item Giữ mẫu GR $\ge1{,}5$, kiểm định Fisher $p\le0{,}05$; xếp theo $p$, bỏ mẫu trùng (Jaccard $\ge0{,}8$).
+  \item Số mẫu 10/20/40 chọn trên validation; B4 khai phá riêng ngành có $\ge15$ ca dương, còn lại lùi về lĩnh vực.
+\end{itemize}
+\end{columns}
+
+\end{frame}
+% 15
+\begin{frame}{Cảnh báo sớm: lịch sử 4 quý vượt xa quy tắc quý cuối}
+\begin{columns}[T,onlytextwidth]
+\column{0.61\textwidth}
+\includegraphics[width=\linewidth]{resources/risk_results.pdf}
+\column{0.36\textwidth}
+\small
+\begin{itemize}
+  \item Test: 1.216 cửa sổ, 33 ca dương (2,7\%).
+  \item B1: PR-AUC \key{0,263}, gấp $\sim$10 lần tỷ lệ nền.
+  \item B1 $-$ P0: $+0{,}194$; KTC 95\% $[0{,}092;0{,}337]$.
+  \item App dùng \key{B2}, chọn trên validation (0,408); test 0,279.
+  \item Độ phủ 2026Q1: \key{436} DN được chấm + 18 DN đang suy giảm.
+\end{itemize}
+\end{columns}
+
+\end{frame}
+% 16
+\begin{frame}{Báo cáo trung thực: thiết kế lại v3, mẫu vẫn chưa chứng minh thêm lợi ích}
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+\begin{block}{Vì sao làm lại (giao thức v2)}
+\small
+\begin{itemize}
+  \item Bỏ cửa sổ thiếu CFO: chỉ 122 DN được chấm.
+  \item Mẫu 3 bit lặp lại $H$: $H$ đoán được mẫu với AUC 0,90; C1/B4 giữ 0 mẫu.
+  \item Nhãn lỗ \& CFO âm quý tới: gần persistence.
+\end{itemize}
+\end{block}
+\column{0.48\textwidth}
+\begin{block}{Kết quả v3 trên test}
+\small
+\begin{itemize}
+  \item B2 $-$ B1: $+0{,}016$; KTC $[-0{,}020;0{,}053]$, \key{chưa có ý nghĩa}.
+  \item C1/B4 không vượt $H$ về PR-AUC; B4 precision 0,41 so với 0,22 (thứ cấp).
+  \item Mẫu bớt trùng $H$: AUC 0,90 $\rightarrow$ 0,76 (B2), 0,69 (B4).
+\end{itemize}
+\end{block}
+\end{columns}
+\vfill
+\small
+\key{Lưu ý:} v3 được thiết kế sau khi đã thấy test v2, nên là giao thức mới trên cùng các kỳ; trong v3 mọi lựa chọn chốt trên validation, test chạy một lần. Giá trị hiện tại của mẫu: \key{giải thích cảnh báo}.
+
+\end{frame}

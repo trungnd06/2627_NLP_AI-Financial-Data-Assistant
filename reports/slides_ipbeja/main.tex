@@ -1,0 +1,65 @@
+% !TeX program = XeLaTeX
+% !TeX encoding = UTF-8
+% !TeX root = main.tex
+% Adapted from the IPBeja Rochester starter supplied by the user.
+\documentclass[xcolor=svgnames,t,aspectratio=169,11pt]{beamer}
+\usepackage[main=vietnamese,english]{babel}
+\usepackage{fontspec}
+\setmainfont[Path=fonts/,Extension=.otf,UprightFont=texgyrepagella-regular,BoldFont=texgyrepagella-bold,ItalicFont=texgyrepagella-italic,BoldItalicFont=texgyrepagella-bolditalic]{texgyrepagella-regular}
+\setsansfont[Path=fonts/,Extension=.otf,UprightFont=texgyrepagella-regular,BoldFont=texgyrepagella-bold,ItalicFont=texgyrepagella-italic,BoldItalicFont=texgyrepagella-bolditalic]{texgyrepagella-regular}
+\setmonofont[Path=fonts/]{lmmono10-regular.otf}
+\usepackage{graphicx,booktabs,amsmath,csquotes,tikz,multicol}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{ipbgreen}{RGB}{166,204,59}
+\definecolor{ipbbrown}{RGB}{153,80,42}
+\definecolor{estigred}{RGB}{150,0,24}
+\definecolor{ink}{RGB}{44,46,49}
+\usetheme{Rochester}
+\useoutertheme{infolines}
+\usecolortheme[named=estigred]{structure}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{frametitle}{fg=white,bg=estigred}
+\setbeamertemplate{frametitle}[default][left]
+\setbeamercolor{block title}{fg=white,bg=estigred}
+\setbeamercolor{block body}{bg=estigred!5}
+\setbeamerfont{frametitle}{size=\large}
+\setbeamerfont{block title}{size=\normalsize}
+\setbeamersize{text margin left=0.65cm,text margin right=0.65cm}
+\setlength{\parskip}{3pt}
+\newcommand{\key}[1]{{\color{estigred}\bfseries #1}}
+\newcommand{\stat}[2]{\begin{minipage}[t]{0.23\textwidth}\centering{\LARGE\color{estigred}\bfseries #1}\\[3pt]{\small #2}\end{minipage}}
+\input{metadata}
+\begin{document}
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+\begin{frame}{Nội dung báo cáo}
+  \tableofcontents[hideallsubsections]
+  \vfill
+  \begin{block}{Thông điệp chính}
+    Truy vấn tài chính có thể kiểm chứng; mẫu tuần tự được đánh giá bằng thực nghiệm, không mặc định là tốt hơn.
+  \end{block}
+\end{frame}
+\input{slides/01_overview}
+\input{slides/02_nlp}
+\input{slides/03_risk}
+\input{slides/04_product}
+\begin{frame}{Tài liệu tham khảo}
+  \small
+  \begin{itemize}
+    \setlength{\itemsep}{0.22cm}
+    \item \textbf{DIN-SQL} — Pourreza \& Rafiei (2023).\\
+      \href{https://arxiv.org/abs/2304.11015}{arxiv.org/abs/2304.11015}
+    \item \textbf{Emerging Patterns} — Dong \& Li (1999).\\
+      \href{https://doi.org/10.1145/312129.312191}{doi.org/10.1145/312129.312191}
+    \item \textbf{Precision--Recall cho dữ liệu mất cân bằng} — Saito \& Rehmsmeier (2015).\\
+      \href{https://doi.org/10.1371/journal.pone.0118432}{doi.org/10.1371/journal.pone.0118432}
+    \item \textbf{Mã nguồn và kết quả thí nghiệm của dự án}.\\
+      \href{https://github.com/trungnd06/2627_NLP_AI-Financial-Data-Assistant}{GitHub: 2627\_NLP\_AI-Financial-Data-Assistant}
+    \item \textbf{Web demo}.\\
+      \href{https://ai-financial-assistant-us.onrender.com/}{ai-financial-assistant-us.onrender.com}
+  \end{itemize}
+\end{frame}
+\end{document}

@@ -23,7 +23,20 @@ ROLE_EN = {"pilot": "Pilot", "risk_candidate": "Risk candidates", "matched_contr
            "market_control": "Market population"}
 METHOD_EN = {"P0": "P0 persistence", "B0": "B0 LR, last quarter", "B1": "B1 LR, 4-quarter history (H)",
              "B2": "B2 H + frequent patterns", "B3": "B3 H + pooled emerging", "C1": "C1 H + industry thresholds",
-             "B4": "B4 H + industry-mined emerging"}
+             "B4": "B4 H + industry-mined emerging", "B1X": "B1X LR, extended history (8q + raw signals)"}
+# Risk v3 (distress-onset label, itemset patterns): P0 is the last-quarter loss rule, B4 mines with back-off.
+METHOD_EN_V3 = {**METHOD_EN, "P0": "P0 last-quarter loss rule", "B4": "B4 H + industry-mined emerging (back-off)"}
+SIGNAL_EN = {"net_income": "loss", "cfo": r"neg.\ CFO", "debt_to_assets": "high debt", "net_margin": "low margin",
+             "revenue_yoy": "revenue drop", "accruals_to_assets": "high accruals"}
+
+
+def _pattern_tex(pattern, signals) -> str:
+    """Itemset elements such as ``1..1..`` in words (``loss+low margin``); legacy 3-bit tokens unchanged."""
+    if signals and all(set(e) <= {"1", "."} and len(e) == len(signals) for e in pattern):
+        words = ["+".join(SIGNAL_EN.get(s["column"], s["id"]) for c, s in zip(e, signals) if c == "1") for e in pattern]
+    else:
+        words = [rf"\texttt{{{e}}}" for e in pattern]
+    return r" $\rightarrow$ ".join(words)
 
 
 def _style(ax, grid_axis="y"):
@@ -157,6 +170,9 @@ def export_report(root, app_config_path="configs/app.yaml") -> dict:
     app = yaml.safe_load(project_path(root, app_config_path).read_text(encoding="utf-8"))
     risk_cfg = yaml.safe_load(project_path(root, app["risk_config"]).read_text(encoding="utf-8"))
     rv, bv = risk_cfg["risk_version"], app["benchmark_version"]
+    itemset = (risk_cfg.get("encoder") or {}).get("type") == "itemset"
+    method_en = METHOD_EN_V3 if itemset else METHOD_EN
+    signals = (risk_cfg.get("encoder") or {}).get("signals")
     figs, tabs = project_path(root, "reports/figures"), project_path(root, "reports/paper/tables")
     tabs.mkdir(parents=True, exist_ok=True)
     data = load_analytics(root, app["feature_version"])
@@ -316,7 +332,7 @@ def export_report(root, app_config_path="configs/app.yaml") -> dict:
         lines = [r"\begin{tabular}{lrrrrr}", r"\toprule",
                  r"Method & Val PR-AUC & Test PR-AUC [95\% CI] & ROC-AUC & F1 & Recall \\", r"\midrule"]
         for r in metrics.itertuples():
-            lines.append(f"{_tex_escape(METHOD_EN.get(r.method_id, r.method_id))} & {val.get(r.method_id, float('nan')):.3f} & "
+            lines.append(f"{_tex_escape(method_en.get(r.method_id, r.method_id))} & {val.get(r.method_id, float('nan')):.3f} & "
                          f"{r.pr_auc:.3f} [{r.pr_auc_lo:.3f}, {r.pr_auc_hi:.3f}] & {r.roc_auc:.3f} & {r.f1:.3f} & "
                          f"{r.recall:.3f} \\\\")
         lines += [r"\bottomrule", r"\end{tabular}"]
@@ -330,7 +346,7 @@ def export_report(root, app_config_path="configs/app.yaml") -> dict:
         (tabs / "ablation.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
         # Forest plots
         for name, labels, est, lo, hi, ref in (
-            ("fig_risk_prauc", [METHOD_EN.get(m, m) for m in metrics.method_id], metrics.pr_auc, metrics.pr_auc_lo,
+            ("fig_risk_prauc", [method_en.get(m, m) for m in metrics.method_id], metrics.pr_auc, metrics.pr_auc_lo,
              metrics.pr_auc_hi, float(metrics.base_rate.iloc[0])),
             ("fig_ablation", [c.replace("−", "-") for c in ablation.comparison], ablation.delta_pr_auc,
              ablation.ci_low, ablation.ci_high, 0.0)):
@@ -372,12 +388,66 @@ def export_report(root, app_config_path="configs/app.yaml") -> dict:
         lines = [r"\begin{tabular}{lrrrr}", r"\toprule", r"Pattern & Supp.\ risk & Supp.\ normal & GR & Firms \\",
                  r"\midrule"]
         for p in pat["emerging"][:8]:
-            gr = "$\\infty$" if p["growth_rate"] is None else f"{p['growth_rate']:.2f}"
-            lines.append(f"{' $\\rightarrow$ '.join(p['pattern'])} & {p['support_risk'] * 100:.1f}\\% & "
+            g = p.get("smoothed_gr", p["growth_rate"])
+            gr = "$\\infty$" if g is None else f"{g:.2f}"
+            lines.append(f"{_pattern_tex(p['pattern'], signals if itemset else None)} & {p['support_risk'] * 100:.1f}\\% & "
                          f"{p['support_normal'] * 100:.1f}\\% & {gr} & {p['companies_risk']} \\\\")
         lines += [r"\bottomrule", r"\end{tabular}"]
         (tabs / "patterns.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    if itemset:
+        _export_risk_versions(root, rv, tabs, summary)
     out = project_path(root, "reports/paper/results_summary.json")
     out.write_text(json.dumps(summary, ensure_ascii=False, indent=2, default=str) + "\n", encoding="utf-8")
     return {"figures": sorted(p.name for p in figs.glob("*.png")), "tables": sorted(p.name for p in tabs.glob("*.tex")),
             "summary": summary}
+
+
+def _risk_version_row(root, config_path) -> dict | None:
+    cfg = yaml.safe_load(project_path(root, config_path).read_text(encoding="utf-8"))
+    rv = cfg["risk_version"]
+    split = _read_json(project_path(root, f"artifacts/manifests/{rv}/split.json"))
+    selected = _read_json(project_path(root, f"artifacts/manifests/{rv}/selected_model.json"))
+    metrics_path = project_path(root, f"evaluation/results/{rv}/final/risk_metrics.csv")
+    if not (split and selected and metrics_path.is_file()):
+        return None
+    m = pd.read_csv(metrics_path).set_index("method_id")
+    test = next(r for r in split["summary"] if r["split"] == "test")
+    scores_path = project_path(root, f"data/features/{cfg['feature_version']}/risk/{rv}/scores.parquet")
+    scored = distressed = None
+    if scores_path.is_file():
+        sc = pd.read_parquet(scores_path)
+        scored = int(sc.loc[sc.split.eq("inference")].ticker.nunique())
+        distressed = int(sc.loc[sc.split.eq("distressed")].ticker.nunique())
+    red = _read_json(project_path(root, f"evaluation/results/{rv}/pattern_redundancy_summary.json")) or {}
+    red = {r["method_id"]: r["median"] for r in red.get("summary", [])}
+    sel = selected["method_id"]
+    return {"version": rv, "test_windows": int(test["samples"]), "test_firms": int(test["companies"]),
+            "test_positives": int(test["positives"]), "base_rate": float(test["positive_rate"]),
+            "scored_latest": scored, "distressed_latest": distressed, "selected": sel,
+            "selected_pr_auc": float(m.loc[sel, "pr_auc"]), "b1_pr_auc": float(m.loc["B1", "pr_auc"]),
+            "p0_pr_auc": float(m.loc["P0", "pr_auc"]), "redundancy_b2": red.get("B2"),
+            "redundancy_min": min(red.values()) if red else None}
+
+
+def _export_risk_versions(root, rv, tabs, summary):
+    """Table comparing the earlier protocol (v2) with the served one (v3): coverage, label, redundancy."""
+    rows = [r for r in (_risk_version_row(root, "configs/risk.yaml"), _risk_version_row(root, "configs/risk_v3.yaml")) if r]
+    if len(rows) < 2:
+        return
+    v2, v3 = rows
+    f = lambda v, d=3: "--" if v is None else f"{v:.{d}f}"
+    n = lambda v: "--" if v is None else f"{v:,}"
+    lines = [r"\begin{tabular}{lrr}", r"\toprule", r" & v2 & v3 \\", r"\midrule",
+             r"Label & net loss \& CFO$<$0 & TTM-loss onset \\",
+             r"Missing signals & window dropped & kept (\texttt{x}, indicators) \\",
+             r"State / sequence & 3 bits, 4 qtrs & 6 signals, 8 qtrs \\",
+             f"Test windows / firms & {n(v2['test_windows'])} / {v2['test_firms']} & {n(v3['test_windows'])} / {v3['test_firms']} \\\\",
+             f"Test positives (base rate) & {v2['test_positives']} ({v2['base_rate'] * 100:.1f}\\%) & "
+             f"{v3['test_positives']} ({v3['base_rate'] * 100:.1f}\\%) \\\\",
+             f"Firms covered at 2026Q1 & {n(v2['scored_latest'])} & {n(v3['scored_latest'])} + {n(v3['distressed_latest'])} distressed \\\\",
+             f"Test PR-AUC P0 / B1 & {f(v2['p0_pr_auc'])} / {f(v2['b1_pr_auc'])} & {f(v3['p0_pr_auc'])} / {f(v3['b1_pr_auc'])} \\\\",
+             f"Selected method (test PR-AUC) & {v2['selected']} ({f(v2['selected_pr_auc'])}) & {v3['selected']} ({f(v3['selected_pr_auc'])}) \\\\",
+             f"Median AUC of H predicting B2 patterns & {f(v2['redundancy_b2'])} & {f(v3['redundancy_b2'])} \\\\",
+             r"\bottomrule", r"\end{tabular}"]
+    (tabs / "risk_versions.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    summary.setdefault("risk", {})["versions"] = rows

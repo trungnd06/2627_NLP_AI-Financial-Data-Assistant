@@ -1,0 +1,15 @@
+\begin{tabular}{lrr}
+\toprule
+ & v2 & v3 \\
+\midrule
+Label & net loss \& CFO$<$0 & TTM-loss onset \\
+Missing signals & window dropped & kept (\texttt{x}, indicators) \\
+State / sequence & 3 bits, 4 qtrs & 6 signals, 8 qtrs \\
+Test windows / firms & 297 / 156 & 1,216 / 455 \\
+Test positives (base rate) & 20 (6.7\%) & 33 (2.7\%) \\
+Firms covered at 2026Q1 & 122 & 436 + 18 distressed \\
+Test PR-AUC P0 / B1 & 0.111 / 0.228 & 0.069 / 0.263 \\
+Selected method (test PR-AUC) & B2 (0.177) & B2 (0.279) \\
+Median AUC of H predicting B2 patterns & 0.898 & 0.758 \\
+\bottomrule
+\end{tabular}

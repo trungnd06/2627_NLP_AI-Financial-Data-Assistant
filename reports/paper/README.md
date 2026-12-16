@@ -15,7 +15,7 @@ python scripts/package_reports.py            # -> reports/build/report_overleaf.
 3. *Menu* → **Compiler: XeLaTeX** (cần cho các ví dụ tiếng Việt), *Main document*: `main.tex` → *Recompile*.
 4. Điền tên thành viên vào `\author{...}` (bài dùng `\usepackage[final]{acl}` nên hiện tên tác giả, không có số dòng). Kiểm tra PDF không quá 10 trang (ước tính khoảng 7 trang nội dung, 1 trang tài liệu tham khảo, 1 trang phụ lục).
 
-Mọi số liệu trong bài lấy từ `tables/*.tex` và `reports/paper/results_summary.json`, do `export_report.py` sinh ra từ kết quả đã lưu. Bảng độ nhạy hậu kiểm (`tables/risk_sensitivity.tex`) cần chạy `python scripts/run_risk_sensitivity.py` trước (đã nằm trong `make risk`). Chạy lại thí nghiệm thì chỉ cần xuất lại bảng; câu chữ trong `main.tex` dẫn số liệu nên cần rà lại nếu số thay đổi.
+Mọi số liệu trong bài lấy từ `tables/*.tex` và `reports/paper/results_summary.json`, do `export_report.py` sinh ra từ kết quả đã lưu. Phần cảnh báo sớm dùng kết quả `risk_519_v3` (`configs/risk_v3.yaml`); `tables/risk_versions.tex` so sánh v2 và v3. Bảng hậu kiểm `tables/risk_sensitivity.tex` chỉ thuộc v2 và không còn được bài báo dùng. Chạy lại thí nghiệm thì chỉ cần xuất lại bảng; câu chữ trong `main.tex` dẫn số liệu nên cần rà lại nếu số thay đổi.
 
 Cấu trúc bài: tóm tắt; giới thiệu; nghiên cứu liên quan; dữ liệu; Text-to-Pandas (phương pháp, giao thức, kết quả: parser và LLM, độ bền held-out, hybrid, chi phí, ablation từ điển); cảnh báo sớm (giao thức, mã hóa, phương pháp, kết quả, phân tích độ nhạy); web app; giới hạn và đạo đức; kết luận. Phụ lục: kết quả NLP chi tiết, phân loại lỗi, tái lập.
 

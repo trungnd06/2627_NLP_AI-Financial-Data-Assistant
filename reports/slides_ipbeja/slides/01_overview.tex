@@ -1,0 +1,89 @@
+\section{Bài toán và dữ liệu}
+% 3
+\begin{frame}{Hai câu hỏi nghiên cứu}
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+\begin{block}{RQ1: Truy vấn tài chính tiếng Việt}
+  Từ câu hỏi tự nhiên, tạo mã Pandas \key{đúng ngữ nghĩa, thực thi được và có nguồn}.
+\end{block}
+\small
+“Top 5 doanh nghiệp ngành thép có ROA thấp nhất năm 2024.”
+\begin{itemize}
+  \item Hiểu mã, ngành, kỳ, chỉ tiêu, điều kiện.
+  \item Hỗ trợ viết tắt, thiếu dấu, câu nối tiếp.
+\end{itemize}
+\column{0.48\textwidth}
+\begin{block}{RQ2: Cảnh báo sớm theo ngành}
+  Mẫu tuần tự emerging theo ngành có cải thiện dự báo so với \key{lịch sử chỉ tiêu 4 quý}?
+\end{block}
+\small
+\begin{itemize}
+  \item Trạng thái tài chính thay đổi theo thời gian.
+  \item Ngưỡng “nợ cao” cần xét đặc thù ngành.
+  \item Nhãn khởi phát suy giảm không đồng nghĩa gian lận.
+\end{itemize}
+\end{columns}
+
+\end{frame}
+% 4
+\begin{frame}{Một nguồn dữ liệu, hai nhánh phân tích}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,box/.style={draw=estigred!60,rounded corners=3pt,fill=estigred!4,align=center,font=\footnotesize,text width=3.5cm,minimum height=0.8cm},flow/.style={-{Stealth},thick,estigred}]
+\node[box,text width=11.7cm] (data) at (6,0) {CafeF + phân ngành ICB từ VNDirect $\longrightarrow$ chuẩn hóa, đặc trưng, nguồn và phiên bản};
+\node[box] (nlp) at (2,-1.35) {Câu hỏi + ngữ cảnh\\$\downarrow$ QueryFrame};
+\node[box] (gen) at (6,-1.35) {Luật / Gemini\\$\downarrow$ mã Pandas};
+\node[box] (exec) at (10,-1.35) {AST + sandbox\\$\downarrow$ bảng, giải thích, nguồn};
+\draw[flow] (nlp)--(gen);\draw[flow](gen)--(exec);
+\node[box] (win) at (2,-2.85) {Chuỗi 8 quý\\$\downarrow$ 6 tín hiệu mỗi quý};
+\node[box] (pat) at (6,-2.85) {Mẫu tuần tự / emerging\\$\downarrow$ đặc trưng theo ngành};
+\node[box] (risk) at (10,-2.85) {Logistic Regression\\$\downarrow$ điểm và căn cứ cảnh báo};
+\draw[flow](win)--(pat);\draw[flow](pat)--(risk);
+\draw[flow](data.south -| nlp.north)--(nlp.north);
+\draw[flow](data.west)--(-0.25,0)|-(win.west);
+\node[box,fill=ipbgreen!22,text width=11.7cm] at (6,-4.05) {Package Python dùng chung $\longrightarrow$ 14 \mbox{notebook} (00--13), scripts, kiểm thử và web FastAPI};
+\end{tikzpicture}
+
+\end{frame}
+% 5
+\begin{frame}{Dữ liệu: quy mô và chất lượng quan trọng hơn số lượng}
+\stat{519}{doanh nghiệp phi tài chính}\hfill
+\stat{9.489}{quan sát doanh nghiệp--quý}\hfill
+\stat{17}{ngành ICB cấp 2}\hfill
+\stat{2021--2025}{20 quý trong phạm vi}
+\vspace{0.3cm}
+\begin{columns}[T,onlytextwidth]
+\column{0.44\textwidth}
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule Nhóm mẫu & Số DN\\\midrule
+Thử nghiệm ban đầu & 6\\
+Ứng viên rủi ro & 100\\
+Đối chứng cùng ngành & 107\\
+Tổng thể thị trường bổ sung & 306\\\bottomrule
+\end{tabular}
+\column{0.53\textwidth}
+\small
+\begin{itemize}
+  \item Snapshot và checksum để tái lập nguồn.
+  \item Không coi khối số 0 giả là báo cáo hợp lệ.
+  \item CFO thiếu khoảng \key{31,4\%}: không tự gán 0.
+  \item Số liệu năm ưu tiên BCTC năm; ghi rõ nguồn và độ phủ khi dùng dữ liệu thay thế.
+\end{itemize}
+\end{columns}
+
+\end{frame}
+% 6
+\begin{frame}{Pipeline: mỗi notebook phụ trách một bước}
+\small
+\begin{tabular}{@{}p{1.4cm}p{5.0cm}p{6.3cm}@{}}
+\toprule Bước & Nhiệm vụ & Đầu ra / vai trò\\\midrule
+00--02 & Môi trường, thu thập, chuẩn hóa & Snapshot nguồn, bảng tài chính chuẩn\\[3pt]
+03--05 & Đặc trưng, benchmark, Text-to-Pandas & Bảng quý/năm, bộ câu hỏi, kết quả NLP\\[3pt]
+06--09 & Nhãn, khai phá mẫu, chọn mô hình, đánh giá & Split thời gian, encoder, mô hình, KTC\\[3pt]
+10--11 & Demo trợ lý, xuất tài nguyên báo cáo & Service dùng chung, hình và bảng\\[3pt]
+12--13 & Hội thoại và tham chiếu bảng trước & Kế thừa mã, chỉ tiêu, kỳ; nhóm kết quả có giới hạn\\\bottomrule
+\end{tabular}
+\vspace{0.12cm}
+\key{Nguyên tắc:} notebook điều phối; module xử lý; các bước trao đổi bằng artifact, không qua biến kernel.
+
+\end{frame}

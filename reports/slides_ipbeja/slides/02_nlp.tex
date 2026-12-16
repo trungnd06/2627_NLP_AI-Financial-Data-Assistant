@@ -1,0 +1,133 @@
+\section{NLP và hội thoại có ngữ cảnh}
+% 7
+\begin{frame}{Từ tiếng Việt đến QueryFrame có thể kiểm tra}
+\begin{block}{Câu hỏi}
+“Doanh thu trên 1.000 tỷ và lợi nhuận âm quý 4/2024.”
+\end{block}
+\begin{columns}[T,onlytextwidth]
+\column{0.46\textwidth}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule Thành phần & Giá trị nhận diện\\\midrule
+Ý định & Lọc doanh nghiệp\\
+Kỳ & 2024Q4\\
+Điều kiện 1 & revenue $>1000$ tỷ\\
+Kết nối & VÀ\\
+Điều kiện 2 & net\_income $<0$\\\bottomrule
+\end{tabular}
+\column{0.51\textwidth}
+\small
+\begin{itemize}
+  \item Từ điển chỉ tiêu + schema linking mã/ngành.
+  \item Cây điều kiện giữ VÀ/HOẶC, dấu so sánh và phạm vi loại trừ.
+  \item Mã sinh từ frame; đối chiếu lại qua bảng và phần “Cách hiểu”.
+  \item Thiếu dữ liệu hoặc chưa rõ yêu cầu: hỏi lại.
+\end{itemize}
+\end{columns}
+
+\end{frame}
+% 8
+\begin{frame}{Hybrid: luật trước, Gemini khi cần hỗ trợ}
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}
+\small
+\begin{tabular}{@{}lp{4.4cm}@{}}
+\toprule Chế độ & Thông tin / xử lý\\\midrule
+rule\_based & Parser + mã sinh xác định\\[3pt]
+llm\_schema & Schema và quy tắc\\[3pt]
+llm\_dict & Thêm từ điển tài chính\\[3pt]
+llm\_full & Thêm ví dụ truy hồi, tối đa 2 lần sửa theo lỗi\\[3pt]
+hybrid & Luật trước; dùng llm\_full khi luật chưa chắc\\\bottomrule
+\end{tabular}
+\column{0.47\textwidth}
+\begin{block}{Kiểm soát thực thi}
+\small
+\begin{itemize}
+  \item AST allow-list trước khi chạy.
+  \item Worker riêng; timeout; chặn mạng và thao tác ghi từ mã sinh.
+  \item Khóa bao trọn gửi--nhận để tránh lẫn kết quả giữa các request.
+  \item API key không truyền vào sandbox.
+\end{itemize}
+\end{block}
+\end{columns}
+
+\end{frame}
+% 9
+\begin{frame}{Hội thoại: hiểu “những công ty trên” là nhóm nào}
+\begin{columns}[T,onlytextwidth]
+\column{0.55\textwidth}
+\small
+\begin{enumerate}
+  \item “Top 5 doanh nghiệp doanh thu cao nhất năm 2024.”
+  \item “So sánh CFO của những công ty trên.”
+  \item “ROE của công ty đầu tiên là bao nhiêu?”
+\end{enumerate}
+\begin{block}{Ngữ cảnh có giới hạn}
+\small
+Giữ tối đa 100 mã, kỳ và thứ tự gốc; không giữ bản sao bảng. Nhóm rỗng/mơ hồ thì hỏi lại. Phiên tách theo tab và hết hạn khi không hoạt động.
+\end{block}
+\column{0.42\textwidth}
+\includegraphics[width=\linewidth,height=4.75cm,keepaspectratio]{resources/web_conversation_detail.png}
+\end{columns}
+
+\end{frame}
+% 10
+\begin{frame}{Đánh giá NLP: chấm kết quả, không chỉ chấm câu trả lời}
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+\begin{block}{Benchmark sinh từ khuôn mẫu}
+\small
+\begin{itemize}
+  \item 180 câu, 60 họ mẫu, 20 loại truy vấn.
+  \item 60 ví dụ / 60 dev / 60 test.
+  \item Tách theo họ mẫu để giảm trùng khuôn.
+  \item Mã vàng riêng; so sánh kết quả thực thi và hành động trả lời/từ chối.
+\end{itemize}
+\end{block}
+\column{0.48\textwidth}
+\begin{block}{Đánh giá bổ sung}
+\small
+\begin{itemize}
+  \item Câu viết tay: v1 (36), v2 (38), v3 (29).
+  \item Nhiễu: thiếu dấu, lỗi gõ, viết tắt chat.
+  \item Ablation: bỏ từ đồng nghĩa / alias.
+  \item Kết quả trước sửa và sau sửa được tách riêng; sau sửa không còn held-out.
+\end{itemize}
+\end{block}
+\end{columns}
+
+\end{frame}
+% 11
+\begin{frame}{Kết quả NLP: hybrid mạnh trong phạm vi được kiểm tra}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule Phương pháp & Test khuôn mẫu (60) & Stress v3 chat (29) & Stress v2 sau sửa (38)\\\midrule
+Luật & \key{100,0\%} & \key{96,6\%} & \key{100,0\%}\\[3pt]
+LLM + schema & 65,0\% & 75,9\% & 71,1\%\\[3pt]
+LLM + từ điển & 65,0\% & 82,8\% & 71,1\%\\[3pt]
+LLM đầy đủ & 96,7\% & 89,7\% & 89,5\%\\[3pt]
+Hybrid & \key{100,0\%} & \key{96,6\%} & 97,4\%\\\bottomrule
+\end{tabular}
+\vspace{0.16cm}
+\begin{block}{Giới hạn của con số 100\%}
+\small
+Đây là độ đúng tổng thể trên bộ câu hỏi cụ thể. Stress v2 của luật đạt 71,1\% trước sửa; 100\% sau sửa chỉ là kiểm tra hồi quy, không phải ước lượng tổng quát hóa mới.
+\end{block}
+
+\end{frame}
+% 12
+\begin{frame}{Đóng góp NLP: từ điển miền và xử lý cách viết thực tế}
+\begin{columns}[T,onlytextwidth]
+\column{0.53\textwidth}
+\includegraphics[width=\linewidth]{resources/nlp_ablation.pdf}
+\column{0.43\textwidth}
+\small
+\begin{itemize}
+  \item Bỏ đồng nghĩa/viết tắt: test giảm \key{40 điểm phần trăm}.
+  \item Lỗi gõ + kiểu chat: luật từ \key{53,3\%} lên \key{99,2\%} trên bản rút nhiễu mới.
+  \item Sửa chính tả có kiểm soát: giữ mã, số và từ đã biết; không đoán từ mơ hồ.
+  \item So sánh trước--sau không thay thế kiểm thử bằng người dùng độc lập.
+\end{itemize}
+\end{columns}
+
+\end{frame}

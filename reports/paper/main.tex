@@ -40,12 +40,13 @@ template benchmark with independent gold code, the parser and the hybrid reach 1
 the best LLM variant 96.7\%. On three hand-written stress sets frozen before scoring, the parser scores 91.7\%,
 71.1\% and 96.6\% held-out; the failures motivated typo and abbreviation repair, which lifts accuracy under
 seeded typos from 66.7\% to 100\% on a fresh draw. Removing the financial synonym lexicon costs 28--40 points
-(McNemar $p<0.01$). For early warning, each firm-quarter becomes a 3-bit state with industry-specific
-thresholds, and emerging sequential patterns are mined over four-quarter windows. In a temporal backtest, a
-four-quarter history model raises test PR-AUC from 0.111 (persistence) to 0.228 at a 6.7\% base rate. Under the
-frozen protocol, validation kept no industry-aware pattern, so those methods equal the baseline; a post-hoc
-variant forced to keep seven patterns reaches 0.308 ($\Delta=+0.080$, 95\% CI [$-0.010$, $+0.132$]), suggestive
-but not significant. We report both.
+(McNemar $p<0.01$). For early warning we predict the onset of distress (trailing-year loss or non-positive
+equity) one quarter ahead. Each quarter becomes six industry-relative signals with explicit missing values, and
+emerging sequential itemset patterns are mined over eight quarters. Keeping incomplete windows raises coverage at
+the latest quarter from 122 to 454 firms. In a temporal backtest a four-quarter history model reaches test PR-AUC
+0.263 at a 2.7\% base rate (0.069 for a last-quarter rule); the selected model with patterns reaches 0.279, a gain
+of $+0.016$ (95\% CI [$-0.020$, $+0.053$]) that is not significant. Patterns become far less redundant with the
+ratio history but serve mainly as explanations.
 \end{abstract}
 
 \section{Introduction}
@@ -68,9 +69,9 @@ which makes them interpretable rules. We test a sequential, industry-aware varia
 (2)~A Vietnamese Text-to-Pandas pipeline with a defence-in-depth sandbox, compared with LLM prompting under one
 scoring contract: a leakage-free benchmark, three frozen hand-written stress sets, seeded robustness tests,
 paired McNemar tests with Holm correction, an error taxonomy and a cost analysis.
-(3)~An industry-aware emerging sequential pattern method for early warning, evaluated against six alternatives
-with company-level bootstrap intervals, paired ablations and a post-hoc sensitivity analysis that explains the
-negative result.
+(3)~An industry-aware emerging sequential pattern method for early warning of distress onset, with missing-aware
+itemset states and hierarchical industry back-off, evaluated against seven alternatives with company-level bootstrap
+intervals, paired ablations and a redundancy analysis; we report how a first protocol failed and why.
 (4)~A web application that shows every answer's table, chart, generated code, interpretation and sources, plus an
 evidence-based warning card per firm. Figure~\ref{fig:arch} gives an overview.
 
@@ -113,7 +114,7 @@ eligible HOSE/HNX firms. Money is in billion VND and ratios in percent.
 \begin{table}[t]
   \centering\small
   \resizebox{\columnwidth}{!}{\input{tables/data.tex}}
-  \caption{Sampling groups. \emph{Adverse} = net loss and negative CFO in the same quarter (our label).}
+  \caption{Sampling groups. \emph{Adverse} = net loss and negative CFO in the same quarter (the first protocol's label).}
   \label{tab:data}
 \end{table}
 
@@ -241,54 +242,82 @@ question (\vn{Hòa Phát}). The domain synonym dictionary carries the NLP perfor
 \end{table}
 
 \section{Industry-Aware Emerging Patterns for Early Warning}
+\subsection{From a first protocol to the final one}
+Our first frozen protocol (v2) labelled a window positive if the firm reported a net loss \emph{and} negative CFO in
+quarter $t{+}1$, kept only windows with all signals present in four consecutive quarters, and encoded each quarter as
+three bits. Its test results exposed three design flaws (Table~\ref{tab:versions}). (a)~\emph{Coverage}: CFO is
+missing in 62--72\% of firms in 2023Q3, 2024Q3, 2025Q2 and 2025Q3, so complete-case windows covered only 122 firms at
+the latest quarter. (b)~\emph{Redundancy}: the three bits threshold variables already in the numeric history $H$, so
+a linear model on $H$ predicts each pattern indicator with median ROC-AUC 0.90; under the frozen grid C1 and B4 kept
+no pattern at all. (c)~\emph{Label}: a loss with negative CFO next quarter is close to the current state and
+depends on the most incomplete column. We therefore designed a second protocol (v3), described below and served by
+the application. Because v3 was designed after v2's test results were known, it is a new protocol on the same
+periods, not an untouched hold-out; within v3 every choice was fixed on validation and the test set was scored once.
+
+\begin{table}[t]
+  \centering\small
+  \resizebox{\columnwidth}{!}{\input{tables/risk_versions.tex}}
+  \caption{First (v2) and final (v3) early-warning protocol. Redundancy: median validation ROC-AUC of a logistic
+  regression on $H$ predicting each pattern feature of B2 (1 = pattern fully determined by $H$).}
+  \label{tab:versions}
+\end{table}
+
 \subsection{Task and protocol}
-A sample is a firm's window of four consecutive quarters $t-3..t$. The label is $y=1$ iff the firm reports a net
-loss \emph{and} negative CFO in quarter $t{+}1$. The decision time is the proxy availability of quarter $t$, a
-median of 46 days \emph{before} quarter $t{+}1$ ends, so this is early warning, not nowcasting. Splits are
-temporal on information time, with embargoes so that no label used for fitting is unknown at the next stage:
-train 2,070 windows (379 firms, 6.4\% positive), validation 236 (164 firms, 9.3\%), test 297 (156 firms, 6.7\%,
-decisions 2025-02-15 to 2025-11-15). Windows whose three signals are not complete in all four quarters are
-excluded. Features, grids and thresholds were frozen in a configuration file before the test set was opened.
+A sample is a firm at quarter $t$ with its history. The label is the \emph{onset of distress}: $y=1$ iff in quarter
+$t{+}1$ the trailing-four-quarter (TTM) net income turns negative or equity becomes non-positive. Only firms that are
+not already distressed at $t$ (TTM net income $\ge0$, equity $>0$) enter the cohort, which removes the persistence
+shortcut and needs no CFO; annual losses and negative equity are the situations that Vietnamese listing rules use for
+warnings, although our label is not the exchanges' official list. Firms already distressed are shown as such in the
+application instead of being scored. Missing values no longer remove a window: the model receives median-imputed
+values plus missing indicators, and a window needs quarter $t$ and at least three of the four history quarters. The
+decision time is the proxy availability of quarter $t$, a median of 47 days \emph{before} quarter $t{+}1$ ends.
+Splits are temporal with embargoes: train 2,876 windows (480 firms, 3.8\% positive), validation 812 (431 firms,
+4.4\%), test 1,216 (455 firms, 2.7\%, decisions 2025-02-15 to 2025-11-15). The one-quarter horizon was chosen from
+label counts only (a two-quarter horizon counts each event twice).
 
 \subsection{State encoding and mining}
-Each firm-quarter becomes a 3-bit token $b_1b_2b_3$: CFO $<0$; debt-to-assets above the 75th percentile; net margin
-below the 25th percentile. \textbf{Industry awareness} means the percentiles are fitted on \emph{training} data
-per ICB industry, with market-wide thresholds for industries with fewer than 12 training firms. The high-debt
-threshold is 65.4\% for real estate but 59.1\% for industrial goods, and the low-margin threshold 3.7\% for real
-estate but 0.5\% for technology, so a leveraged developer is not flagged by a software firm's standard. We mine
-contiguous subsequences of length 2--3 within each window. A pattern's growth rate is
-$\mathrm{GR}=\mathrm{supp}_{y=1}/\mathrm{supp}_{y=0}$ \citep{dong1999emerging}; patterns with GR $\ge2$ or 3, at
-least 5 or 10 supporting windows and at least 3 firms are kept (grid), up to 40, as binary features plus a match
-count and the maximum log-GR. Table~\ref{tab:patterns} lists the strongest patterns: most show a low margin appearing or
-persisting, often next to negative CFO or rising leverage (e.g.\ \texttt{000}$\rightarrow$\texttt{001}$\rightarrow$\texttt{001},
-GR 10.9; \texttt{001}$\rightarrow$\texttt{011}, GR 5.8).
+Each quarter becomes one character per signal, 1, 0 or \texttt{x} (missing): loss, negative CFO, debt-to-assets
+above the 75th percentile, net margin below the 25th percentile, year-on-year revenue change below the 25th
+percentile, and accruals-to-assets above the 75th percentile. Sequences span eight quarters, twice the history in
+$H$. \textbf{Industry awareness} means the percentiles are fitted on \emph{training} data per ICB level-2 industry,
+backing off to the ICB level-1 sector and then to the market when a group has fewer than 12 firms. The high-debt
+threshold is 66.8\% for real estate but 39.1\% for health care, and the low-margin threshold 5.0\% for real estate
+but 0.5\% for construction. A pattern is a sequence of 2--3 elements, each requiring one or two signals in the same
+quarter, with consecutive elements at most two quarters apart; a missing \texttt{x} never satisfies a requirement.
+We use a smoothed growth rate $\mathrm{GR}=\frac{(c_1+1)/(n_1+2)}{(c_0+1)/(n_0+2)}$ \citep{dong1999emerging}, keep
+patterns with GR $\ge1.5$ or 2, at least 5 or 10 risk windows, 3 firms and a one-sided Fisher test $p\le0.05$, rank
+them by $p$, and drop near-duplicates whose matched training windows overlap a kept pattern with Jaccard $\ge0.8$. The
+number kept (10, 20 or 40) is tuned on validation. Table~\ref{tab:patterns} shows the strongest patterns: a low
+margin followed by a loss, and losses or low margins followed by falling revenue (GR up to 12).
 
 \begin{table}[t]
   \centering\small
   \resizebox{\columnwidth}{!}{\input{tables/patterns.tex}}
-  \caption{Top emerging patterns (industry thresholds, training windows, at least 5 windows). Bits: CFO$<$0, high
-  debt, low margin.}
+  \caption{Top emerging patterns (industry thresholds, training windows). GR is smoothed; ``+'' joins signals in
+  the same quarter.}
   \label{tab:patterns}
 \end{table}
 
 \subsection{Methods}
-P0 predicts persistence (the current quarter's adverse state). B0 is a logistic regression (LR) on last-quarter
-ratios. B1 is an LR on the four-quarter history $H$ of ten ratios and flags (net margin, debt/assets, ROA,
-CFO/assets, accruals/assets, revenue QoQ, equity ratio, loss, negative CFO, negative equity). B2 adds frequent
-patterns. B3 adds emerging patterns mined on all firms with market-wide thresholds. C1 switches to industry
-thresholds (B3$\rightarrow$C1 isolates the encoder). B4 also mines emerging patterns separately within each
-industry (C1$\rightarrow$B4 isolates per-industry mining). All model-based methods share $H$, winsorisation fitted on
-train and the grid $C\in\{0.03,0.1,0.3,1\}\times$ class weight; pattern methods also search the mining grid. The
-configuration and alert threshold are chosen by PR-AUC and F1 on validation; PR-AUC is the primary metric under
-class imbalance \citep{saito2015prc}. Test intervals come from a company-level bootstrap with 1,000 resamples
-\citep{efron1993bootstrap}; paired differences use the same resamples.
+P0 flags firms whose latest quarter was a loss. B0 is a logistic regression (LR) on last-quarter ratios. B1 is an
+LR on the four-quarter history $H$ of ten ratios and flags (net margin, debt/assets, ROA, CFO/assets,
+accruals/assets, revenue QoQ, equity ratio, loss, negative CFO, negative equity). B1X extends $H$ to eight quarters
+and adds the raw signal columns, i.e.\ the information the patterns see in linear form. B2 adds the most frequent
+patterns over all training windows (market thresholds, no class contrast).
+B3 adds emerging patterns mined on all firms with market thresholds; C1 switches to industry thresholds
+(B3$\rightarrow$C1 isolates the encoder). B4 mines emerging patterns per industry when it has at least 15 positive
+training windows, otherwise per sector or on the market (C1$\rightarrow$B4 isolates per-group mining). All LR models
+share winsorisation fitted on train and the grid $C\in\{0.03,0.1,0.3,1\}\times$ class weight; pattern methods also
+search the mining grid. Configuration and alert threshold are chosen by PR-AUC and F1 on validation; PR-AUC is the
+primary metric under class imbalance \citep{saito2015prc}. Test intervals come from a company-level bootstrap with
+1,000 resamples \citep{efron1993bootstrap}; paired differences use the same resamples.
 
 \subsection{Results}
 \begin{table}[t]
   \centering\small
   \resizebox{\columnwidth}{!}{\input{tables/risk.tex}}
-  \caption{Early warning on the frozen test set (297 windows, 20 positives). F1 and recall at the validation
-  threshold.}
+  \caption{Early warning (v3) on the frozen test set (1,216 windows, 33 positives). F1 and recall at the
+  validation threshold.}
   \label{tab:risk}
 \end{table}
 
@@ -299,33 +328,6 @@ class imbalance \citep{saito2015prc}. Test intervals come from a company-level b
   \label{tab:abl}
 \end{table}
 
-\textbf{History beats snapshots.} Every learned model scores above persistence (Table~\ref{tab:risk},
-Figure~\ref{fig:forest}). The four-quarter history model B1 reaches PR-AUC 0.228 [0.094, 0.381] and ROC-AUC 0.753,
-improving on P0 by $+0.117$ [$+0.018$, $+0.227$] and on the last-quarter model B0 by $+0.102$ with
-$P(\Delta\le0)=0.037$ (Table~\ref{tab:abl}).
-
-\textbf{Selection is noisy.} B2 has the best validation PR-AUC (0.373) and is the product model, but scores 0.177
-on test. Validation holds only 22 positive windows, so differences of a few hundredths between methods are within
-selection noise; the frozen protocol keeps this choice rather than re-selecting on test.
-
-\textbf{What happened to the industry-aware patterns.} C1 and B4 equal B1 exactly. This is not a bug: for both,
-the validation-best configuration (at least 10 supporting windows) kept \emph{no} pattern, and every configuration
-that kept one scored lower on validation (best 0.359 with seven patterns versus 0.361 with none). To answer the
-natural follow-up we re-ran the same grid and selection rule restricted to configurations with at least one pattern
-(Table~\ref{tab:sens}; post-hoc, test only scored). The industry-threshold encoder with seven pooled patterns (C1)
-reaches 0.308 [0.121, 0.440], $\Delta=+0.080$ [$-0.010$, $+0.132$] over B1, $P(\Delta\le0)=0.058$: the largest
-gain of any pattern block, but not significant and not chosen by validation. Per-industry mining (B4) hurts
-($\Delta=-0.045$): training data hold 0--32 positive windows per industry, and at the 5-window threshold 15 of 17
-industries yield no emerging pattern at all.
-
-\begin{table}[t]
-  \centering\small
-  \resizebox{\columnwidth}{!}{\input{tables/risk_sensitivity.tex}}
-  \caption{Post-hoc sensitivity: pattern methods forced to keep $\ge1$ pattern (same grid and validation rule; test
-  only scored). B3 reproduces Table~\ref{tab:risk}.}
-  \label{tab:sens}
-\end{table}
-
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{fig_risk_prauc.pdf}
@@ -333,19 +335,31 @@ industries yield no emerging pattern at all.
   \label{fig:forest}
 \end{figure}
 
-\textbf{Interpretation.} Two effects limit the patterns. The tokens threshold three variables that are already in
-$H$ at every lag, so a linear model on $H$ represents much of what a contiguous pattern encodes. Emerging patterns
-are also rare (3.8--6.0\% support among positive windows), so with 133 positive training windows they seldom fire.
-Industry-relative \emph{thresholds} help more than industry-specific \emph{mining}, which splits already scarce
-positives 17 ways. We therefore claim no predictive gain from the patterns; their demonstrated value is
-\emph{explanatory}: the warning card shows a firm's four-quarter state chain, the matched patterns and the largest
-model contributions.
+\textbf{Coverage and label.} The final protocol scores 436 firms for 2026Q1 and flags 18 more as already
+distressed (454 against 122), and its test set is four times larger. The new label is not a persistence task: the
+last-quarter loss rule reaches only PR-AUC 0.069, while the four-quarter history model B1 reaches 0.263 [0.144,
+0.432], about ten times the 2.7\% base rate ($\Delta=+0.194$ [$+0.092$, $+0.337$] over P0, Table~\ref{tab:abl}).
+
+\textbf{Patterns.} On validation every pattern block now beats $H$ (0.350--0.408 against 0.330), unlike v2 where the
+industry-aware blocks kept no pattern. The selected product model B2 (40 frequent itemset patterns) is also the best
+method on test, PR-AUC 0.279 [0.157, 0.440], but its gain over B1 is $+0.016$ [$-0.020$, $+0.053$],
+$P(\Delta\le0)=0.22$: not significant. The industry-aware variants do not beat $H$ on PR-AUC (C1 0.230, B4 0.212);
+at the validation threshold B4 has the highest F1 (0.327) and precision (0.41 against 0.22 for B1), i.e.\ fewer false
+alarms, a secondary metric we did not pre-specify. B1X does not beat B1 either, so eight quarters of raw history alone
+add nothing in linear form.
+
+\textbf{Interpretation.} The redesign removed the structural redundancy: $H$ now predicts the B2 patterns with median
+ROC-AUC 0.76 instead of 0.90, and the per-group B4 patterns with 0.69, so the patterns carry information that $H$
+lacks. With 33 positive test windows from 455 firms, the intervals remain about 0.3 wide, too wide to confirm a gain
+of a few hundredths. We therefore claim a robust gain of history over snapshots, no significant gain from the
+patterns, and their value as \emph{explanations}: the warning card shows a firm's eight-quarter state chain, the
+matched patterns and the largest model contributions, phrased by whether a pattern is present or absent.
 
 \section{The Assistant}
 A FastAPI service exposes the same modules as the notebooks. The single-page interface has an overview, the chat
 assistant (Figure~\ref{fig:app}; tabs for the result table, chart, generated Pandas, the interpreted frame and
 sources, plus assumption, repair and coverage notes, and a method selector covering all five methods), company
-profiles with the warning card, an industry-filtered risk ranking for 2026Q1 (122 firms with complete signals),
+profiles with the warning card, an industry-filtered risk ranking for 2026Q1 (436 scored firms plus 18 already distressed),
 the mined patterns, and all evaluation results with confidence intervals. Without LLM credentials the hybrid
 falls back to the parser. Every number shown traces to a versioned snapshot, a feature manifest and a model bundle.
 
@@ -363,9 +377,9 @@ falls back to the parser. Every number shown traces to a versioned snapshot, a f
 questions, 95\% Wilson intervals up to 30 points wide) and written by the same team, so an external test set is needed.
 (ii)~We evaluate one LLM (Gemini 3.5 Flash-Lite, free tier); stronger models may close the gap to the parser.
 (iii)~Availability dates are a statutory proxy, the ICB classification is current rather than historical, and fiscal
-calendars and units are verified only on reference statements. (iv)~The risk test set has 20 positives, so
-intervals are wide and the forced-pattern result needs confirmation on later quarters; scores from the
-class-weighted models rank firms but are not calibrated probabilities. (v)~Risk scores are not investment advice,
+calendars and units are verified only on reference statements. (iv)~The risk test set has 33 positives, so
+intervals are wide; v3 was designed after seeing v2's test results; its label approximates but is not the exchanges'
+warning list; scores from the class-weighted models rank firms but are not calibrated probabilities. (v)~Risk scores are not investment advice,
 and data-quality flags are not accusations of fraud. Risk candidates were chosen from public evidence and are
 analysed only together with matched controls and the market population. Provider data are kept local and not
 redistributed.
@@ -375,9 +389,10 @@ A Vietnamese Text-to-Pandas assistant built on an explicit QueryFrame, a domain 
 typo repair and a hardened sandbox answers structured financial questions reliably, transparently and over 50
 times faster (median latency) than prompting an LLM, which needs a dictionary and examples to approach it. The synonym dictionary is
 the key resource, and frozen hand-written sets were essential to expose what template scores hide. For early
-warning, four-quarter histories beat persistence and snapshot ratios. Industry-aware emerging patterns added no
-significant predictive value under our frozen protocol; industry-relative thresholds are the promising part, and
-per-industry mining needs more positive cases than one market can supply. Code, notebooks (one per step),
+warning, four-quarter histories beat last-quarter rules and snapshot ratios by a wide margin. Missing-aware
+encoding made the warning cover almost every firm, and richer itemset patterns stopped duplicating the ratio
+history, yet they added no significant predictive value on 33 positive test cases; they explain warnings, and
+confirming a gain needs more quarters of outcomes. Code, notebooks (one per step),
 configurations, manifests and tests are released with the report.
 
 \bibliography{references}
@@ -398,7 +413,8 @@ action accuracy and mean latency including sandbox execution.
 \section{Reproducibility}
 \texttt{make data} collects and normalises the snapshots, \texttt{make all} reruns features, benchmark,
 evaluation, robustness, analysis and report export from them, and \texttt{python scripts/check\_notebooks.py}
-re-executes notebooks 00--11 in fresh kernels (steps 01--02 offline). The 195 unit tests use synthetic data only and
+re-executes notebooks 00--13 in fresh kernels (steps 01--02 offline); \texttt{python scripts/run\_risk\_pipeline.py
+--config configs/risk\_v3.yaml} reproduces the final early-warning protocol. The 482 tests use synthetic data only and
 run in continuous integration without network or credentials. LLM answers are replayed from a content-addressed
 cache.
 
