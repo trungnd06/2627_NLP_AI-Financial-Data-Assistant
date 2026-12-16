@@ -1,0 +1,206 @@
+{
+  "kind": "itemset",
+  "mode": "industry",
+  "signals": [
+    {
+      "id": "L",
+      "name": "lỗ quý",
+      "column": "net_income",
+      "rule": "< 0"
+    },
+    {
+      "id": "C",
+      "name": "CFO âm",
+      "column": "cfo",
+      "rule": "< 0"
+    },
+    {
+      "id": "N",
+      "name": "nợ/TS cao",
+      "column": "debt_to_assets",
+      "rule": "> q_high"
+    },
+    {
+      "id": "B",
+      "name": "biên LN thấp",
+      "column": "net_margin",
+      "rule": "< q_low"
+    },
+    {
+      "id": "D",
+      "name": "doanh thu giảm mạnh",
+      "column": "revenue_yoy",
+      "rule": "< q_low"
+    },
+    {
+      "id": "A",
+      "name": "dồn tích cao",
+      "column": "accruals_to_assets",
+      "rule": "> q_high"
+    }
+  ],
+  "sequence_quarters": 8,
+  "q_high": 0.75,
+  "q_low": 0.25,
+  "min_group_companies": 12,
+  "thresholds": {
+    "global": {
+      "debt_to_assets|high": 62.559711207609524,
+      "net_margin|low": 1.174513003512641,
+      "revenue_yoy|low": -14.585730480854725,
+      "accruals_to_assets|high": 3.627694787878714
+    },
+    "industry:Bất động sản": {
+      "debt_to_assets|high": 66.7545082309451,
+      "net_margin|low": 4.989668884624486,
+      "revenue_yoy|low": -34.83004160658761,
+      "accruals_to_assets|high": 3.5007396039963696
+    },
+    "industry:Công nghệ": {
+      "debt_to_assets|high": 68.32492922650655,
+      "net_margin|low": 0.6013543496682384,
+      "revenue_yoy|low": -16.437364596171438,
+      "accruals_to_assets|high": 4.357405405803752
+    },
+    "industry:Dịch vụ bán lẻ": {
+      "debt_to_assets|high": 65.46677269806762,
+      "net_margin|low": 0.5114974936213587,
+      "revenue_yoy|low": -10.105754349834868,
+      "accruals_to_assets|high": 6.33108254497769
+    },
+    "industry:Dịch vụ tiện ích": {
+      "debt_to_assets|high": 57.09054381244283,
+      "net_margin|low": 2.495617555024518,
+      "revenue_yoy|low": -6.451422934747441,
+      "accruals_to_assets|high": 2.5685673184976148
+    },
+    "industry:Hàng hóa và dịch vụ công nghiệp": {
+      "debt_to_assets|high": 58.349695981629324,
+      "net_margin|low": 1.174650813100723,
+      "revenue_yoy|low": -13.371759890820417,
+      "accruals_to_assets|high": 3.1012138405589194
+    },
+    "industry:Hóa chất": {
+      "debt_to_assets|high": 46.74488904822207,
+      "net_margin|low": 1.6459613566244744,
+      "revenue_yoy|low": -11.965773362899146,
+      "accruals_to_assets|high": 4.723638849348154
+    },
+    "industry:Thực phẩm & Đồ uống": {
+      "debt_to_assets|high": 59.52313233454842,
+      "net_margin|low": 1.077541907749763,
+      "revenue_yoy|low": -10.510061456003866,
+      "accruals_to_assets|high": 3.8960169185018865
+    },
+    "industry:Tài nguyên": {
+      "debt_to_assets|high": 71.97150432842017,
+      "net_margin|low": 0.6935284263000824,
+      "revenue_yoy|low": -16.64131075326557,
+      "accruals_to_assets|high": 5.184159406377378
+    },
+    "industry:Xây dựng & Vật liệu": {
+      "debt_to_assets|high": 69.3424144076101,
+      "net_margin|low": 0.5220341440360499,
+      "revenue_yoy|low": -14.58480188810275,
+      "accruals_to_assets|high": 3.6289060340473265
+    },
+    "industry:Y tế": {
+      "debt_to_assets|high": 39.07176863245701,
+      "net_margin|low": 4.757901066748014,
+      "revenue_yoy|low": -4.022061437884361,
+      "accruals_to_assets|high": 2.581693739130541
+    },
+    "industry:Đồ dùng cá nhân và đồ gia dụng": {
+      "debt_to_assets|high": 57.82836319443264,
+      "net_margin|low": 1.4529912681488981,
+      "revenue_yoy|low": -16.184057243493918,
+      "accruals_to_assets|high": 3.890236701429198
+    },
+    "sector:Công nghiệp": {
+      "debt_to_assets|high": 65.34880031951018,
+      "net_margin|low": 0.8403946947088115,
+      "revenue_yoy|low": -14.05687356389328,
+      "accruals_to_assets|high": 3.4110885356766896
+    },
+    "sector:Công nghệ": {
+      "debt_to_assets|high": 68.32492922650655,
+      "net_margin|low": 0.6013543496682384,
+      "revenue_yoy|low": -16.437364596171438,
+      "accruals_to_assets|high": 4.357405405803752
+    },
+    "sector:Dịch vụ công cộng": {
+      "debt_to_assets|high": 57.09054381244283,
+      "net_margin|low": 2.495617555024518,
+      "revenue_yoy|low": -6.451422934747441,
+      "accruals_to_assets|high": 2.5685673184976148
+    },
+    "sector:Dịch vụ tiêu dùng": {
+      "debt_to_assets|high": 58.571611523631795,
+      "net_margin|low": 0.6557402372801492,
+      "revenue_yoy|low": -10.198303210099024,
+      "accruals_to_assets|high": 5.357751170008147
+    },
+    "sector:Hàng tiêu dùng": {
+      "debt_to_assets|high": 60.255580401685464,
+      "net_margin|low": 1.259187621395747,
+      "revenue_yoy|low": -13.393903845895625,
+      "accruals_to_assets|high": 3.740120721470986
+    },
+    "sector:Tài chính": {
+      "debt_to_assets|high": 66.584502264501,
+      "net_margin|low": 5.007095692871996,
+      "revenue_yoy|low": -43.63294021828278,
+      "accruals_to_assets|high": 3.626762707013229
+    },
+    "sector:Vật liệu cơ bản": {
+      "debt_to_assets|high": 64.31511072934964,
+      "net_margin|low": 1.1288636473792941,
+      "revenue_yoy|low": -15.197120547588998,
+      "accruals_to_assets|high": 4.882830378848288
+    },
+    "sector:Y tế": {
+      "debt_to_assets|high": 39.07176863245701,
+      "net_margin|low": 4.757901066748014,
+      "revenue_yoy|low": -4.022061437884361,
+      "accruals_to_assets|high": 2.581693739130541
+    }
+  },
+  "group_sizes": {
+    "global": 480,
+    "industry:Bất động sản": 56,
+    "industry:Công nghệ": 17,
+    "industry:Du lịch & Giải trí": 10,
+    "industry:Dầu khí": 6,
+    "industry:Dịch vụ bán lẻ": 27,
+    "industry:Dịch vụ tiện ích": 38,
+    "industry:Dịch vụ tài chính": 3,
+    "industry:Hàng hóa và dịch vụ công nghiệp": 83,
+    "industry:Hóa chất": 29,
+    "industry:Phương tiện truyền thông": 11,
+    "industry:Thực phẩm & Đồ uống": 35,
+    "industry:Tài nguyên": 34,
+    "industry:Viễn thông": 1,
+    "industry:Xây dựng & Vật liệu": 84,
+    "industry:Y tế": 14,
+    "industry:Ôtô & linh kiện phụ tùng": 5,
+    "industry:Đồ dùng cá nhân và đồ gia dụng": 27,
+    "sector:Công nghiệp": 167,
+    "sector:Công nghệ": 17,
+    "sector:Dầu Khí": 6,
+    "sector:Dịch vụ công cộng": 38,
+    "sector:Dịch vụ tiêu dùng": 48,
+    "sector:Hàng tiêu dùng": 67,
+    "sector:Tài chính": 59,
+    "sector:Viễn thông": 1,
+    "sector:Vật liệu cơ bản": 63,
+    "sector:Y tế": 14
+  },
+  "bits": [
+    "L = lỗ quý",
+    "C = CFO âm",
+    "N = nợ/TS cao",
+    "B = biên LN thấp",
+    "D = doanh thu giảm mạnh",
+    "A = dồn tích cao"
+  ]
+}

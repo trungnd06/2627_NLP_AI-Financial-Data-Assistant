@@ -8,8 +8,8 @@ Bài tập lớn môn **Xử lý ngôn ngữ tự nhiên (NLP)**: trợ lý hỏ
    → sinh mã Pandas (luật an toàn hoặc LLM Gemini)     → kiểm tra AST allow-list
    → chạy trong tiến trình sandbox trên dữ liệu đóng băng     → bảng + biểu đồ + giải thích + nguồn
 
-Lịch sử 4 quý của doanh nghiệp → mã hóa trạng thái 3 bit theo phân vị ngành
-   → mẫu emerging (GR rủi ro/bình thường) → hồi quy logistic → điểm + căn cứ cảnh báo
+Lịch sử 8 quý của doanh nghiệp → mỗi quý 6 tín hiệu (1/0/x = thiếu) theo phân vị ngành (lùi cấp ICB2→ICB1→thị trường)
+   → mẫu tuần tự itemset (GR làm trơn, Fisher, bỏ trùng) → hồi quy logistic → điểm khởi phát suy giảm + căn cứ
 ```
 
 ## Kết quả chính
@@ -26,7 +26,8 @@ Lịch sử 4 quý của doanh nghiệp → mã hóa trạng thái 3 bit theo ph
 | Độ bền với nhiễu (120 câu dev+test) | trước khi sửa: 1 lỗi gõ **66,7%**, kiểu chat 75,8%, chat + lỗi gõ **53,3%** (McNemar–Holm p<0,05); sau khi thêm sửa chính tả có kiểm soát + viết tắt chat, đo trên **bản rút nhiễu mới**: 100% / 99,2% / 99,2%. `llm_full` trên mẫu 40 câu: 95,0% / 82,5% / 87,5% |
 | An toàn sandbox | tìm và vá lỗ hổng ghi file qua `df.apply("to_pickle", ...)` (pandas gọi hàm theo tên chuỗi); thêm audit hook PEP 578 chặn ghi file/tạo tiến trình; bộ 23 kiểu tấn công đều thất bại, không để lại file |
 | Ablation từ điển tài chính | bỏ đồng nghĩa/viết tắt: dev 65%, test 60%, stress v1 72,2%, stress v2 63,2% (**−28 đến −40 điểm**, McNemar p<0,01); bỏ alias doanh nghiệp/ngành: gần như không đổi |
-| Cảnh báo sớm `risk_519_v2` (test 297 mẫu, 156 DN, 20 dương) | B1 lịch sử 4 quý: PR-AUC **0,228** [0,094; 0,381], ROC-AUC 0,753, so với persistence 0,111 (tỷ lệ nền 6,7%) |
+| **Cảnh báo sớm `risk_519_v3`** (app đang dùng; [chi tiết](docs/risk_v3.md)) | Nhãn mới **khởi phát suy giảm** (LNST 12 tháng chuyển âm hoặc vốn chủ ≤ 0, chỉ xét DN chưa suy giảm, không cần CFO); giữ cửa sổ thiếu số liệu. Độ phủ 2026Q1: **454 DN** (436 được chấm + 18 đang suy giảm) so với 122 ở v2. Test 1.216 mẫu, 455 DN, 33 dương (2,7%): mô hình chọn B2 (H + mẫu itemset) PR-AUC **0,279** [0,157; 0,440], B1 0,263, luật "quý gần nhất lỗ" 0,069. B2 − B1 = +0,016 [−0,020; +0,053]: chưa có ý nghĩa thống kê; C1/B4 không hơn H về PR-AUC, B4 có precision cao nhất (0,41). Mẫu v3 ít trùng H hơn (AUC trung vị dự đoán mẫu từ H: 0,69–0,80 so với 0,90 ở v2) |
+| Cảnh báo sớm `risk_519_v2` (bản cũ, giữ nguyên; test 297 mẫu, 156 DN, 20 dương) | B1 lịch sử 4 quý: PR-AUC **0,228** [0,094; 0,381], ROC-AUC 0,753, so với persistence 0,111 (tỷ lệ nền 6,7%) |
 | Ablation | B1 − P0 = **+0,117** [+0,018; +0,227]; mô hình chọn trên validation là B2 (0,373) nhưng trên test các khối mẫu tuần tự (B2/B3/C1/B4) **không cải thiện** so với B1 (KTC chứa 0) |
 | Vì sao C1/B4 = B1 | Cấu hình tốt nhất trên validation giữ **0 mẫu** nên trùng B1. Phân tích hậu kiểm buộc giữ ≥ 1 mẫu (`scripts/run_risk_sensitivity.py`): C1 với 7 mẫu đạt PR-AUC **0,308**, Δ = +0,080 [−0,010; +0,132] (gợi ý nhưng chưa có ý nghĩa thống kê); B4 kém hơn vì 15/17 ngành không đủ ca dương để khai phá riêng |
 
@@ -47,7 +48,7 @@ python -m pip install -e ".[all]"
 Bản zip nộp bài có sẵn toàn bộ `data/`: trang nguồn thô đã lưu, metadata kèm checksum, bảng đã chuẩn hóa, đặc trưng và bộ đệm câu trả lời Gemini (`data/llm_cache/`). Vì vậy mọi bước đều chạy offline và kết quả LLM được phát lại từ bộ đệm.
 
 ```powershell
-python -m pytest -q                       # 474 tests
+python -m pytest -q                       # 482 tests
 python scripts/check_notebooks.py         # chạy lại notebook 00–13 bằng kernel mới (01–02 chặn HTTP)
 python scripts/collect_data.py --config configs/data_market.yaml   # bước 01: kiểm checksum snapshot, không gọi mạng
 python scripts/normalize_data.py --config configs/normalization_market.yaml  # bước 02: tái lập đúng bản v4
@@ -67,7 +68,9 @@ python scripts/normalize_annual.py                                # chuẩn hóa
 python scripts/build_features.py                                  # bước 03: df, dfy, đặc trưng
 python scripts/build_benchmark.py                                 # bước 04: 180 câu + mã vàng
 python scripts/evaluate_nlp.py --split dev                        # bước 05: phát triển trên dev
-python scripts/run_risk_pipeline.py                               # bước 06–09 + chấm điểm cho app
+python scripts/run_risk_pipeline.py                               # bước 06–09 rủi ro v2 (bản cũ, giữ để tái lập)
+python scripts/run_risk_pipeline.py --config configs/risk_v3.yaml # bước 06–09 rủi ro v3 + chấm điểm cho app
+python scripts/analyze_pattern_redundancy.py --config configs/risk_v3.yaml  # mẫu trùng thông tin với H đến đâu
 python scripts/evaluate_nlp.py --split test --final               # bước 09: NLP trên test
 python scripts/build_stress_set.py --version nlp_stress_v1        # bộ 36 câu viết tay
 python scripts/build_stress_set.py --version nlp_stress_v2        # 38 câu viết tay, khóa trước khi sửa parser
@@ -80,9 +83,9 @@ python scripts/make_architecture_figure.py                        # sơ đồ ki
 python scripts/package_reports.py                                 # gói báo cáo + slide cho Overleaf
 ```
 
-Báo cáo ACL (`reports/paper/main.tex`), slide (`reports/slides/slides.tex`, ≤20 trang) và kịch bản video (`reports/demo/demo_script.md`): xem [reports/paper/README.md](reports/paper/README.md).
+Báo cáo ACL (`reports/paper/main.tex`), slide (`reports/slides_ipbeja/`, ≤20 trang) và kịch bản video (`reports/demo/demo_script.md`): xem [reports/paper/README.md](reports/paper/README.md).
 
-Hoặc dùng `make all` (xem [Makefile](Makefile)). Kiểm thử: `python -m pytest -q` (474 tests); chạy lại toàn bộ notebook 00–13 bằng kernel mới (01–02 offline, chặn HTTP): `python scripts/check_notebooks.py`.
+Hoặc dùng `make all` (xem [Makefile](Makefile)). Kiểm thử: `python -m pytest -q` (482 tests); chạy lại toàn bộ notebook 00–13 bằng kernel mới (01–02 offline, chặn HTTP): `python scripts/check_notebooks.py`.
 
 ### Web app
 
@@ -90,7 +93,7 @@ Hoặc dùng `make all` (xem [Makefile](Makefile)). Kiểm thử: `python -m pyt
 python app/server.py          # http://127.0.0.1:8000
 ```
 
-Bảy trang: **Tổng quan** · **Trợ lý hỏi đáp** (cách hiểu câu hỏi, mã Pandas, bảng, biểu đồ, giả định, nguồn) · **Doanh nghiệp** (hồ sơ, biểu đồ quý, thẻ cảnh báo có chuỗi trạng thái và yếu tố đóng góp) · **Cảnh báo sớm** (xếp hạng quý tới theo ngành) · **Mẫu tuần tự** (mẫu emerging chung/theo ngành) · **Đánh giá** (benchmark NLP, PR-AUC kèm KTC, ablation) · **Phương pháp & dữ liệu**. Có giao diện sáng/tối, tìm mã bằng phím `/`, và đường dẫn chia sẻ câu hỏi `#/assistant?q=...`.
+Bảy trang: **Tổng quan** · **Trợ lý hỏi đáp** (cách hiểu câu hỏi, mã Pandas, bảng, biểu đồ, giả định, nguồn) · **Doanh nghiệp** (hồ sơ, biểu đồ quý, thẻ cảnh báo có chuỗi trạng thái 8 quý, mẫu khớp và yếu tố đóng góp; doanh nghiệp đã lỗ 12 tháng hiện là *đang suy giảm*) · **Cảnh báo sớm** (xếp hạng quý tới theo ngành) · **Mẫu tuần tự** (mẫu emerging chung/theo ngành) · **Đánh giá** (benchmark NLP, PR-AUC kèm KTC, ablation) · **Phương pháp & dữ liệu**. Có giao diện sáng/tối, tìm mã bằng phím `/`, và đường dẫn chia sẻ câu hỏi `#/assistant?q=...`.
 
 Trợ lý xếp hạng được cả **ngành** ("Top 5 ngành có ROE cao nhất 2024": trung vị theo ngành, chỉ xét ngành có ≥ 5 doanh nghiệp, hoặc trung bình nếu câu hỏi nói "trung bình"). Với chỉ tiêu nguồn dữ liệu không có (lợi nhuận gộp, giá vốn, EBITDA, EPS), trợ lý trả lời *chưa có dữ liệu* thay vì thay bằng một chỉ tiêu gần nghĩa. Hai nhánh này được thêm sau khi đóng băng đánh giá: parser cũ và mới cho cùng frame và cùng mã trên cả 1.402 câu đã chấm, nên mọi kết quả trong báo cáo không đổi.
 
@@ -108,7 +111,7 @@ Ví dụ: **“Doanh thu trên 1000 tỷ và lợi nhuận âm quý 4/2024”** 
 
 Nếu chưa hiểu đầy đủ một mệnh đề, toán tử hoặc nhóm ngoặc, nhánh luật yêu cầu làm rõ thay vì chạy một phần điều kiện. Truy vấn lọc hiện chọn một quý hoặc một năm; lọc theo khoảng nhiều năm hoặc kết hợp tổng hợp ngành cần tách thành câu hỏi rõ hơn. Trong chế độ hybrid, câu hỏi parser đã hiểu được thực thi bằng luật; với câu hỏi cần làm rõ, LLM vẫn có thể được dùng theo cơ chế hiện có.
 
-Kiểm tra hồi quy: `python -m pytest tests/nlp/test_compound_conditions.py -q` (52 trường hợp). Toàn bộ 393 tests qua; bộ benchmark đóng băng 60 câu test được chạy lại trên dữ liệu thật đạt 60/60. Các kết quả benchmark lịch sử trong báo cáo chưa được tính lại toàn bộ sau thay đổi này.
+Kiểm tra hồi quy: `python -m pytest tests/nlp/test_compound_conditions.py -q` (52 trường hợp). Toàn bộ test khi đó (393) qua; bộ benchmark đóng băng 60 câu test được chạy lại trên dữ liệu thật đạt 60/60. Các kết quả benchmark lịch sử trong báo cáo chưa được tính lại toàn bộ sau thay đổi này.
 
 ### Loại trừ doanh nghiệp và nhận diện chỉ tiêu xu hướng
 
@@ -155,8 +158,8 @@ Không có khóa, trợ lý chạy chế độ luật (`rule_based`/`hybrid`) v�
 | `src/financial_assistant/data/` | Thu thập (CafeF, VNDirect ICB), chuẩn hóa, đặc trưng `features.py` |
 | `src/financial_assistant/nlp/` | `terms` (từ vựng tài chính), `spelling` (sửa lỗi gõ có kiểm soát, viết tắt chat), `schema_linking/catalog`, `semantic_parser`, `conditions` (cây điều kiện VÀ/HOẶC), `exclusions` (phạm vi loại trừ), `knowledge` (giải thích chỉ số), `codegen`, `prompts`, `llm` (Gemini REST, lưu đệm, xoay khóa), `generator`, `benchmark`, `experiment` |
 | `src/financial_assistant/execution/` | `validator` (AST allow-list, chặn cả tên hàm dạng chuỗi), `runner` (sandbox tiến trình riêng, timeout, không mạng, tắt I/O pandas, audit hook PEP 578) |
-| `src/financial_assistant/mining/` | `encode` (trạng thái 3 bit theo ngành), `miner` (mẫu liên tiếp, support, growth rate) |
-| `src/financial_assistant/risk/` | `dataset` (cửa sổ, nhãn, chia theo thời gian, embargo), `models` (P0, B0–B4, C1), `pipeline` |
+| `src/financial_assistant/mining/` | `encode` (3 bit theo ngành ở v2; `ItemsetEncoder` 6 tín hiệu có giá trị thiếu, lùi cấp ngành ở v3), `miner` (mẫu liên tiếp/itemset có quãng cách, support, GR làm trơn, Fisher, bỏ mẫu trùng) |
+| `src/financial_assistant/risk/` | `dataset` (cửa sổ, chính sách thiếu số liệu, nhãn persistence v1 / khởi phát suy giảm v2, chia theo thời gian, embargo), `models` (P0, B0, B1, B1X, B2–B4, C1), `pipeline` |
 | `src/financial_assistant/evaluation/` | Chấm Text-to-Pandas theo kết quả thực thi; `compare` (McNemar chính xác + Holm, Wilson, phân loại lỗi, chi phí); `perturb` (nhiễu giữ nghĩa có seed); PR-AUC, bootstrap theo doanh nghiệp |
 | `src/financial_assistant/explanation/`, `assistant/` | Diễn giải có căn cứ, service dùng chung cho notebook 10 và web app |
 | `src/financial_assistant/reporting.py` | Xuất hình và bảng LaTeX cho báo cáo |
@@ -192,6 +195,7 @@ Bước 00–02 (môi trường, thu thập, chuẩn hóa) được mô tả chi
 ## Giới hạn
 
 * Không có ngày công bố thật → `point_in_time_eligible=False`; kết quả rủi ro là backtest hồi cứu với proxy hạn công bố.
+* Rủi ro v3 được thiết kế sau khi đã thấy kết quả test v2, nên là giao thức mới trên cùng giai đoạn, không phải tập giữ lại chưa nhìn; trong nội bộ v3, test chỉ chạy một lần sau khi chốt cấu hình ([docs/risk_v3.md](docs/risk_v3.md)). Nhãn khởi phát suy giảm gần với tiêu chí cảnh báo niêm yết (lỗ 12 tháng, vốn chủ âm) nhưng không phải danh sách cảnh báo chính thức của Sở. Báo cáo ACL, slide LaTeX và kịch bản thuyết trình đã cập nhật số liệu v3; v2 được giữ trong bài dưới dạng giao thức đầu tiên (bảng `risk_versions.tex`).
 * **Lỗ hổng nguồn:** API quý của CafeF không có kỳ Q2-2024 cho 268/519 mã và không có lưu chuyển tiền tệ cho phần lớn doanh nghiệp ở 2023Q3 (61%) và 2025Q2 (68%); tổng cộng CFO quý thiếu ở 31% doanh nghiệp–quý. Số liệu năm đã được bù bằng BCTC năm kiểm toán (2024: 504 doanh nghiệp có LNST năm, trước là 234). Cửa sổ rủi ro vẫn cần đủ 4 quý tín hiệu nên mẫu test nhỏ (297). Không bù Q4 bằng BCTC năm cho mô hình rủi ro vì BCTC kiểm toán công bố sau hạn 45 ngày của proxy (sẽ rò rỉ thông tin tương lai). Trợ lý ghi rõ độ phủ trong mỗi câu trả lời năm.
 * Phân ngành ICB là hiện hành, không phải lịch sử. Lịch tài chính và đơn vị nguồn mang cờ "chưa xác minh" ngoài các điểm đã đối chiếu.
 * Điểm rủi ro dùng để xếp hạng, không phải xác suất đã hiệu chỉnh; không phải khuyến nghị đầu tư. Cờ chất lượng dữ liệu không phải nhãn gian lận.

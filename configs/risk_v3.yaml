@@ -1,0 +1,84 @@
+# Risk v3: steps 06–09 redesigned after the v2 review (coverage, pattern redundancy, weak label).
+# v2 (configs/risk.yaml) is kept unchanged as the frozen earlier result.
+# Frozen before running step 09 on test. Disclosure: the designers had seen v2 test results, so v3 is a
+# new protocol on the same time periods, not an untouched hold-out; within v3 no choice used test data.
+risk_version: risk_519_v3
+feature_version: features_519_v2
+seed: 20261216
+
+protocol: before_period_end          # decision_at < target_period_end AND < label_available_at
+research_mode: retrospective_with_statutory_deadline_proxy
+window_quarters: 4                   # H: numeric history of 4 lags (as in v2)
+sequence_quarters: 8                 # pattern sequences and the B1X control see 8 quarters
+
+# A. Coverage: keep windows with missing values instead of dropping them (complete-case in v2).
+eligibility:
+  missing_policy: allow              # missing values -> median imputation + missing indicators; token bit 'x'
+  min_present_quarters: 3            # quarter t plus at least 2 of the 3 previous quarters must exist
+
+# C. Label: onset of financial distress, no CFO needed, firms already in distress are not in the cohort.
+label:
+  name: distress_onset
+  kind: ttm_loss_onset
+  horizon_quarters: 1
+  population: not_distressed
+  definition: "y=1 iff at quarter t+1 trailing-4-quarter net income < 0 or equity <= 0; cohort = firms with TTM net income >= 0 and equity > 0 at t; unknown -> not labelled"
+  definition_vi: "Khởi phát suy giảm: ở quý tới, LNST 4 quý gần nhất (TTM) chuyển sang âm hoặc vốn chủ ≤ 0; chỉ xét doanh nghiệp đang có TTM ≥ 0 và vốn chủ > 0"
+  version: label_v2
+
+# P0 under the new label: "the latest quarter was a loss" (a firm in TTM loss is not in the cohort).
+persistence: [is_loss_lag0]
+
+# B. Itemset states: one character per signal (1 / 0 / x = missing), quantiles fitted on train only.
+encoder:
+  type: itemset
+  signals:
+    - {id: L, name: "lỗ quý", column: net_income, rule: "< 0"}
+    - {id: C, name: "CFO âm", column: cfo, rule: "< 0"}
+    - {id: N, name: "nợ/TS cao", column: debt_to_assets, rule: "> q_high"}
+    - {id: B, name: "biên LN thấp", column: net_margin, rule: "< q_low"}
+    - {id: D, name: "doanh thu giảm mạnh", column: revenue_yoy, rule: "< q_low"}
+    - {id: A, name: "dồn tích cao", column: accruals_to_assets, rule: "> q_high"}
+  q_high: 0.75
+  q_low: 0.25
+  min_group_companies: 12            # back-off: ICB2 industry -> ICB1 sector -> market
+
+history_features: [net_margin, debt_to_assets, roa, cfo_to_assets, accruals_to_assets, revenue_qoq,
+                   equity_ratio, is_loss, negative_cfo, negative_equity]
+
+mining:
+  min_length: 2
+  max_length: 3
+  max_gap: 2                         # consecutive elements at most 2 quarters apart
+  max_element_size: 2                # an element requires 1 or 2 signals in the same quarter
+  smoothing_alpha: 1.0               # GR with pseudo-count (no infinite GR from zero normal support)
+  max_p_value: 0.05                  # one-sided Fisher exact test on train counts
+  rank_by: p_value                   # order candidates by strength of evidence, then smoothed GR
+  max_overlap: 0.8                   # drop near-duplicates: Jaccard of matched train windows >= 0.8
+  min_group_positives: 15            # B4: mine an industry/sector only with >= 15 risk windows
+  max_patterns: 40
+  grid:
+    min_windows: [5, 10]
+    min_companies: [3]
+    min_growth_rate: [1.5, 2.0]
+    max_patterns: [10, 20, 40]       # kept patterns per group, chosen on validation
+
+model:
+  type: logistic_regression
+  missing_indicators: true
+  clip_quantiles: [0.01, 0.99]
+  grid:
+    C: [0.03, 0.1, 0.3, 1.0]
+    class_weight: [null, balanced]
+  selection_metric: average_precision
+  threshold_metric: f1
+  tie_break: "simpler model (fewer features), then smaller C"
+
+splits:
+  train_fit_cutoff: "2024-01-01T00:00:00+07:00"
+  selection_cutoff: "2025-01-01T00:00:00+07:00"
+  evaluation_as_of: "2026-12-04T00:00:00+07:00"
+
+methods: [P0, B0, B1, B1X, B2, B3, C1, B4]
+product_method: auto
+bootstrap: {resamples: 1000, unit: company}

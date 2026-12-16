@@ -1,0 +1,65 @@
+{
+  "kind": "itemset",
+  "mode": "global",
+  "signals": [
+    {
+      "id": "L",
+      "name": "lỗ quý",
+      "column": "net_income",
+      "rule": "< 0"
+    },
+    {
+      "id": "C",
+      "name": "CFO âm",
+      "column": "cfo",
+      "rule": "< 0"
+    },
+    {
+      "id": "N",
+      "name": "nợ/TS cao",
+      "column": "debt_to_assets",
+      "rule": "> q_high"
+    },
+    {
+      "id": "B",
+      "name": "biên LN thấp",
+      "column": "net_margin",
+      "rule": "< q_low"
+    },
+    {
+      "id": "D",
+      "name": "doanh thu giảm mạnh",
+      "column": "revenue_yoy",
+      "rule": "< q_low"
+    },
+    {
+      "id": "A",
+      "name": "dồn tích cao",
+      "column": "accruals_to_assets",
+      "rule": "> q_high"
+    }
+  ],
+  "sequence_quarters": 8,
+  "q_high": 0.75,
+  "q_low": 0.25,
+  "min_group_companies": 12,
+  "thresholds": {
+    "global": {
+      "debt_to_assets|high": 62.559711207609524,
+      "net_margin|low": 1.174513003512641,
+      "revenue_yoy|low": -14.585730480854725,
+      "accruals_to_assets|high": 3.627694787878714
+    }
+  },
+  "group_sizes": {
+    "global": 480
+  },
+  "bits": [
+    "L = lỗ quý",
+    "C = CFO âm",
+    "N = nợ/TS cao",
+    "B = biên LN thấp",
+    "D = doanh thu giảm mạnh",
+    "A = dồn tích cao"
+  ]
+}

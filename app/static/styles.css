@@ -345,6 +345,7 @@ pre.code .kw { color: #7cb7ff; } pre.code .st { color: #a8e6a1; } pre.code .cm {
 .token .bits span { width: 16px; height: 16px; border-radius: 4px; display: grid; place-items: center; font-size: 10px; font-weight: 700; font-family: var(--mono); }
 .token .bits .on { background: var(--critical); color: #fff; }
 .token .bits .off { background: var(--surface-3); color: var(--ink-3); }
+.token .bits .na { background: transparent; color: var(--ink-3); border: 1px dashed var(--line, var(--ink-3)); opacity: .7; }
 .token .p { font-size: 11px; color: var(--ink-3); }
 .token .m { font-size: 11px; color: var(--ink-2); text-align: center; max-width: 92px; line-height: 1.3; }
 .arrow { color: var(--ink-3); }

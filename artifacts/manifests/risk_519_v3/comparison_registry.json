@@ -1,0 +1,120 @@
+{
+  "risk_version": "risk_519_v3",
+  "created_at": "2026-12-16T08:39:23.967482+00:00",
+  "methods": [
+    {
+      "method_id": "P0",
+      "label": "Persistence (trạng thái quý gần nhất)",
+      "threshold": 0.5,
+      "validation": {
+        "pr_auc": 0.13188249826180862,
+        "f1_at_threshold": 0.3090909090909091,
+        "threshold": 0.5,
+        "n": 812,
+        "positives": 36
+      },
+      "n_features": 0,
+      "bundle_sha256": "622cce0db758c522f98fcfad2758afdd2e10ace22dc460f8c243271c69dd5d29"
+    },
+    {
+      "method_id": "B0",
+      "label": "LR – chỉ tiêu quý gần nhất",
+      "threshold": 0.8111268805090261,
+      "validation": {
+        "pr_auc": 0.1804012051507501,
+        "f1_at_threshold": 0.32075471698113206,
+        "threshold": 0.8111268805090261,
+        "n": 812,
+        "positives": 36
+      },
+      "n_features": 10,
+      "bundle_sha256": "881ba373cc93ce0360a63f7c9494409179fefdf6eec5667850deb347d87f5b96"
+    },
+    {
+      "method_id": "B1",
+      "label": "LR – lịch sử 4 quý (H)",
+      "threshold": 0.8614388348143494,
+      "validation": {
+        "pr_auc": 0.3301944866131184,
+        "f1_at_threshold": 0.46153846153846156,
+        "threshold": 0.8614388348143494,
+        "n": 812,
+        "positives": 36
+      },
+      "n_features": 40,
+      "bundle_sha256": "0a5eade412d47ed144161eb95bbcd83134cbb166ed479e3275b0407e3403a3d3"
+    },
+    {
+      "method_id": "B1X",
+      "label": "LR – H mở rộng (đủ số quý và tín hiệu thô của chuỗi mẫu)",
+      "threshold": 0.9172407565515271,
+      "validation": {
+        "pr_auc": 0.3431883959168431,
+        "f1_at_threshold": 0.45714285714285713,
+        "threshold": 0.9172407565515271,
+        "n": 812,
+        "positives": 36
+      },
+      "n_features": 104,
+      "bundle_sha256": "667a611f0228b12387f03e5d11b417de3f48828b7d512354423d2ee735b6f627"
+    },
+    {
+      "method_id": "B2",
+      "label": "H + mẫu phổ biến",
+      "threshold": 0.8365202025249249,
+      "validation": {
+        "pr_auc": 0.40813181678363875,
+        "f1_at_threshold": 0.46464646464646464,
+        "threshold": 0.8365202025249249,
+        "n": 812,
+        "positives": 36
+      },
+      "n_features": 82,
+      "bundle_sha256": "3641cad052406933a4f2b2bf9625b69d4acc0d1799f289c4d42de3b6a37874a6"
+    },
+    {
+      "method_id": "B3",
+      "label": "H + mẫu emerging chung",
+      "threshold": 0.82807463734852,
+      "validation": {
+        "pr_auc": 0.34976288829659946,
+        "f1_at_threshold": 0.4752475247524752,
+        "threshold": 0.82807463734852,
+        "n": 812,
+        "positives": 36
+      },
+      "n_features": 52,
+      "bundle_sha256": "750ec1181c32c6befa88bafabbda4b30cd8f110544f4e0c8874f08c313e92314"
+    },
+    {
+      "method_id": "C1",
+      "label": "H + ngưỡng theo ngành",
+      "threshold": 0.3189627202664289,
+      "validation": {
+        "pr_auc": 0.36817098479388555,
+        "f1_at_threshold": 0.43478260869565216,
+        "threshold": 0.3189627202664289,
+        "n": 812,
+        "positives": 36
+      },
+      "n_features": 52,
+      "bundle_sha256": "0386aded9426983bc98d126cc068ed09f81f3c956a36ff90a9d280ff1db2d27a"
+    },
+    {
+      "method_id": "B4",
+      "label": "H + emerging khai phá theo ngành",
+      "threshold": 0.4529265278033083,
+      "validation": {
+        "pr_auc": 0.350285010734344,
+        "f1_at_threshold": 0.39344262295081966,
+        "threshold": 0.4529265278033083,
+        "n": 812,
+        "positives": 36
+      },
+      "n_features": 142,
+      "bundle_sha256": "e3c0ac0ae7fc24cb511fe051298af74813a5aa59744241b984b584b4f4089092"
+    }
+  ],
+  "selection_metric": "average_precision",
+  "selection_cutoff": "2025-01-01T00:00:00+07:00"
+}

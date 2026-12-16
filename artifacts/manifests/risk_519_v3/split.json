@@ -1,0 +1,108 @@
+{
+  "risk_version": "risk_519_v3",
+  "created_at": "2026-12-16T08:28:40.143126+00:00",
+  "protocol": "before_period_end",
+  "research_mode": "retrospective_with_statutory_deadline_proxy",
+  "label": {
+    "name": "distress_onset",
+    "kind": "ttm_loss_onset",
+    "horizon_quarters": 1,
+    "population": "not_distressed",
+    "definition": "y=1 iff at quarter t+1 trailing-4-quarter net income < 0 or equity <= 0; cohort = firms with TTM net income >= 0 and equity > 0 at t; unknown -> not labelled",
+    "definition_vi": "Khởi phát suy giảm: ở quý tới, LNST 4 quý gần nhất (TTM) chuyển sang âm hoặc vốn chủ ≤ 0; chỉ xét doanh nghiệp đang có TTM ≥ 0 và vốn chủ > 0",
+    "version": "label_v2"
+  },
+  "cutoffs": {
+    "train_fit_cutoff": "2024-01-01T00:00:00+07:00",
+    "selection_cutoff": "2025-01-01T00:00:00+07:00",
+    "evaluation_as_of": "2026-12-04T00:00:00+07:00"
+  },
+  "protocol_checks": {
+    "train_labels_before_F": true,
+    "validation_labels_before_S": true,
+    "test_decisions_after_S": true,
+    "decision_before_target_end": true,
+    "both_classes_train": true,
+    "both_classes_validation": true,
+    "history_present_in_cohort": true,
+    "cohort_not_distressed_at_decision": true,
+    "all_passed": true
+  },
+  "summary": [
+    {
+      "split": "excluded",
+      "samples": 4149,
+      "companies": 519,
+      "positives": 528,
+      "positive_rate": 0.26307922272047835,
+      "first_decision": "2021-05-16 00:00:00+07:00",
+      "last_decision": "2026-02-15 00:00:00+07:00",
+      "median_lead_days": 47.0
+    },
+    {
+      "split": "inference",
+      "samples": 436,
+      "companies": 436,
+      "positives": 0,
+      "positive_rate": NaN,
+      "first_decision": "2026-02-15 00:00:00+07:00",
+      "last_decision": "2026-02-15 00:00:00+07:00",
+      "median_lead_days": 45.0
+    },
+    {
+      "split": "test",
+      "samples": 1216,
+      "companies": 455,
+      "positives": 33,
+      "positive_rate": 0.027138157894736843,
+      "first_decision": "2025-02-15 00:00:00+07:00",
+      "last_decision": "2025-11-15 00:00:00+07:00",
+      "median_lead_days": 47.0
+    },
+    {
+      "split": "train",
+      "samples": 2876,
+      "companies": 480,
+      "positives": 108,
+      "positive_rate": 0.037552155771905425,
+      "first_decision": "2022-02-15 00:00:00+07:00",
+      "last_decision": "2023-08-15 00:00:00+07:00",
+      "median_lead_days": 46.0
+    },
+    {
+      "split": "validation",
+      "samples": 812,
+      "companies": 431,
+      "positives": 36,
+      "positive_rate": 0.04433497536945813,
+      "first_decision": "2024-02-15 00:00:00+07:00",
+      "last_decision": "2024-08-15 00:00:00+07:00",
+      "median_lead_days": 46.0
+    }
+  ],
+  "exclusions": [
+    {
+      "exclusion_reason": "already_distressed",
+      "samples": 703
+    },
+    {
+      "exclusion_reason": "insufficient_history",
+      "samples": 1087
+    },
+    {
+      "exclusion_reason": "label_not_mature_at_cutoff (embargo)",
+      "samples": 583
+    },
+    {
+      "exclusion_reason": "population_unknown",
+      "samples": 1493
+    },
+    {
+      "exclusion_reason": "target_quarter_missing",
+      "samples": 283
+    }
+  ],
+  "sample_ids_sha256": "f79f6a42563c68c122b2f875441afe83b46882e2c39a31e4f9f3a1de74f3b700",
+  "point_in_time_eligible": false,
+  "note": "decision_at uses a statutory-deadline proxy; results are a retrospective backtest."
+}

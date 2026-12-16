@@ -31,6 +31,7 @@ nlp-dev:         ## bước 05 (chỉ dev)
 risk:            ## bước 06–09 + chấm điểm suy luận + phân tích độ nhạy hậu kiểm (buộc giữ mẫu)
 	$(PY) scripts/run_risk_pipeline.py
 	$(PY) scripts/run_risk_sensitivity.py
+	$(PY) scripts/run_risk_pipeline.py --config configs/risk_v3.yaml   # v3: độ phủ, mẫu itemset 8 quý, nhãn khởi phát
 
 nlp-test:        ## bước 09 NLP (test đóng băng, chạy một lần)
 	$(PY) scripts/evaluate_nlp.py --split test --final

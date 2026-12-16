@@ -190,7 +190,7 @@
       root.innerHTML = `
         <div class="hero">
           <h2>Hỏi đáp dữ liệu tài chính & cảnh báo sớm rủi ro cho ${o.companies} doanh nghiệp niêm yết</h2>
-          <p>Báo cáo tài chính quý ${esc(o.periods[0])}–${esc(o.periods[1])} (CafeF), phân ngành ICB (VNDirect). Câu hỏi tiếng Việt được chuyển thành mã Pandas chạy trong sandbox; mô hình cảnh báo kết hợp lịch sử 4 quý với mẫu tuần tự emerging khai phá theo ngành.</p>
+          <p>Báo cáo tài chính quý ${esc(o.periods[0])}–${esc(o.periods[1])} (CafeF), phân ngành ICB (VNDirect). Câu hỏi tiếng Việt được chuyển thành mã Pandas chạy trong sandbox; mô hình cảnh báo khởi phát khó khăn tài chính kết hợp lịch sử tài chính với mẫu tuần tự tín hiệu đọc theo ngành.</p>
           <div class="hero-actions">
             <a class="btn primary" href="#/assistant">Đặt câu hỏi</a>
             <a class="btn" href="#/risk">Xem cảnh báo ${risk && risk.target_period ? esc(risk.target_period) : ""}</a>
@@ -206,7 +206,7 @@
         </div>
         <div class="grid g-main mt">
           <div class="card">
-            <div class="card-head"><div><h3>Tín hiệu suy yếu theo quý</h3><p>Tỷ lệ doanh nghiệp có LNST âm, CFO âm, và cả hai (nhãn rủi ro), trên số DN công bố trong quý</p></div></div>
+            <div class="card-head"><div><h3>Tín hiệu suy yếu theo quý</h3><p>Tỷ lệ doanh nghiệp có LNST âm, CFO âm, và cả hai, trên số DN công bố trong quý</p></div></div>
             <div id="ov-rates"></div>
           </div>
           <div class="card">
@@ -424,14 +424,30 @@
     }
   }
   function riskMini(c) {
-    const [lv, tone] = riskLevel(c.score, c.threshold);
+    const distressed = c.status === "distressed";
+    const [lv, tone] = distressed ? ["đang suy giảm", "critical"] : riskLevel(c.score, c.threshold);
+    const tokens = c.tokens.slice(-4);
     return `<div class="card mt" style="padding:12px 14px">
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a class="tk" href="#/company/${esc(c.ticker)}"><b>${esc(c.ticker)}</b></a>${badge("Mức " + lv, tone)}
-      <span class="muted small">Điểm ${nfmt(c.score, 3)} · ngưỡng ${nfmt(c.threshold, 3)} · dự báo ${esc(c.target_period)} · dữ liệu đến ${esc(c.window_end_period)}</span></div>
-      <div class="token-seq mt">${tokenSeq(c.tokens, c.history ? null : null)}</div></div>`;
+      <span class="muted small">${distressed ? `Đã ở trạng thái suy giảm tại ${esc(c.window_end_period)} (không chấm điểm khởi phát)` : `Điểm ${nfmt(c.score, 3)} · ngưỡng ${nfmt(c.threshold, 3)} · dự báo ${esc(c.target_period)} · dữ liệu đến ${esc(c.window_end_period)}`}</span></div>
+      <div class="token-seq mt">${tokenSeq(tokens, periodsBefore(c.window_end_period, tokens.length), c.bits)}</div></div>`;
   }
-  function tokenSeq(tokens, periods) {
-    return tokens.map((t, i) => `${i ? '<span class="arrow">→</span>' : ""}<div class="token"><div class="bits">${[...t.token].map((b, j) => `<span class="${b === "1" ? "on" : "off"}" title="${["CFO âm", "Nợ/TS cao", "Biên LN thấp"][j]}">${["C", "N", "B"][j]}</span>`).join("")}</div><div class="m">${esc(t.meaning)}</div>${periods ? `<div class="p">${esc(periods[i])}</div>` : ""}</div>`).join("");
+  const LEGACY_BITS = [{ id: "C", name: "CFO âm" }, { id: "N", name: "nợ/TS cao" }, { id: "B", name: "biên LN thấp" }];
+  function riskBits(bits) { return bits || state.meta?.risk?.bits || LEGACY_BITS; }
+  function periodsBefore(end, n) {
+    const y = +end.slice(0, 4), q = +end.slice(5); const out = [];
+    for (let k = n - 1; k >= 0; k--) { let qq = q - k, yy = y; while (qq < 1) { qq += 4; yy -= 1; } out.push(`${yy}Q${qq}`); }
+    return out;
+  }
+  function tokenSeq(tokens, periods, bits) {
+    const b = riskBits(bits);
+    return tokens.map((t, i) => `${i ? '<span class="arrow">→</span>' : ""}<div class="token"><div class="bits">${[...t.token].map((c, j) => `<span class="${c === "1" ? "on" : c === "x" ? "na" : "off"}" title="${esc((b[j] || {}).name || "")}${c === "x" ? " (thiếu)" : ""}">${esc((b[j] || {}).id || "?")}</span>`).join("")}</div><div class="m">${esc(t.meaning)}</div>${periods ? `<div class="p">${esc(periods[i])}</div>` : ""}</div>`).join("");
+  }
+  function tokenCompact(token, bits) {
+    const b = riskBits(bits);
+    if ([...token].every((c) => c === "x")) return "?";
+    const on = [...token].map((c, j) => (c === "1" ? (b[j] || {}).id : null)).filter(Boolean);
+    return on.length ? on.join("+") : "·";
   }
 
   // ------------------------------------------------------------------ companies
@@ -546,14 +562,27 @@
 
   function renderRiskCard(el, risk) {
     if (!risk) {
-      el.innerHTML = `<div class="card-head"><div><h3>Cảnh báo sớm</h3></div></div><div class="empty">Chưa đủ 4 quý liên tiếp đủ tín hiệu để chấm điểm, hoặc mô hình chưa được huấn luyện.</div>`;
+      el.innerHTML = `<div class="card-head"><div><h3>Cảnh báo sớm</h3></div></div><div class="empty">Chưa đủ dữ liệu lịch sử để chấm điểm, hoặc mô hình chưa được huấn luyện.</div>`;
+      return;
+    }
+    const bits = riskBits(risk.bits);
+    const legend = bits.map((b) => `${b.id} = ${b.name}`).join(", ");
+    const wp = risk.window_end_period;
+    const seqTitle = `<div class="section-title" style="margin-top:16px">Chuỗi trạng thái ${risk.tokens.length} quý (${esc(legend)}${bits.length > 3 ? "; ô xám nhạt = thiếu số liệu" : ""})</div>
+      <div class="token-seq">${tokenSeq(risk.tokens, periodsBefore(wp, risk.tokens.length), bits)}</div>`;
+    const labelNote = risk.label_text ? `<div class="small muted mt">Nhãn rủi ro: ${esc(risk.label_text)}.</div>` : "";
+    if (risk.status === "distressed") {
+      el.innerHTML = `
+        <div class="card-head"><div><h3>Cảnh báo: đang ở trạng thái suy giảm</h3><p>Dữ liệu đến ${esc(wp)}</p></div><div class="right">${badge("Đang suy giảm", "critical")}</div></div>
+        <div class="callout warn">Doanh nghiệp đã có LNST 4 quý gần nhất âm hoặc vốn chủ ≤ 0. Mô hình chỉ chấm khả năng <b>khởi phát</b> suy giảm cho doanh nghiệp chưa suy giảm, nên đây là cảnh báo hiện hữu, không phải điểm dự báo.</div>
+        ${seqTitle}${labelNote}
+        ${risk.history.length ? `<div class="section-title">Lịch sử điểm (các kỳ trước khi suy giảm)</div><div id="risk-hist"></div>` : ""}`;
+      if (risk.history.length) drawRiskHistory(el, risk);
       return;
     }
     const [lv, tone] = riskLevel(risk.score, risk.threshold);
     const pct = Math.min(100, risk.score * 100), thr = Math.min(100, risk.threshold * 100);
     const toneVar = { critical: "--critical", high: "--serious", watch: "--warning", low: "--good" }[tone];
-    const wp = risk.window_end_period;
-    const periodsOf = (end) => { const y = +end.slice(0, 4), q = +end.slice(5); const out = []; for (let k = 3; k >= 0; k--) { let qq = q - k, yy = y; while (qq < 1) { qq += 4; yy -= 1; } out.push(`${yy}Q${qq}`); } return out; };
     const maxAbs = Math.max(0.01, ...risk.factors.map((f) => Math.abs(f.contribution)));
     el.innerHTML = `
       <div class="card-head"><div><h3>Cảnh báo sớm cho ${esc(risk.target_period)}</h3><p>Mô hình ${esc(risk.method_id)} · quyết định ${esc(risk.decision_at)} · trước cuối quý ${risk.lead_days} ngày</p></div><div class="right">${badge("Mức " + lv, tone)}</div></div>
@@ -561,29 +590,37 @@
         <div style="display:flex;align-items:baseline;gap:10px"><div class="score">${nfmt(risk.score, 3)}</div><span class="muted">ngưỡng cảnh báo ${nfmt(risk.threshold, 3)}</span></div>
         <div class="meter"><div class="fill" style="width:${pct}%;background:var(${toneVar})"></div><div class="thr" style="left:${thr}%" title="Ngưỡng"></div></div>
       </div>
-      <div class="section-title" style="margin-top:16px">Chuỗi trạng thái 4 quý (C = CFO âm, N = nợ cao, B = biên LN thấp)</div>
-      <div class="token-seq">${tokenSeq(risk.tokens, periodsOf(wp))}</div>
-      ${risk.patterns.length ? `<div class="section-title">Mẫu emerging khớp</div>${risk.patterns.slice(0, 4).map((p) => `<div style="display:flex;gap:10px;align-items:center;margin-bottom:6px">${patternPill(p.pattern)}<span class="small muted">GR ${p.growth_rate ? nfmt(p.growth_rate, 1) : "∞"} · hỗ trợ rủi ro ${nfmt(p.support_risk * 100, 1)}% · ${p.companies_risk} DN</span></div>`).join("")}` : ""}
+      ${seqTitle}
+      ${risk.patterns.length ? `<div class="section-title">${risk.pattern_kind === "frequent" ? "Mẫu phổ biến khớp (GR cao nhất trước)" : "Mẫu emerging khớp"}</div>${risk.patterns.slice(0, 4).map((p) => `<div style="display:flex;gap:10px;align-items:center;margin-bottom:6px">${patternPill(p.pattern, p.words)}<span class="small muted">GR ${p.gr ? nfmt(p.gr, 1) : "∞"} · hỗ trợ rủi ro ${nfmt(p.support_risk * 100, 1)}% · ${p.companies_risk} DN</span></div>`).join("")}` : ""}
       <div class="section-title">Yếu tố đóng góp lớn nhất</div>
-      ${risk.factors.map((f) => { const w = (Math.abs(f.contribution) / maxAbs) * 50; const left = f.contribution >= 0 ? 50 : 50 - w; return `<div class="factor"><span>${esc(featureText(f.feature))}</span><div class="track"><div class="mid"></div><div class="f" style="left:${left}%;width:${w}%;background:var(${f.contribution >= 0 ? "--critical" : "--good"})"></div></div><span class="num small">${f.contribution >= 0 ? "+" : ""}${nfmt(f.contribution, 2)}</span></div>`; }).join("")}
+      ${risk.factors.map((f) => { const w = (Math.abs(f.contribution) / maxAbs) * 50; const left = f.contribution >= 0 ? 50 : 50 - w; return `<div class="factor"><span>${esc(f.text || featureText(f.feature))}</span><div class="track"><div class="mid"></div><div class="f" style="left:${left}%;width:${w}%;background:var(${f.contribution >= 0 ? "--critical" : "--good"})"></div></div><span class="num small">${f.contribution >= 0 ? "+" : ""}${nfmt(f.contribution, 2)}</span></div>`; }).join("")}
       <div class="section-title">Lịch sử điểm</div><div id="risk-hist"></div>
+      ${labelNote}
       <div class="small muted mt">${esc(risk.protocol)} ${risk.score_basis === "in_sample_or_selection" ? "Điểm kỳ này thuộc tập huấn luyện/chọn mô hình." : ""}</div>`;
+    drawRiskHistory(el, risk);
+  }
+  function drawRiskHistory(el, risk) {
     const h = risk.history;
     C.line($("#risk-hist", el), { labels: h.map((r) => r.target_period), height: 150, digits: 3, zero: true, series: [{ name: "Điểm rủi ro", values: h.map((r) => r.score) }, { name: "Ngưỡng", values: h.map(() => risk.threshold), colorIndex: 7 }] });
   }
   const FEATURE_TEXT = {
     net_margin: "Biên LN ròng", debt_to_assets: "Nợ/TS", roa: "ROA", cfo_to_assets: "CFO/TS", accruals_to_assets: "Dồn tích/TS", revenue_qoq: "DT so quý trước",
     equity_ratio: "Vốn CSH/TS", is_loss: "Lỗ", negative_cfo: "CFO âm", negative_equity: "Vốn CSH âm", pat_n_matched: "Số mẫu emerging khớp", pat_max_log_gr: "log GR lớn nhất của mẫu khớp",
+    revenue_yoy: "DT so cùng kỳ", net_income: "LNST", cfo: "CFO", revenue: "Doanh thu",
   };
   function featureText(name) {
+    if (name.startsWith("missing:")) return "Thiếu " + featureText(name.slice(8));
     const m = name.match(/^(.*)_lag(\d)$/);
     if (m) return `${FEATURE_TEXT[m[1]] || m[1]} (${m[2] === "0" ? "quý gần nhất" : `trễ ${m[2]} quý`})`;
     const pm = name.match(/^pat(?:\[(.+)\])?:(.+)$/);
     if (pm) return `Mẫu ${pm[2]}${pm[1] ? ` (ngành ${pm[1]})` : ""}`;
     return FEATURE_TEXT[name] || name;
   }
-  function patternPill(pattern) {
-    return `<span class="pattern-pill">${pattern.map((t, i) => `${i ? "→" : ""}<span class="${t.includes("1") ? "hot" : ""}">${esc(t)}</span>`).join("")}</span>`;
+  function patternPill(pattern, words) {
+    const itemset = pattern.some((t) => t.includes("."));
+    const show = (t, i) => (itemset ? tokenCompact(t.replace(/\./g, "0")) : t);
+    const title = words ? ` title="${esc(words.join(" → "))}"` : "";
+    return `<span class="pattern-pill"${title}>${pattern.map((t, i) => `${i ? "→" : ""}<span class="${t.includes("1") ? "hot" : ""}">${esc(show(t, i))}</span>`).join("")}</span>${itemset && words ? ` <span class="small muted">${esc(words.join(" → "))}</span>` : ""}`;
   }
 
   // ------------------------------------------------------------------ risk
@@ -600,15 +637,17 @@
       const sel = d.selected || {};
       const test = envToObjects(d.test_metrics).find((m) => m.method_id === sel.method_id);
       const split = d.split_manifest || {};
+      const pres = d.presentation || state.meta?.risk || {};
+      const distressed = d.distressed ? envToObjects(d.distressed) : [];
       root.innerHTML = `
         <div class="grid g-5">
           ${tile("Quý dự báo", esc(tp || "–"), `Dữ liệu đến ${esc(wp || "–")}`)}
-          ${tile("Doanh nghiệp được chấm", nfmt(rows.length, 0), "Đủ 4 quý liên tiếp với 3 tín hiệu")}
+          ${tile("Doanh nghiệp được chấm", nfmt(rows.length, 0), `${esc(pres.coverage_text || "")}${distressed.length ? ` · thêm ${distressed.length} DN đang suy giảm` : ""}`)}
           ${tile("Vượt ngưỡng", `${alerts}`, `Ngưỡng ${nfmt(d.threshold, 3)} (tối ưu F1 trên validation)`)}
           ${tile("Mô hình đã chọn", esc(sel.method_id || "–"), `PR-AUC validation ${nfmt(sel.validation?.pr_auc, 3)}`)}
           ${tile("PR-AUC trên test", test ? nfmt(test.pr_auc, 3) : "–", test ? `KTC 95% [${nfmt(test.pr_auc_lo, 3)}; ${nfmt(test.pr_auc_hi, 3)}] · tỷ lệ nền ${nfmt(test.base_rate * 100, 1)}%` : "Chưa đánh giá")}
         </div>
-        <div class="callout warn mt">Nhãn rủi ro: quý tiếp theo có <b>LNST âm và CFO âm</b>. Điểm là xếp hạng tương đối (không phải xác suất đã hiệu chỉnh), tính trước khi quý đích kết thúc, dựa trên ngày khả dụng ước tính theo hạn công bố (+45 ngày). Đây là backtest hồi cứu, không phải khuyến nghị đầu tư.</div>
+        <div class="callout warn mt">Nhãn rủi ro: <b>${esc(pres.label_text || "")}</b>. Điểm là xếp hạng tương đối (không phải xác suất đã hiệu chỉnh), tính trước khi quý đích kết thúc, dựa trên ngày khả dụng ước tính theo hạn công bố (+45 ngày). Đây là backtest hồi cứu, không phải khuyến nghị đầu tư.</div>
         <div class="grid g-main mt">
           <div class="card flush">
             <div class="card-head"><div><h3>Xếp hạng rủi ro cho ${esc(tp || "")}</h3><p>Nhấn một dòng để xem hồ sơ và giải thích</p></div>
@@ -620,6 +659,7 @@
             <div id="risk-ind-chart"></div>
           </div>
         </div>
+        ${distressed.length ? `<div class="card mt"><div class="card-head"><div><h3>Đang ở trạng thái suy giảm (${distressed.length} DN)</h3><p>LNST 4 quý gần nhất âm hoặc vốn chủ ≤ 0 tại ${esc(distressed[0].window_end_period)}: cảnh báo hiện hữu, không xếp hạng khởi phát</p></div></div><div class="small">${distressed.map((r) => `<a class="tk" href="#/company/${esc(r.ticker)}">${esc(r.ticker)}</a>`).join(" · ")}</div></div>` : ""}
         ${split.summary ? `<div class="card flush mt"><div class="card-head"><div><h3>Phân chia theo thời gian</h3><p>Train → validation → test → suy luận, có embargo để nhãn không rò rỉ qua mốc cắt</p></div></div><div class="table-wrap short mt" id="risk-split"></div></div>` : ""}`;
       const drawTable = () => {
         const ind = $("#risk-ind").value;
@@ -630,7 +670,7 @@
           link: true,
           cell: (col, v) => {
             if (col === "score") { const [lv, tone] = riskLevel(v, d.threshold); return `<div class="bar-cell"><div class="track"><div class="fill" style="width:${Math.min(100, v * 100)}%;background:var(${{ critical: "--critical", high: "--serious", watch: "--warning", low: "--good" }[tone]})"></div></div><span class="v">${nfmt(v, 3)}</span>${badge(lv, tone)}</div>`; }
-            if (col === "tokens") { try { return `<span class="pattern-pill">${JSON.parse(v).map((t) => `<span class="${t.includes("1") ? "hot" : ""}">${t}</span>`).join("")}</span>`; } catch (_) { return v; } }
+            if (col === "tokens") { try { const ts = JSON.parse(v).slice(-4); return `<span class="pattern-pill">${ts.map((t, i) => `${i ? "→" : ""}<span class="${t.includes("1") ? "hot" : ""}">${esc(pres.kind === "itemset" ? tokenCompact(t) : t)}</span>`).join("")}</span>`; } catch (_) { return v; } }
             return undefined;
           },
         });
@@ -652,7 +692,7 @@
   // ------------------------------------------------------------------ patterns
   async function renderPatterns() {
     const root = $("#page-patterns");
-    root.innerHTML = `<div class="filters"><div class="seg" id="pat-mode"><button data-m="industry" class="active">Ngưỡng theo ngành</button><button data-m="global">Ngưỡng toàn thị trường</button></div><span class="muted small">Tham số hiển thị: mẫu dài 2–3 quý liên tiếp, ≥ 5 cửa sổ, ≥ 3 doanh nghiệp, GR ≥ 2 (khai phá trên tập train).</span></div><div id="pat-body">${loading()}</div>`;
+    root.innerHTML = `<div class="filters"><div class="seg" id="pat-mode"><button data-m="industry" class="active">Ngưỡng theo ngành</button><button data-m="global">Ngưỡng toàn thị trường</button></div><span class="muted small">Tham số hiển thị: ${esc(state.meta?.risk?.pattern_text || "mẫu dài 2–3 quý liên tiếp, ≥ 5 cửa sổ, ≥ 3 doanh nghiệp, GR ≥ 2 (khai phá trên tập train).")}</span></div><div id="pat-body">${loading()}</div>`;
     const load = async (mode) => {
       $$("#pat-mode button").forEach((b) => b.classList.toggle("active", b.dataset.m === mode));
       const body = $("#pat-body");
@@ -665,8 +705,8 @@
         body.innerHTML = `
           <div class="grid g-2">
             <div class="card">
-              <div class="card-head"><div><h3>Bảng mã trạng thái quý</h3><p>Mỗi quý mã hóa thành 3 bit: CFO âm · nợ/TS cao hơn phân vị 75 · biên LN thấp hơn phân vị 25 ${mode === "industry" ? "(phân vị trong ngành, ngành < 12 DN dùng ngưỡng chung)" : "(phân vị toàn thị trường)"}</p></div></div>
-              <div class="token-seq">${legendTokens.map(([t, m]) => tokenSeq([{ token: t, meaning: m }])).join("")}</div>
+              <div class="card-head"><div><h3>Bảng mã trạng thái quý</h3><p>${d.bits && d.bits.length > 3 ? `Mỗi quý ${d.bits.length} tín hiệu (1 = bật, 0 = tắt, x = thiếu số liệu): ${esc(d.bits.map((b) => `${b.id} = ${b.name}`).join(" · "))}. Ngưỡng phân vị 75/25 ${mode === "industry" ? "theo ngành ICB2, ngành < 12 DN lùi về ICB1 rồi toàn thị trường" : "toàn thị trường"}.` : `Mỗi quý mã hóa thành 3 bit: CFO âm · nợ/TS cao hơn phân vị 75 · biên LN thấp hơn phân vị 25 ${mode === "industry" ? "(phân vị trong ngành, ngành < 12 DN dùng ngưỡng chung)" : "(phân vị toàn thị trường)"}`}</p></div></div>
+              <div class="token-seq">${legendTokens.map(([t, m]) => tokenSeq([{ token: t, meaning: m }], null, d.bits)).join("")}</div>
             </div>
             <div class="card"><div class="card-head"><div><h3>Phân bố trạng thái trên tập train</h3><p>Số quý-doanh nghiệp (đếm trong cửa sổ)</p></div></div><div id="pat-tokens"></div></div>
           </div>
@@ -681,23 +721,28 @@
             <div class="table-wrap short mt" id="pat-ind-table"></div>
           </div>` : ""}`;
         const toks = d.tokens.slice(0, 8);
-        C.hbars($("#pat-tokens"), { labels: toks.map((t) => `${t.token} · ${t.meaning}`), values: toks.map((t) => t.count), digits: 0, name: "Số quý" });
+        const itemsetTokens = d.bits && d.bits.length > 3;
+        C.hbars($("#pat-tokens"), { labels: toks.map((t) => (itemsetTokens ? `${t.token} · ${tokenCompact(t.token, d.bits)}` : `${t.token} · ${t.meaning}`)), values: toks.map((t) => t.count), digits: 0, name: "Số quý",
+          sub: itemsetTokens ? toks.map((t) => t.meaning) : undefined });
         const patEnv = (list) => {
           const cols = ["pattern", "support_risk", "support_normal", "growth_rate", "count_risk", "companies_risk", "count"];
-          return { kind: "table", columns: cols, rows: list.map((p) => cols.map((c) => p[c])) };
+          if (list.some((p) => p.p_value !== undefined)) cols.splice(4, 0, "p_value");
+          return { kind: "table", columns: cols, rows: list.map((p) => cols.map((c) => (c === "growth_rate" ? (p.gr ?? p.growth_rate) : c === "pattern" ? [p.pattern, p.words] : p[c]))) };
         };
         const patCell = (col, v, row) => {
-          if (col === "pattern") return patternPill(v);
+          if (col === "pattern") return Array.isArray(v[0]) ? patternPill(v[0], v[1]) : patternPill(v);
+          if (col === "p_value") return v === null || v === undefined ? "–" : (v < 0.001 ? v.toExponential(1) : nfmt(v, 3));
           if (col === "support_risk" || col === "support_normal") return nfmt(v * 100, 2) + "%";
           if (col === "growth_rate") return v === null ? `<b>∞</b> <span class="subtle small">(0 ở nhóm bình thường)</span>` : `<b>${nfmt(v, 2)}</b>`;
           return undefined;
         };
-        Object.assign(state.labels, { pattern: "Mẫu", support_risk: "Hỗ trợ (rủi ro)", support_normal: "Hỗ trợ (bình thường)", growth_rate: "GR", count_risk: "Cửa sổ rủi ro", companies_risk: "DN rủi ro", count: "Tổng cửa sổ" });
+        Object.assign(state.labels, { p_value: "Fisher p", pattern: "Mẫu", support_risk: "Hỗ trợ (rủi ro)", support_normal: "Hỗ trợ (bình thường)", growth_rate: "GR", count_risk: "Cửa sổ rủi ro", companies_risk: "DN rủi ro", count: "Tổng cửa sổ" });
         wireTable($("#pat-emerging"), patEnv(d.emerging), { cell: patCell });
         if (inds.length) {
           const show = () => {
             const k = $("#pat-ind").value, g = d.per_industry[k];
-            $("#pat-ind-meta").textContent = `${g.companies} doanh nghiệp · ${g.windows} cửa sổ train · ${g.risk_windows} cửa sổ rủi ro · ${g.emerging.length} mẫu emerging`;
+            const mined = g.mined_in ? (g.mined_in === "all" ? " · ít ca rủi ro: dùng mẫu toàn thị trường" : g.mined_in.startsWith("sector:") ? ` · khai phá chung nhóm ngành cấp 1 ${g.mined_in.slice(7)}` : " · khai phá riêng ngành") : "";
+            $("#pat-ind-meta").textContent = `${g.companies} doanh nghiệp · ${g.windows} cửa sổ train · ${g.risk_windows} cửa sổ rủi ro · ${g.emerging.length} mẫu emerging${mined}`;
             wireTable($("#pat-ind-table"), patEnv(g.emerging), { cell: patCell });
             if (!g.emerging.length) $("#pat-ind-table").innerHTML = `<div class="empty">Ngành này không có mẫu đạt ngưỡng hỗ trợ (quá ít cửa sổ rủi ro).</div>`;
           };
@@ -850,9 +895,9 @@
         ["Đặc trưng", "Bảng df (quý) và dfy (năm), tỷ số tài chính, độ trễ theo period_index, ngày khả dụng ước tính."],
         ["Benchmark NLP", "180 câu hỏi từ 60 họ mẫu, 20 loại truy vấn; mã vàng độc lập; tách examples/dev/test theo họ."],
         ["Text-to-Pandas", "Hiểu câu hỏi (luật + schema linking) và/hoặc LLM (Gemini) với schema, từ điển, ví dụ truy hồi, tự sửa lỗi."],
-        ["Tập rủi ro", "Cửa sổ 4 quý, nhãn LNST<0 và CFO<0 quý sau; chia theo thời gian với embargo."],
-        ["Khai phá mẫu", "Mã hóa 3 bit theo phân vị ngành; liệt kê mẫu liên tiếp dài 2–3; growth rate rủi ro/bình thường."],
-        ["Chọn mô hình", "P0, B0–B4, C1: hồi quy logistic + đặc trưng mẫu; chọn bằng PR-AUC validation; ngưỡng F1."],
+        ["Tập rủi ro", state.meta?.risk?.dataset_text || "Cửa sổ 4 quý, nhãn LNST<0 và CFO<0 quý sau; chia theo thời gian với embargo."],
+        ["Khai phá mẫu", state.meta?.risk?.mining_text || "Mã hóa 3 bit theo phân vị ngành; liệt kê mẫu liên tiếp dài 2–3; growth rate rủi ro/bình thường."],
+        ["Chọn mô hình", state.meta?.risk?.models_text || "P0, B0–B4, C1: hồi quy logistic + đặc trưng mẫu; chọn bằng PR-AUC validation; ngưỡng F1."],
         ["Kiểm định cuối", "Chỉ nạp bundle đã lưu; PR-AUC với KTC bootstrap theo DN; ablation ghép cặp."],
         ["Ứng dụng", "FastAPI + giao diện web: hỏi đáp, hồ sơ DN, cảnh báo, mẫu, đánh giá. Không huấn luyện khi chat."],
       ];

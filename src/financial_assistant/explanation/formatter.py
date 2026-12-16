@@ -162,21 +162,46 @@ FEATURE_TEXT = {
     "net_margin": "biên LN ròng", "debt_to_assets": "nợ/tổng tài sản", "roa": "ROA", "cfo_to_assets": "CFO/tổng tài sản",
     "accruals_to_assets": "dồn tích/tổng tài sản", "revenue_qoq": "doanh thu so quý trước", "equity_ratio": "vốn CSH/tổng tài sản",
     "is_loss": "lỗ", "negative_cfo": "CFO âm", "negative_equity": "vốn CSH âm",
+    "revenue_yoy": "doanh thu so cùng kỳ", "net_income": "LNST", "cfo": "CFO", "revenue": "doanh thu",
+    "ttm_net_income": "LNST 4 quý gần nhất (TTM)",
     "pat_n_matched": "số mẫu emerging khớp", "pat_max_log_gr": "độ mạnh (log GR) của mẫu khớp",
 }
 
 
-def factor_text(name: str) -> str:
-    """Readable Vietnamese name for a model feature such as ``net_margin_lag0`` or ``pat:100>110``."""
+def _pattern_words(pattern: str, bits) -> str:
+    if not bits:
+        return pattern
+    from ..mining.encode import element_text
+    elements = [e.strip() for e in pattern.split("→")]
+    if all(len(e) == len(bits) and set(e) <= {"1", "."} for e in elements):
+        return " → ".join(element_text(e, bits) for e in elements)
+    return pattern
+
+
+def _group_words(group: str) -> str:
+    if group.startswith("industry:"):
+        return f"riêng ngành {group[9:]}"
+    if group.startswith("sector:"):
+        return f"nhóm ngành cấp 1 {group[7:]}"
+    return f"riêng ngành {group}"
+
+
+def factor_text(name: str, bits=None) -> str:
+    """Readable Vietnamese name for a model feature such as ``net_margin_lag0`` or ``pat:100>110``.
+
+    ``bits`` (signal names of a v3 itemset encoder) turns pattern elements such as ``1.....`` into words.
+    """
     import re
 
+    if name.startswith("missing:"):
+        return "thiếu dữ liệu " + factor_text(name[8:], bits)
     m = re.fullmatch(r"(.+)_lag(\d)", name)
     if m:
         when = "quý gần nhất" if m.group(2) == "0" else f"trễ {m.group(2)} quý"
         return f"{FEATURE_TEXT.get(m.group(1), m.group(1))} ({when})"
     if name.startswith("pat[") and ":" in name:
         group, pattern = name[4:].split("]:", 1)
-        return f"mẫu {pattern} (riêng ngành {group})"
+        return f"mẫu {_pattern_words(pattern, bits)} ({_group_words(group)})"
     if name.startswith("pat:"):
-        return "mẫu " + name[4:]
+        return "mẫu " + _pattern_words(name[4:], bits)
     return FEATURE_TEXT.get(name, name)

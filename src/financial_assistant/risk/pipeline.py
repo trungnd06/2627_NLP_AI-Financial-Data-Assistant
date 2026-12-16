@@ -14,11 +14,11 @@ import yaml
 from ..data.features import load_analytics
 from ..data.storage import sha256, utc_now
 from ..evaluation.risk import bootstrap_ci, by_group, paired_delta, point_metrics
-from ..mining.encode import StateEncoder, token_meaning
+from ..mining.encode import StateEncoder, encoder_bits, token_meaning
 from ..mining.miner import emerging_patterns, frequent_patterns, pattern_table
 from ..utils.paths import project_path
 from .dataset import assign_splits, build_samples, protocol_checks, split_summary
-from .models import METHOD_SPECS, select_method
+from .models import METHOD_SPECS, PatternBlock, RiskMethod, candidate_params, select_method
 
 SPLIT_NAMES = ("train", "validation", "test", "inference")
 
@@ -88,6 +88,8 @@ def load_split(root, config, name) -> pd.DataFrame:
 def run_mining(root, config_path, display_params=None) -> dict:
     """Fit global/industry encoders on train and export inspectable pattern tables."""
     config = load_risk_config(config_path)
+    if config["encoder"].get("type") == "itemset":
+        return _run_mining_itemset(root, config, display_params)
     d = _dirs(root, config)
     train = load_split(root, config, "train")
     p = display_params or {"min_windows": 5, "min_companies": 3, "min_growth_rate": 2.0}
@@ -119,6 +121,53 @@ def run_mining(root, config_path, display_params=None) -> dict:
                                             "per_industry": per_industry})
         _write_json(out / "matching_config.json", {"min_length": 2, "max_length": 3, "max_gap": 1,
                                                    "support": "one count per window", "matcher": "matches_pattern"})
+        pd.DataFrame(rows).to_csv(out / "all_candidates.csv", index=False, encoding="utf-8-sig")
+        token_dist.to_csv(out / "token_distribution.csv", index=False, encoding="utf-8-sig")
+        outputs[mode] = {"encoder": encoder, "frequent": frequent, "emerging": pooled_emerging,
+                         "per_industry": per_industry, "tokens": token_dist, "candidates": pd.DataFrame(rows)}
+    return outputs
+
+
+def _run_mining_itemset(root, config, display_params=None) -> dict:
+    """v3: itemset sequences with missing values, smoothed GR + Fisher screen, back-off per industry."""
+    d = _dirs(root, config)
+    train = load_split(root, config, "train")
+    grid = config["mining"]["grid"]
+    base = {"min_windows": grid["min_windows"][0], "min_companies": grid["min_companies"][0],
+            "min_growth_rate": grid["min_growth_rate"][0]}
+    p = {**candidate_params("B4", config)[0]["mining"], **base, **(display_params or {})}
+    y = train.y.astype(int)
+    outputs = {}
+    for mode, method_id in (("global", "B3"), ("industry", "C1")):
+        method = RiskMethod(method_id, config["history_features"], candidate_params(method_id, config)[0])
+        encoder = method._make_encoder().fit(train)
+        seqs = encoder.transform(train)
+        bits = encoder_bits(encoder)
+        pooled = PatternBlock("emerging_pooled", encoder, p)
+        stats = pooled._table(seqs.tolist(), train.ticker.tolist(), y.tolist(), "all")
+        pooled_emerging = pooled._emerging(stats, 40, seqs.tolist(), "all")
+        frequent = frequent_patterns(stats, p["min_windows"], p["min_companies"], 40)
+        per_industry = {}
+        if mode == "industry":
+            block = PatternBlock("emerging_industry", encoder, p).fit(train, seqs, 15)
+            for industry, sub in train.groupby("industry"):
+                group = block.group_map.get(industry, "all")
+                per_industry[industry] = {
+                    "windows": int(len(sub)), "risk_windows": int(sub.y.sum()), "companies": int(sub.ticker.nunique()),
+                    "mined_in": group, "emerging": [x.to_dict() for x in block.patterns.get(group, [])]}
+        token_dist = pd.Series([t for s in seqs for t in s]).value_counts().rename_axis("token").reset_index(name="count")
+        token_dist["meaning"] = token_dist.token.map(lambda t: token_meaning(t, bits))
+        rows = [x.to_dict() for x in stats.values() if x.count >= p["min_windows"]]
+        out = d["patterns"] / mode
+        _write_json(out / "encoder.json", encoder.to_dict())
+        _write_json(out / "patterns.json", {"params": p, "frequent": [x.to_dict() for x in frequent],
+                                            "emerging": [x.to_dict() for x in pooled_emerging],
+                                            "per_industry": per_industry})
+        _write_json(out / "matching_config.json", {
+            "min_length": p.get("min_length", 2), "max_length": p.get("max_length", 3), "max_gap": p.get("max_gap", 1),
+            "max_element_size": p.get("max_element_size", 2), "sequence_quarters": encoder.sequence_quarters,
+            "support": "one count per window", "matcher": "matches_itemset_pattern",
+            "element": "string over {1,.}: 1 = signal required, . = any; x (missing) never satisfies 1"})
         pd.DataFrame(rows).to_csv(out / "all_candidates.csv", index=False, encoding="utf-8-sig")
         token_dist.to_csv(out / "token_distribution.csv", index=False, encoding="utf-8-sig")
         outputs[mode] = {"encoder": encoder, "frequent": frequent, "emerging": pooled_emerging,
@@ -203,7 +252,10 @@ def run_evaluation(root, config_path) -> dict:
     for a, b, question in (("B1", "P0", "Lịch sử 4 quý so với persistence"), ("B1", "B0", "Lịch sử 4 quý so với quý gần nhất"),
                            ("B2", "B1", "Giá trị của mẫu phổ biến"), ("B3", "B1", "Giá trị của mẫu emerging"),
                            ("C1", "B3", "Ngưỡng theo ngành"), ("B4", "C1", "Khai phá riêng theo ngành"),
-                           ("B4", "B1", "Toàn bộ cơ chế industry-aware so với H")):
+                           ("B4", "B1", "Toàn bộ cơ chế industry-aware so với H"),
+                           ("B1X", "B1", "Thêm số quý và tín hiệu thô (không mẫu)"),
+                           ("C1", "B1X", "Mẫu theo ngành so với H mở rộng cùng thông tin thô"),
+                           ("B4", "B1X", "Khai phá theo ngành (lùi cấp) so với H mở rộng")):
         if a in frame and b in frame:
             comparisons.append({"comparison": f"{a} − {b}", "question": question,
                                 **paired_delta(frame, a, b, resamples=B, seed=config["seed"])})
@@ -233,8 +285,8 @@ def run_scoring(root, config_path) -> pd.DataFrame:
     config = load_risk_config(config_path)
     d = _dirs(root, config)
     selected = json.loads((d["manifest"] / "selected_model.json").read_text(encoding="utf-8"))["method_id"]
-    samples = pd.read_parquet(d["data"] / "all_samples.parquet")
-    samples = samples.loc[samples.split.isin(SPLIT_NAMES)].reset_index(drop=True)
+    all_samples = pd.read_parquet(d["data"] / "all_samples.parquet")
+    samples = all_samples.loc[all_samples.split.isin(SPLIT_NAMES)].reset_index(drop=True)
     method = load_method(root, config, selected)
     out = samples[["sample_id", "ticker", "industry", "sample_role", "split", "window_end_period", "target_period",
                    "decision_at", "target_period_end", "label_available_at", "lead_days_to_target_end", "y"]].copy()
@@ -245,13 +297,40 @@ def run_scoring(root, config_path) -> pd.DataFrame:
     contributions = method.contributions(samples)
     out["top_factors"] = [json.dumps(c, ensure_ascii=False) for c in contributions]
     # Sequences under the method's encoder (or the industry encoder for display if none).
-    encoder = method.pattern_block.encoder if method.pattern_block else StateEncoder(
-        "industry", **{k: config["encoder"][k] for k in ("q_high", "q_low", "min_industry_companies")}
-    ).fit(load_split(root, config, "train"))
+    encoder = method.pattern_block.encoder if method.pattern_block else _display_encoder(root, config)
     seqs = encoder.transform(samples)
     out["tokens"] = [json.dumps(s) for s in seqs]
     out["matched_patterns"] = [json.dumps(method.pattern_block.matched(ind, s), ensure_ascii=False)
                                if method.pattern_block else "[]" for ind, s in zip(samples.industry, seqs)]
     out["score_basis"] = np.where(out.split.isin(["train", "validation"]), "in_sample_or_selection", "out_of_sample")
+    out["status"] = "scored"
+    if (config["label"].get("population") == "not_distressed") and "distressed_now" in all_samples:
+        # Firms already in distress at the latest quarter are not scored for onset; they are shown as such.
+        latest = all_samples.window_end_index.max()
+        dist = all_samples.loc[all_samples.window_end_index.eq(latest) & all_samples.distressed_now.eq(1)]
+        dist = dist.loc[~dist.ticker.isin(out.loc[out.split.eq("inference"), "ticker"])].reset_index(drop=True)
+        if len(dist):
+            extra = dist[["sample_id", "ticker", "industry", "sample_role", "window_end_period", "target_period",
+                          "decision_at", "target_period_end", "label_available_at", "lead_days_to_target_end",
+                          "y"]].copy()
+            extra["split"] = "distressed"
+            extra["score"], extra["alert"], extra["threshold"] = np.nan, True, method.threshold
+            extra["method_id"] = selected
+            extra["top_factors"] = [json.dumps([{"feature": "ttm_net_income_lag0", "contribution": float(v)}])
+                                    for v in dist.ttm_net_income_lag0]
+            extra["tokens"] = [json.dumps(t) for t in encoder.transform(dist)]
+            extra["matched_patterns"] = "[]"
+            extra["score_basis"] = "already_distressed"
+            extra["status"] = "distressed"
+            out = pd.concat([out, extra], ignore_index=True)
     out.to_parquet(d["data"] / "scores.parquet", index=False)
     return out
+
+
+def _display_encoder(root, config):
+    train = load_split(root, config, "train")
+    if config["encoder"].get("type") == "itemset":
+        method = RiskMethod("C1", config["history_features"], candidate_params("C1", config)[0])
+        return method._make_encoder().fit(train)
+    return StateEncoder("industry", **{k: config["encoder"][k] for k in ("q_high", "q_low", "min_industry_companies")}
+                        ).fit(train)

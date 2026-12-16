@@ -145,7 +145,8 @@ def meta():
             "suggestions": SUGGESTIONS, "industries": sorted(a.df.industry.dropna().unique().tolist()),
             "versions": {"features": a.config["feature_version"],
                          "risk": a.risk.config["risk_version"] if a.risk.config else None,
-                         "benchmark": a.config["benchmark_version"]}}
+                         "benchmark": a.config["benchmark_version"]},
+            "risk": a.risk_presentation() if a.risk.config else None}
 
 
 @app.get("/api/overview")
@@ -223,7 +224,10 @@ def risk(industry: str | None = None, split: str = "inference", top: int = Query
     by_industry = (inf.groupby("industry").agg(companies=("ticker", "nunique"), alerts=("alert", "sum"),
                                                mean_score=("score", "mean")).reset_index()
                    .sort_values("mean_score", ascending=False))
+    distressed = a.risk.scores.loc[a.risk.scores.split.eq("distressed"), ["ticker", "industry", "window_end_period"]]
+    distressed = distressed.merge(a.companies[["ticker", "short_name"]], on="ticker", how="left")
     return {"ready": True, "selected": sel, "registry": a.risk.registry, "table": encode_value(rank),
+            "presentation": a.risk_presentation(), "distressed": encode_value(distressed.reset_index(drop=True)),
             "by_industry": encode_value(by_industry), "threshold": float(inf.threshold.iloc[0]) if len(inf) else None,
             "test_metrics": _csv(base / "risk_metrics.csv"), "ablation": _csv(base / "ablation_deltas.csv"),
             "final_manifest": _read_json(base / "manifest.json"),
@@ -249,16 +253,27 @@ def patterns(mode: str = "industry"):
     data = _read_json(base / "patterns.json")
     if data is None:
         return {"ready": False}
+    encoder = _read_json(base / "encoder.json") or {}
+    pres = a.risk_presentation()
+    bits = pres["bits"]
+    itemset = encoder.get("kind") == "itemset"
+    width = len(bits)
     tokens = []
     if (base / "token_distribution.csv").is_file():
         tdist = pd.read_csv(base / "token_distribution.csv", dtype={"token": str})
-        tdist["token"] = tdist.token.str.zfill(3)      # keep leading zeros of 3-bit states
+        tdist["token"] = tdist.token.str.zfill(width)   # keep leading zeros of bit-string states
         tokens = tdist.to_dict("records")
-    encoder = _read_json(base / "encoder.json")
-    return {"ready": True, "mode": mode, "params": data["params"], "frequent": data["frequent"][:25],
-            "emerging": data["emerging"], "per_industry": data["per_industry"], "tokens": tokens,
-            "encoder": encoder, "legend": [[t, token_meaning(t)] for t in
-                                           ["000", "001", "010", "011", "100", "101", "110", "111"]]}
+    if itemset:   # one token per signal, plus the empty and the all-missing quarter
+        legend_tokens = ["0" * width] + ["".join("1" if j == i else "0" for j in range(width)) for i in range(width)]
+        legend_tokens.append("x" * width)
+    else:
+        legend_tokens = ["000", "001", "010", "011", "100", "101", "110", "111"]
+    view = lambda items: [a._pattern_view(x, bits) for x in items]
+    per_industry = {k: {**v, "emerging": view(v["emerging"])} for k, v in data["per_industry"].items()}
+    return {"ready": True, "mode": mode, "params": data["params"], "frequent": view(data["frequent"][:25]),
+            "emerging": view(data["emerging"]), "per_industry": per_industry, "tokens": tokens,
+            "encoder": encoder, "presentation": pres, "bits": bits,
+            "legend": [[t, token_meaning(t, bits)] for t in legend_tokens]}
 
 
 @app.get("/api/evaluation")

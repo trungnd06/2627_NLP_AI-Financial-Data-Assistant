@@ -1,0 +1,10 @@
+{
+  "min_length": 2,
+  "max_length": 3,
+  "max_gap": 2,
+  "max_element_size": 2,
+  "sequence_quarters": 8,
+  "support": "one count per window",
+  "matcher": "matches_itemset_pattern",
+  "element": "string over {1,.}: 1 = signal required, . = any; x (missing) never satisfies 1"
+}

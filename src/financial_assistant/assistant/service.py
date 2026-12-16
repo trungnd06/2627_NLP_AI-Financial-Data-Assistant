@@ -15,9 +15,9 @@ import yaml
 from ..data.features import load_analytics
 from ..execution.runner import SandboxRunner, encode_value
 from ..explanation.formatter import ROLE_TEXT, chart_hint, factor_text, narrate, risk_level, vn_number
-from ..mining.encode import token_meaning
-from ..mining.miner import pattern_text
+from ..mining.encode import LEGACY_BITS, element_text, token_meaning
 from ..nlp.generator import METHODS, TextToPandas
+from ..risk.models import METHOD_SPECS
 from ..nlp.llm import llm_settings, load_local_env, make_llm
 from ..nlp.schema_linking.catalog import Catalog
 from ..nlp.semantic_parser import parse
@@ -88,27 +88,101 @@ class FinancialAssistant:
         return RiskStore(scores, _json_or_none(manifests / "comparison_registry.json"),
                          _json_or_none(manifests / "selected_model.json"), rc)
 
+    # ------------------------------------------------------------------ risk presentation
+    def risk_presentation(self) -> dict:
+        """How the served risk version encodes states and what its label means (for UI and answers)."""
+        rc = self.risk.config or {}
+        enc = rc.get("encoder") or {}
+        if enc.get("type") == "itemset":
+            bits = [{"id": x["id"], "name": x["name"]} for x in enc["signals"]]
+            n = int(rc.get("sequence_quarters", rc.get("window_quarters", 4)))
+            mining = rc.get("mining", {})
+            return {
+                "kind": "itemset", "bits": bits, "sequence_quarters": n, "version": rc.get("risk_version"),
+                "label_text": rc["label"].get("definition_vi") or rc["label"].get("definition"),
+                "coverage_text": (f"Quý t và ≥ {rc['eligibility']['min_present_quarters']}/{rc['window_quarters']} quý lịch sử; "
+                                  "thiếu số liệu được đánh dấu, không loại cửa sổ"),
+                "dataset_text": (f"Cửa sổ {rc['window_quarters']} quý (chuỗi mẫu {n} quý), giữ cửa sổ thiếu số liệu "
+                                 "(bit x + biến chỉ báo thiếu). Nhãn: " + (rc["label"].get("definition_vi") or "") +
+                                 ". Chia theo thời gian với embargo."),
+                "mining_text": (f"Mỗi quý {len(bits)} tín hiệu ({', '.join(b['name'] for b in bits)}), ngưỡng phân vị "
+                                "theo ngành ICB2 → lùi về ICB1 → toàn thị trường. Mẫu tuần tự dài "
+                                f"{mining.get('min_length', 2)}–{mining.get('max_length', 3)}, cách nhau ≤ {mining.get('max_gap', 1)} quý; "
+                                "GR làm trơn, kiểm định Fisher, bỏ mẫu trùng lặp."),
+                "models_text": "P0, B0, B1, B1X (H mở rộng, đối chứng), B2–B4, C1; chọn bằng PR-AUC validation; ngưỡng F1.",
+                "pattern_text": (f"Mẫu dài {mining.get('min_length', 2)}–{mining.get('max_length', 3)}, các phần tử cách nhau ≤ "
+                                 f"{mining.get('max_gap', 1)} quý trong chuỗi {n} quý; ≥ {mining.get('grid', {}).get('min_windows', [5])[0]} "
+                                 f"cửa sổ rủi ro; GR làm trơn ≥ {mining.get('grid', {}).get('min_growth_rate', [2])[0]}; "
+                                 f"Fisher p ≤ {mining.get('max_p_value', '–')}; trên tập train."),
+            }
+        n = int(rc.get("window_quarters", 4))
+        return {
+            "kind": "bits3", "bits": LEGACY_BITS, "sequence_quarters": n, "version": rc.get("risk_version"),
+            "label_text": "quý tiếp theo có LNST âm và CFO âm",
+            "coverage_text": "Đủ 4 quý liên tiếp với 3 tín hiệu",
+            "dataset_text": "Cửa sổ 4 quý, nhãn LNST<0 và CFO<0 quý sau; chia theo thời gian với embargo.",
+            "mining_text": "Mã hóa 3 bit theo phân vị ngành; liệt kê mẫu liên tiếp dài 2–3; growth rate rủi ro/bình thường.",
+            "models_text": "P0, B0–B4, C1: hồi quy logistic + đặc trưng mẫu; chọn bằng PR-AUC validation; ngưỡng F1.",
+            "pattern_text": "Mẫu dài 2–3 quý liên tiếp, ≥ 5 cửa sổ, ≥ 3 doanh nghiệp, GR ≥ 2 (khai phá trên tập train).",
+        }
+
+    def _pattern_view(self, p: dict, bits) -> dict:
+        itemset = any("." in e for e in p["pattern"])
+        words = [element_text(e, bits) for e in p["pattern"]] if itemset else list(p["pattern"])
+        return {**p, "words": words, "text": " → ".join(words),
+                "gr": p.get("smoothed_gr") if p.get("smoothed_gr") is not None else p.get("growth_rate")}
+
+    @staticmethod
+    def _factor_words(f: dict, bits) -> str:
+        """Feature name in words, phrased by the sample's own value (absent pattern, present data)."""
+        name, value = f["feature"], f.get("value", "unknown")
+        if name.startswith("missing:"):
+            base = factor_text(name[8:], bits)
+            return ("thiếu dữ liệu " if value == 1 else "có dữ liệu ") + base if value in (0, 1) else "thiếu dữ liệu " + base
+        text = factor_text(name, bits)
+        if name.startswith("pat") and name not in ("pat_n_matched", "pat_max_log_gr") and value == 0:
+            return "không khớp " + text
+        if name.startswith("pat") and name not in ("pat_n_matched", "pat_max_log_gr") and value == 1:
+            return "khớp " + text
+        return text
+
     def risk_card(self, ticker: str) -> dict | None:
         if not self.risk.ready:
             return None
         rows = self.risk.scores.loc[self.risk.scores.ticker.eq(ticker)].sort_values("decision_at")
         if rows.empty:
             return None
+        pres = self.risk_presentation()
+        bits = pres["bits"]
         latest = rows.iloc[-1]
-        level, tone = risk_level(latest.score, latest.threshold)
+        status = latest.get("status", "scored") if "status" in rows else "scored"
+        status = "scored" if pd.isna(status) else status
         tokens = json.loads(latest.tokens)
+        scored = rows.loc[rows.score.notna()]
+        if status == "distressed":
+            level, tone = "đang suy giảm", "critical"
+            score = None
+        else:
+            level, tone = risk_level(latest.score, latest.threshold)
+            score = float(latest.score)
+        factors = [{**f, "text": self._factor_words(f, bits if pres["kind"] == "itemset" else None)}
+                   for f in json.loads(latest.top_factors)]
         return {
-            "ticker": ticker, "score": float(latest.score), "threshold": float(latest.threshold),
+            "ticker": ticker, "status": status, "score": score, "threshold": float(latest.threshold),
             "alert": bool(latest.alert), "level": level, "tone": tone, "method_id": latest.method_id,
             "window_end_period": latest.window_end_period, "target_period": latest.target_period,
             "decision_at": str(latest.decision_at.date()), "target_period_end": str((latest.target_period_end - pd.Timedelta(days=1)).date()),
             "lead_days": int(latest.lead_days_to_target_end), "split": latest.split, "score_basis": latest.score_basis,
             "label": None if pd.isna(latest.y) else int(latest.y),
-            "tokens": [{"token": t, "meaning": token_meaning(t)} for t in tokens],
-            "factors": json.loads(latest.top_factors), "patterns": json.loads(latest.matched_patterns),
+            "bits": bits, "sequence_quarters": len(tokens), "label_text": pres["label_text"],
+            "tokens": [{"token": t, "meaning": token_meaning(t, bits)} for t in tokens],
+            "factors": factors,
+            "patterns": sorted((self._pattern_view(p, bits) for p in json.loads(latest.matched_patterns)),
+                               key=lambda p: -(p["gr"] if p["gr"] is not None else float("inf"))),
+            "pattern_kind": "frequent" if METHOD_SPECS.get(latest.method_id, {}).get("patterns") == "frequent" else "emerging",
             "history": [{"window_end_period": r.window_end_period, "target_period": r.target_period,
                          "score": float(r.score), "alert": bool(r.alert), "label": None if pd.isna(r.y) else int(r.y),
-                         "split": r.split} for r in rows.itertuples()],
+                         "split": r.split} for r in scored.itertuples()],
             "protocol": "Cảnh báo trước khi quý đích kết thúc; ngày khả dụng là ước tính theo hạn công bố (proxy), "
                         "kết quả là backtest hồi cứu, không phải xác suất đã hiệu chỉnh.",
         }
@@ -219,29 +293,38 @@ class FinancialAssistant:
             cards = [c for c in (self.risk_card(t) for t in frame.tickers) if c]
             lines = []
             for c in cards:
-                lines.append(f"{c['ticker']}: điểm rủi ro {vn_number(c['score'], 3)} (ngưỡng {vn_number(c['threshold'], 3)}) "
-                             f"→ mức {c['level']} cho {c['target_period']} (quyết định {c['decision_at']}, "
-                             f"trước cuối quý {c['lead_days']} ngày).")
-                if c["split"] != "inference":
-                    lines.append(f"  Đây là điểm gần nhất tính được: các quý sau {c['window_end_period']} thiếu dữ liệu "
-                                 "cho đủ 4 quý liên tiếp.")
-                states = ", ".join(f"{t['token']} ({t['meaning']})" for t in c["tokens"])
-                lines.append(f"  Chuỗi trạng thái 4 quý: {states}.")
+                if c["status"] == "distressed":
+                    ttm = next((f["contribution"] for f in c["factors"] if f["feature"] == "ttm_net_income_lag0"), None)
+                    lines.append(f"{c['ticker']}: đang ở trạng thái suy giảm tại {c['window_end_period']} "
+                                 + (f"(LNST 4 quý gần nhất {vn_number(ttm, 1)} tỷ đồng" if ttm is not None and not pd.isna(ttm)
+                                    else "(LNST 4 quý gần nhất âm") + " hoặc vốn chủ ≤ 0). Mô hình chỉ chấm khả năng "
+                                 "khởi phát cho doanh nghiệp chưa suy giảm, nên đây là cảnh báo hiện hữu, không phải điểm dự báo.")
+                else:
+                    lines.append(f"{c['ticker']}: điểm rủi ro {vn_number(c['score'], 3)} (ngưỡng {vn_number(c['threshold'], 3)}) "
+                                 f"→ mức {c['level']} cho {c['target_period']} (quyết định {c['decision_at']}, "
+                                 f"trước cuối quý {c['lead_days']} ngày).")
+                    if c["split"] != "inference":
+                        lines.append(f"  Đây là điểm gần nhất tính được: các quý sau {c['window_end_period']} thiếu dữ liệu "
+                                     "để chấm điểm.")
+                lines.append(f"  Nhãn rủi ro: {c['label_text']}.")
+                states = ", ".join(f"{t['token']} ({t['meaning']})" for t in c["tokens"][-4:])
+                lines.append(f"  Trạng thái 4 quý gần nhất: {states}.")
                 drivers = [f for f in c["factors"] if f["contribution"] > 0][:3]
-                if drivers:
+                if drivers and c["status"] != "distressed":
                     lines.append("  Yếu tố đẩy điểm lên: " + "; ".join(
-                        f"{factor_text(f['feature'])} (+{vn_number(f['contribution'], 2)})" for f in drivers) + ".")
+                        f"{f['text']} (+{vn_number(f['contribution'], 2)})" for f in drivers) + ".")
                 if c["patterns"]:
                     p = c["patterns"][0]
-                    lines.append(f"  Mẫu tuần tự khớp: {pattern_text(p['pattern'])} (GR {vn_number(p['growth_rate'], 1) if p['growth_rate'] else '∞'}).")
+                    kind = "phổ biến" if c["pattern_kind"] == "frequent" else "emerging"
+                    lines.append(f"  Mẫu {kind} khớp có GR cao nhất: {p['text']} (GR {vn_number(p['gr'], 1) if p['gr'] else '∞'}).")
             code = ("# Điểm rủi ro lấy từ mô hình đã lưu (bước 08), không sinh bởi LLM\n"
                     f"scores = risk_scores[risk_scores.ticker.isin({frame.tickers!r})].sort_values('decision_at').groupby('ticker').tail(1)")
-            table = pd.DataFrame([{k: c[k] for k in ("ticker", "score", "threshold", "level", "window_end_period",
+            table = pd.DataFrame([{k: c[k] for k in ("ticker", "status", "score", "threshold", "level", "window_end_period",
                                                      "target_period", "decision_at")} for c in cards])
             return {**base, "understood": f"Cảnh báo rủi ro cho {', '.join(frame.tickers)}", "cards": cards,
                     "code": code, "result": encode_value(table) if len(table) else None,
-                    "explanation": "\n".join(lines) or "Chưa đủ dữ liệu 4 quý liên tiếp để chấm điểm.",
-                    "message": None if cards else "Chưa đủ dữ liệu 4 quý liên tiếp cho doanh nghiệp này.",
+                    "explanation": "\n".join(lines) or "Chưa đủ dữ liệu để chấm điểm.",
+                    "message": None if cards else "Chưa đủ dữ liệu lịch sử để chấm điểm cho doanh nghiệp này.",
                     "provenance": self._provenance(frame.to_dict()),
                     "latency_ms": round((time.perf_counter() - started) * 1000, 1)}
         ranking = self.risk_ranking(frame.industry, split="inference", top=frame.k or 10,
@@ -309,8 +392,9 @@ class FinancialAssistant:
         risk = None
         if self.risk.ready:
             inf = self.risk.scores.loc[self.risk.scores.split.eq("inference")]
+            distressed = self.risk.scores.loc[self.risk.scores.split.eq("distressed")]
             risk = {"target_period": inf.target_period.max() if len(inf) else None,
-                    "scored": int(len(inf)), "alerts": int(inf.alert.sum()),
+                    "scored": int(len(inf)), "alerts": int(inf.alert.sum()), "distressed": int(len(distressed)),
                     "selected": self.risk.selected, "threshold": float(inf.threshold.iloc[0]) if len(inf) else None}
         roles = self.companies.sample_role.value_counts().to_dict()
         return {

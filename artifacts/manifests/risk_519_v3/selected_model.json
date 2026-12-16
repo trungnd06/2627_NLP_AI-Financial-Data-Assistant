@@ -1,0 +1,12 @@
+{
+  "method_id": "B2",
+  "reason": "highest validation PR-AUC among model-based methods",
+  "validation": {
+    "pr_auc": 0.40813181678363875,
+    "f1_at_threshold": 0.46464646464646464,
+    "threshold": 0.8365202025249249,
+    "n": 812,
+    "positives": 36
+  },
+  "threshold": 0.8365202025249249
+}
